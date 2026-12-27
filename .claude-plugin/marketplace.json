@@ -1,8 +1,8 @@
 {
-  "name": "ai-workspaces",
+  "name": "disclaude",
   "description": "Shared software engineering skills for Claude Code",
   "owner": {
-    "name": "ai-workspaces"
+    "name": "disclaude"
   },
   "plugins": [
     {

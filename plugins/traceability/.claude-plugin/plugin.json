@@ -3,7 +3,7 @@
   "description": "Requirements and tests linked both ways, with a check for the build",
   "defaultEnabled": false,
   "author": {
-    "name": "ai-workspaces"
+    "name": "disclaude"
   },
   "license": "MIT"
 }

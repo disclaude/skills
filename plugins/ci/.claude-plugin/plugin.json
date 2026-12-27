@@ -3,7 +3,7 @@
   "description": "When a CI run starts, what it publishes and how it stays fast, for GitHub, Gitea and Bitbucket",
   "defaultEnabled": false,
   "author": {
-    "name": "ai-workspaces"
+    "name": "disclaude"
   },
   "license": "MIT"
 }

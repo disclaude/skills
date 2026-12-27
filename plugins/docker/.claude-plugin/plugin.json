@@ -3,7 +3,7 @@
   "description": "Compose for local services and servers, PostgreSQL backup and restore, reverse proxy and tunnel",
   "defaultEnabled": false,
   "author": {
-    "name": "ai-workspaces"
+    "name": "disclaude"
   },
   "license": "MIT"
 }

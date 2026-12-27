@@ -3,7 +3,7 @@
   "description": "Common rules for design, code, operations and delivery, in any language",
   "defaultEnabled": false,
   "author": {
-    "name": "ai-workspaces"
+    "name": "disclaude"
   },
   "license": "MIT"
 }

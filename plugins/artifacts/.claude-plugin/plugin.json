@@ -3,7 +3,7 @@
   "description": "Publish finished work as a page: on your own server, as a Claude artifact, or as a file",
   "defaultEnabled": false,
   "author": {
-    "name": "ai-workspaces"
+    "name": "disclaude"
   },
   "license": "MIT"
 }

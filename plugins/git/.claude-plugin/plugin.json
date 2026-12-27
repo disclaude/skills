@@ -3,7 +3,7 @@
   "description": "Commits, branches, worktrees, merging, protection against data loss and git-crypt",
   "defaultEnabled": false,
   "author": {
-    "name": "ai-workspaces"
+    "name": "disclaude"
   },
   "license": "MIT"
 }

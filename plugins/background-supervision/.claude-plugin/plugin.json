@@ -3,7 +3,7 @@
   "description": "Notice when a background run or a sub-agent hangs or goes in circles",
   "defaultEnabled": false,
   "author": {
-    "name": "ai-workspaces"
+    "name": "disclaude"
   },
   "license": "MIT"
 }

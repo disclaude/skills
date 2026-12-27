@@ -44,8 +44,8 @@ turns plugins on, the same commands would turn them on in your personal settings
 use Git Bash.
 
 ```bash
-marketplace=ai-workspaces
-claude plugin marketplace add https://github.com/ai-workspaces/skills.git
+marketplace=disclaude
+claude plugin marketplace add https://github.com/disclaude/skills.git
 for plugin in \
   artifacts astro background-supervision build ci docker docs git golang \
   hardening instructions-review java react review-code review-ui software-engineering \
@@ -64,27 +64,27 @@ Commit this as `.claude/settings.json`, here for a Go backend:
 ```json
 {
   "extraKnownMarketplaces": {
-    "ai-workspaces": {
-      "source": { "source": "git", "url": "https://github.com/ai-workspaces/skills.git" },
+    "disclaude": {
+      "source": { "source": "git", "url": "https://github.com/disclaude/skills.git" },
       "autoUpdate": true
     }
   },
   "enabledPlugins": {
-    "artifacts@ai-workspaces": true,
-    "background-supervision@ai-workspaces": true,
-    "build@ai-workspaces": true,
-    "ci@ai-workspaces": true,
-    "docker@ai-workspaces": true,
-    "docs@ai-workspaces": true,
-    "git@ai-workspaces": true,
-    "golang@ai-workspaces": true,
-    "hardening@ai-workspaces": true,
-    "instructions-review@ai-workspaces": true,
-    "review-code@ai-workspaces": true,
-    "software-engineering@ai-workspaces": true,
-    "spec@ai-workspaces": true,
-    "traceability@ai-workspaces": true,
-    "wayfinder@ai-workspaces": true
+    "artifacts@disclaude": true,
+    "background-supervision@disclaude": true,
+    "build@disclaude": true,
+    "ci@disclaude": true,
+    "docker@disclaude": true,
+    "docs@disclaude": true,
+    "git@disclaude": true,
+    "golang@disclaude": true,
+    "hardening@disclaude": true,
+    "instructions-review@disclaude": true,
+    "review-code@disclaude": true,
+    "software-engineering@disclaude": true,
+    "spec@disclaude": true,
+    "traceability@disclaude": true,
+    "wayfinder@disclaude": true
   },
   "skillListingBudgetFraction": 0.03
 }
@@ -94,22 +94,22 @@ For a React frontend, only the list differs:
 
 ```json
   "enabledPlugins": {
-    "artifacts@ai-workspaces": true,
-    "background-supervision@ai-workspaces": true,
-    "build@ai-workspaces": true,
-    "ci@ai-workspaces": true,
-    "docs@ai-workspaces": true,
-    "git@ai-workspaces": true,
-    "hardening@ai-workspaces": true,
-    "instructions-review@ai-workspaces": true,
-    "react@ai-workspaces": true,
-    "review-code@ai-workspaces": true,
-    "review-ui@ai-workspaces": true,
-    "software-engineering@ai-workspaces": true,
-    "spec@ai-workspaces": true,
-    "traceability@ai-workspaces": true,
-    "typescript@ai-workspaces": true,
-    "wayfinder@ai-workspaces": true
+    "artifacts@disclaude": true,
+    "background-supervision@disclaude": true,
+    "build@disclaude": true,
+    "ci@disclaude": true,
+    "docs@disclaude": true,
+    "git@disclaude": true,
+    "hardening@disclaude": true,
+    "instructions-review@disclaude": true,
+    "react@disclaude": true,
+    "review-code@disclaude": true,
+    "review-ui@disclaude": true,
+    "software-engineering@disclaude": true,
+    "spec@disclaude": true,
+    "traceability@disclaude": true,
+    "typescript@disclaude": true,
+    "wayfinder@disclaude": true
   },
 ```
 
@@ -125,7 +125,7 @@ and stop where they are missing:
 ```markdown
 - Vor jeder Code-Arbeit: Skills `software-engineering` und `golang` laden. Fehlt einer in der Liste deiner Skills,
   aendere nichts und sag dem User, dass er einmal je Rechner ausserhalb eines Repos die Befehle aus „Once per machine“
-  in https://github.com/ai-workspaces/skills ausfuehren muss.
+  in https://github.com/disclaude/skills ausfuehren muss.
 ```
 
 ## Updates
@@ -134,8 +134,8 @@ With `autoUpdate`, new versions arrive on their own, but only in interactive ses
 message, and they apply from the next session on. Every commit on `main` is a new version. To update by hand:
 
 ```bash
-claude plugin marketplace update ai-workspaces
-claude plugin update golang@ai-workspaces
+claude plugin marketplace update disclaude
+claude plugin update golang@disclaude
 ```
 
 ## Limits

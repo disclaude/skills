@@ -2,7 +2,7 @@
   "name": "build",
   "description": "Build, test and lint with the commands of the repository, in its container, never guessed",
   "author": {
-    "name": "ai-workspaces"
+    "name": "disclaude"
   },
   "license": "MIT",
   "defaultEnabled": false
