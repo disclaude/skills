@@ -1,0 +1,69 @@
+# Technische Grundregeln
+
+Code ist unveraenderlich, solange nichts dagegen spricht, und der Typ sagt, was moeglich ist.
+
+**1. Mach Variablen und Parameter unveraenderlich, veraenderlich nur mit Grund.**
+Beispiel: `final var total = …`. Ein Grund ist der Zaehler einer Schleife.
+Pruefung: je Sprache, siehe Tabelle unten.
+
+**2. Veraendere keine uebergebenen Objekte.**
+Beispiel: `addDiscount(order)` gibt eine neue Bestellung zurueck.
+Pruefung: Review, in TypeScript der Linter mit `no-param-reassign` und der Compiler ueber `readonly`.
+
+**3. Mach Datentypen unveraenderlich, eine Aenderung ist eine Kopie.**
+Beispiel: Java `record`, TypeScript `readonly`, Swift `struct` mit `let`.
+Pruefung: Der Compiler, sobald der Typ so gebaut ist. In TypeScript verlangt der Linter `readonly` an jedem Feld.
+
+**4. Gib Listen unveraenderlich nach aussen, veraenderlich sind sie nur lokal beim Aufbau.**
+Beispiel: Java `ImmutableList<OrderItem>` oder TypeScript `readonly OrderItem[]` als Rueckgabetyp.
+Pruefung: Review der Rueckgabetypen, in TypeScript der Linter.
+
+**5. Schreib fehlende Werte in den Typ, gib nie `null` zurueck.**
+Beispiel: Java `Optional<Order>`, Go `(Order, bool)`, TypeScript `Order | undefined`.
+Pruefung: Der Compiler in Swift und in TypeScript mit `strict`, sonst Review.
+
+**6. Lass Ungueltiges sich nicht bauen: Pruefe beim Erzeugen und gib Fachwerten eigene Typen.**
+Beispiel: `Email.parse(input)` liefert eine `Email` oder einen Fehler. Danach prueft niemand mehr.
+Pruefung: Ein Test je ungueltiger Eingabe.
+
+**7. Bilde Zustaende als Union oder Enum ab und behandle jeden Fall.**
+Beispiel: `loading`, `error` und `ready` statt `isLoading` und `isError`.
+Schreib die erlaubten Werte an eine Stelle. Schema, Filter, Adresse und Beschriftung leiten sich daraus ab, oder der
+Compiler meldet jede Stelle, an der etwas fehlt.
+Beispiel: „Zurueckgestellt“ kommt als `held` in `ORDER_STATUSES`. Schema, Filter und Adresse kennen es sofort, die
+fehlende Beschriftung uebersetzt nicht.
+Pruefung: Der Compiler, wenn kein `default` neue Faelle verschluckt. In Go Linter oder Review. Einmal einen Wert
+ergaenzen: Jede Stelle folgt von selbst oder wird rot.
+
+**8. Halte keinen globalen veraenderlichen Zustand, gib Abhaengigkeiten von aussen hinein.**
+Beispiel: Uhr und Datenbank kommen ueber den Konstruktor, kein `now()` mitten im Code.
+Pruefung: Review.
+
+**9. Behandle Sonderfaelle zuerst und verschachtele wenig.**
+Beispiel: `if (order.isShipped()) { return …; }` steht am Anfang der Methode.
+Pruefung: Review.
+
+**10. Umgeh die Typpruefung nicht, ausser mit Begruendung im Kommentar.**
+Beispiel: Kein `any`, kein `!`, kein `try!`.
+Pruefung: Linter, sonst Review.
+
+## Pruefung von Regel 1
+
+| Sprache | Mittel | Wer prueft |
+|---|---|---|
+| Java | `final` an Parametern, Variablen, Feldern und Klassen | Checkstyle im Build, an Klassen ArchUnit |
+| TypeScript | `const` | ESLint mit `prefer-const` und `no-param-reassign` |
+| Swift | `let` | Warnung des Compilers |
+| Go | Werte statt Zeiger, Parameter nicht neu zuweisen | Review |
+
+## Ausnahmen
+
+- Felder, die ein Framework setzt, etwa mit `@Inject`.
+- Gemessene Engpaesse. Eine Vermutung reicht nicht.
+
+## Bestand
+
+Kommt die Pruefung in ein Repo mit Verstoessen, bekommt sie eine Restliste mit der Zahl je Datei. Die Zahl
+darf nur sinken, eine neue Datei beginnt bei null. ESLint fuehrt sie selbst.
+Beispiel: `eslint . --suppress-all` schreibt den Bestand in `eslint-suppressions.json`. Ein Verstoss mehr macht den Lauf
+rot.

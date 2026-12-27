@@ -1,0 +1,17 @@
+{
+  "name": "ai-workspaces",
+  "description": "Shared software engineering skills for Claude Code",
+  "owner": { "name": "ai-workspaces" },
+  "plugins": [
+    {
+      "name": "software-engineering",
+      "source": "./plugins/software-engineering",
+      "description": "Common rules for design, code, operations and delivery, in any language"
+    },
+    {
+      "name": "golang",
+      "source": "./plugins/golang",
+      "description": "What Go does differently, on top of software-engineering"
+    }
+  ]
+}

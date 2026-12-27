@@ -1,0 +1,92 @@
+# Schnittstelle und Fehler
+
+## Vertrag
+
+**1. Leg den Vertrag als Datei ins Repo und pruef beide Seiten gegen dieselben Beispiele, sobald ein Client
+ausserhalb des Repos oder in einer anderen Sprache die Schnittstelle nutzt.**
+Beispiel fuer den Ausloeser: Die Oberflaeche ist in TypeScript geschrieben, das Backend in Go. Nutzt nur Go-Code im
+selben Repo die Schnittstelle, genuegen die Tests ihrer Antworten.
+Beispiel: `openapi.json` enthaelt eine Beispielantwort je Status. Der Test im Backend vergleicht seine Antwort
+damit, der Test im Client liest sie ein.
+Pruefung: Beide Tests laufen im Build. Ein Beispiel ohne Test bricht ihn.
+
+**2. Lies im Client tolerant.** Ignorier unbekannte Felder. Ueberspring unbekannte Listeneintraege und logg
+sie ohne Werte.
+Beispiel: Kommt die Zahlungsart `voucher` neu dazu, zeigt ein aelterer Client die uebrigen Zahlungsarten.
+Im Log steht „unbekannter Eintrag in `payment_methods`“.
+Pruefung: Ein Test liest eine Antwort mit einem fremden Feld und einem fremden Eintrag.
+
+**3. Zeig einen unbekannten Einzelwert als „Unbekannt“ und sperr die Aktionen, die davon abhaengen.**
+Beispiel: Eine Bestellung mit dem neuen Status `returned` oeffnet sich, „Stornieren“ ist gesperrt.
+Pruefung: Test und Story mit einem fremden Wert.
+
+**4. Lies eine Liste streng, wenn der Client sie zurueckschreibt.** Sonst loescht das Speichern den Eintrag,
+den er uebersprungen hat.
+Beispiel: Die Benachrichtigungen im Profil werden als ganze Liste gespeichert. Ein unbekannter Eintrag ist
+dort ein Fehler.
+Pruefung: Ein Test liest dieselbe Liste mit fremdem Eintrag und erwartet den Fehler.
+
+## Fehler
+
+```json
+{"errors": [{"field": "quantity", "message": "Die Menge muss groesser als null sein."}]}
+```
+
+**5. Melde im Fachcode benannte Fehler und mach an genau einer Stelle Status und Antwort daraus.**
+Beispiel: Eine Tabelle im Eingang bildet `AlreadyShipped` auf 409 ab. Kein Handler setzt den Status selbst.
+Pruefung: Ein Test geht alle benannten Fehler durch und findet zu jedem einen Status.
+
+**6. Gib jeder Fehlerantwort dieselbe Form: eine Liste aus Feld und fertigem Text, nie leer.** Der Client zeigt
+den Text unveraendert. Gehoert der Fehler zu keinem Feld, ist `field` `null`.
+Beispiel: Auch 404 liefert einen Eintrag: „Diese Bestellung gibt es nicht.“
+Pruefung: Ein Test je Status auf Form und mindestens einen Eintrag.
+
+**7. Gib keinen Code mit, ausser der Client muss anders weitermachen und der Status reicht dafuer nicht.**
+Beispiel: 401 mit `"code": "second_factor_required"` neben `errors`, weil der Client dann nach dem zweiten
+Faktor fragt.
+Beispiel: 409 mit `"code": "version_conflict"`, nur bei einer veralteten Version. Der Client liest den Datensatz dann
+neu und zeigt den neuen Stand neben der Eingabe, siehe Regel 13 in [ui-forms](ui-forms.md). Die Antwort selbst enthaelt
+ihn nicht. „Schon versandt“ ist auch 409, bekommt aber keinen Code.
+Pruefung: Review. Zu jedem Code gibt es eine Stelle im Client, die auf ihn reagiert.
+
+**8. Gib bei einem unbekannten Fehler einen festen Text mit Kennung aus, die Ursache steht nur im Log.** Die
+Kennung ist die der Anfrage, siehe Logging in [operations](operations.md).
+Beispiel: „Etwas ist schiefgelaufen. Kennung: 7f3a9c“, Status 500.
+Pruefung: Ein Test loest einen Fehler aus. Die Antwort enthaelt die Kennung und nichts von der Ursache.
+
+**9. Waehl den Status nach dieser Tabelle.**
+
+| Status | Wann | Beispiel |
+|---|---|---|
+| 201 | angelegt, die Antwort enthaelt das Angelegte | Bestellung aufgegeben, auch beim zweiten Versuch mit derselben Kennung |
+| 400 | unlesbar oder ungueltig | kaputte Kennung im Pfad oder im Inhalt, Menge null |
+| 401 | nicht angemeldet | Sitzung abgelaufen |
+| 403 | angemeldet, aber nicht erlaubt | Funktion fuer Mitarbeiter, Bestellung eines anderen Kunden |
+| 404 | gibt es nicht | Bestellung geloescht |
+| 405 | Adresse kennt die Methode nicht | `DELETE /orders` |
+| 409 | Konflikt mit dem Stand | schon versandt, veraltete Version (mit Code, Regel 7), Kennung schon vergeben (ohne Code) |
+| 413 | Anfrage zu gross | Inhalt ueber der Obergrenze von 1 MB |
+| 429 | zu viele Anfragen, mit `Retry-After` | zu viele Fehlversuche bei der Anmeldung |
+| 503 | Zeitueberschreitung im Backend | „Das hat zu lange gedauert. Bitte versuch es noch einmal.“ |
+
+Ein fremder Datensatz ergibt 403, nicht 404: Die Kennungen lassen sich nicht erraten. Beim Anlegen mit einer vergebenen
+Kennung ist es immer 409, ob der Datensatz fremd ist oder nicht, siehe Regel 9 in [security](security.md).
+Pruefung: Test je Ausgang des Use Case.
+
+## Fachliche Aussagen
+
+**10. Lass das Backend fertige fachliche Aussagen liefern.** Die Oberflaeche leitet nichts ab, rechnet keine
+Preise und entscheidet keine Berechtigung.
+Beispiel: `state: "delivered"` und `canCancel: false`. Die Oberflaeche sperrt damit nur den Knopf.
+Pruefung: Review. Eine Bedingung aus mehreren fachlichen Feldern in der Oberflaeche ist ein Befund.
+
+**11. Pruef im Formular nur zum Komfort, das Backend prueft immer selbst.**
+Beispiel: Das Formular meldet eine leere Menge sofort. Dieselbe Anfrage ohne Formular ergibt 400.
+Pruefung: Der Test je Regel geht am Formular vorbei an die Schnittstelle.
+
+**12. Form in der Oberflaeche nur um: Datum, Zahl, Text.**
+Beispiel: Aus `2027-05-03T04:12:00Z` wird „vor 5 Minuten“.
+Pruefung: Review der Funktionen, die Daten fuer die Anzeige wandeln.
+
+Arbeitet eine App ohne Netz mit eigener Datenbank, liegt ihre Fachlogik in einem Kern ohne UI-Code. Die
+Regeln 10 bis 12 gelten dann zwischen Kern und Oberflaeche. Ein Architekturtest prueft die Importe.
