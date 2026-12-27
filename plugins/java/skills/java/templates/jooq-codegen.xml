@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration xmlns="http://www.jooq.org/xsd/jooq-codegen-3.21.0.xsd">
+    <generator>
+        <strategy>
+            <!-- DbOrderStatus, next to OrderStatus of the domain. -->
+            <matchers>
+                <enums>
+                    <enum>
+                        <enumClass>
+                            <transform>PASCAL</transform>
+                            <expression>Db_$0</expression>
+                        </enumClass>
+                    </enum>
+                </enums>
+            </matchers>
+        </strategy>
+        <database>
+            <name>org.jooq.meta.postgres.PostgresDatabase</name>
+            <schemata>
+                <schema><inputSchema>sales</inputSchema></schema>
+                <schema><inputSchema>stock</inputSchema></schema>
+            </schemata>
+        </database>
+        <target>
+            <packageName>example.acme.shop.generated</packageName>
+            <directory>src/main/java</directory>
+        </target>
+    </generator>
+</configuration>

@@ -1,0 +1,4 @@
+{
+  "description": "Refuse new claude.ai artifacts while the configured target is a server or a file",
+  "modules": ["./register.js"]
+}

@@ -57,10 +57,10 @@ protokollierten Weg, etwa eine Datenbankrolle, die nur er nutzt. Die Anwendung k
 Pruefung: Ein Test vergleicht die Spalten der Verlaufstabelle mit denen der Tabelle. Ein zweiter loescht als
 Anwendung und wird abgelehnt.
 
-**8. Schreib Migrationen nur vorwaerts und stell den Bestand darin mit um.** Ab dem Merge auf den Hauptbranch
+**8. Schreib Migrationen nur vorwaerts und stell den Bestand darin mit um.** Ab dem Merge auf den Default-Branch
 bleibt die Datei unveraendert.
 Beispiel: Eine neue Pflichtspalte wird in derselben Migration gefuellt. Ein Fehler bekommt eine neue Migration.
-Pruefung: Die CI bricht, wenn der Diff eine Migration des Hauptbranches aendert.
+Pruefung: Die CI bricht, wenn der Diff eine Migration des Default-Branches aendert.
 
 **9. Gib jeder Liste eine Obergrenze samt Weg zum Rest und jedem Index eine Abfrage.**
 Beispiel: Hoechstens 100 Bestellungen je Seite, `next` in der Antwort fuehrt zur naechsten. Der

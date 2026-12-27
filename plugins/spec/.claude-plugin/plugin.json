@@ -1,0 +1,12 @@
+{
+  "name": "spec",
+  "description": "What gets built: changes, requirements and scenarios in OpenSpec format, without its CLI",
+  "defaultEnabled": false,
+  "dependencies": [
+    "traceability"
+  ],
+  "author": {
+    "name": "ai-workspaces"
+  },
+  "license": "MIT"
+}

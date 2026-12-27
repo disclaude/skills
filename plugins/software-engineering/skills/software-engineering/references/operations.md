@@ -50,3 +50,8 @@ Pruefung: Ein Test startet mit leerer Konfiguration.
 **9. Brich bei einer unbekannten Umgebung ab, statt auf eine andere zurueckzufallen.**
 Beispiel: `ENV=prdo` startet nicht als Entwicklungsumgebung.
 Pruefung: Ein Test startet mit einem unbekannten Namen.
+
+**10. Halt Werte einer Installation aus dem Quellcode, auch aus Tests, Beispieldaten und Kommentaren.** Sie kommen aus
+der Konfiguration, Geheimnisse aus dem Geheimnisspeicher der Plattform. Siehe auch Regel 3 in [security](security.md).
+Beispiel: Im Code steht `BASE_URL`, in Tests `shop.example.com`, nie der echte Hostname.
+Pruefung: Review. Ein echter Hostname oder eine echte Kontokennung im Code ist ein Befund.

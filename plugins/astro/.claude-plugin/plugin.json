@@ -1,0 +1,14 @@
+{
+  "name": "astro",
+  "description": "What Astro does differently, on top of software-engineering, typescript and solid",
+  "defaultEnabled": false,
+  "dependencies": [
+    "software-engineering",
+    "solid",
+    "typescript"
+  ],
+  "author": {
+    "name": "ai-workspaces"
+  },
+  "license": "MIT"
+}

@@ -90,3 +90,11 @@ Pruefung: Review der Funktionen, die Daten fuer die Anzeige wandeln.
 
 Arbeitet eine App ohne Netz mit eigener Datenbank, liegt ihre Fachlogik in einem Kern ohne UI-Code. Die
 Regeln 10 bis 12 gelten dann zwischen Kern und Oberflaeche. Ein Architekturtest prueft die Importe.
+
+## Aenderungen
+
+**13. Aender Vertrag, Server und Client im selben Pull Request, ueber Repo-Grenzen in zusammengehoerenden.** Der Client
+kennt einen neuen Wert, bevor das Backend ihn ausliefert. Aeltere Clients fangen die Regeln 2 und 3 auf.
+Beispiel: Das Backend bekommt den Status `returned`. Derselbe Pull Request ergaenzt Schema und Beschriftung in der
+Oberflaeche.
+Pruefung: Die Tests aus Regel 1, sonst Review. Eine Aenderung an nur einer Seite ist ein Befund.

@@ -1,0 +1,32 @@
+{
+  "name": "shop",
+
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:5.2.7-24-trixie@sha256:56a7d5570b644ed88c4ab3529f46bd662d656ebe9e73de06076af91a75fa8f3e",
+
+  "containerEnv": {
+    "DEVCONTAINER": "true"
+  },
+
+  // Set by the image as well. On Linux the devcontainer CLI gives this user the UID of the host user.
+  "remoteUser": "node",
+
+  // A readable name in `docker ps`. A second checkout in a folder of the same name fails instead of sharing volumes.
+  "runArgs": ["--name", "devcontainer-${localWorkspaceFolderBasename}"],
+
+  // Keeps packages built for Linux out of the working tree of a macOS or Windows host.
+  "mounts": [
+    "source=devcontainer-${localWorkspaceFolderBasename}-node_modules,target=/workspaces/${localWorkspaceFolderBasename}/node_modules,type=volume"
+  ],
+
+  // A volume inside the workspace belongs to root at first, npm runs as node.
+  "postCreateCommand": "sudo chown node:node node_modules && npm ci",
+
+  // Only for editors. The port of the dev server; nothing is published on the host.
+  "forwardPorts": [5173],
+
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"]
+    }
+  }
+}

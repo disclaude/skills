@@ -1,0 +1,8 @@
+{
+  "time": {"$resolver": "timestamp", "pattern": {"format": "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "timeZone": "UTC"}},
+  "level": {"$resolver": "level", "field": "name"},
+  "logger": {"$resolver": "logger", "field": "name"},
+  "msg": {"$resolver": "message", "stringified": true},
+  "context": {"$resolver": "mdc", "flatten": true},
+  "error": {"$resolver": "exception", "field": "stackTrace", "stackTrace": {"stringified": true}}
+}

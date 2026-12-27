@@ -1,0 +1,23 @@
+:root {
+    /* Without this line light-dark() always shows the light colour. */
+    color-scheme: light dark;
+
+    --surface: light-dark(#ffffff, #1b1a18);
+    --page: light-dark(#f7f4ef, #121110);
+    --text: light-dark(#221f1b, #f1ede6);
+    --muted: light-dark(#5c554c, #b8b0a4);
+    --line: light-dark(#d9d2c7, #3b3833);
+    --field: light-dark(#857b6e, #857b6e);
+    --action: light-dark(#8a3b1c, #f0a27f);
+    --on-action: light-dark(#ffffff, #221f1b);
+    --danger: light-dark(#a3161b, #ff9c97);
+
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 1rem;
+    --space-4: 2rem;
+
+    --radius: 0.5rem;
+    --text-medium: 1.2rem;
+    --text-large: 1.5rem;
+}

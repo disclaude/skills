@@ -1,17 +1,119 @@
 {
   "name": "ai-workspaces",
   "description": "Shared software engineering skills for Claude Code",
-  "owner": { "name": "ai-workspaces" },
+  "owner": {
+    "name": "ai-workspaces"
+  },
   "plugins": [
+    {
+      "name": "artifacts",
+      "source": "./plugins/artifacts",
+      "description": "Publish finished work as a page: on your own server, as a Claude artifact, or as a file"
+    },
+    {
+      "name": "astro",
+      "source": "./plugins/astro",
+      "description": "What Astro does differently, on top of software-engineering, typescript and solid"
+    },
+    {
+      "name": "background-supervision",
+      "source": "./plugins/background-supervision",
+      "description": "Notice when a background run or a sub-agent hangs or goes in circles"
+    },
+    {
+      "name": "build",
+      "source": "./plugins/build",
+      "description": "Build, test and lint with the commands of the repository, in its container, never guessed"
+    },
+    {
+      "name": "ci",
+      "source": "./plugins/ci",
+      "description": "When a CI run starts, what it publishes and how it stays fast, for GitHub, Gitea and Bitbucket"
+    },
+    {
+      "name": "docker",
+      "source": "./plugins/docker",
+      "description": "Compose for local services and servers, PostgreSQL backup and restore, reverse proxy and tunnel"
+    },
+    {
+      "name": "docs",
+      "source": "./plugins/docs",
+      "description": "Where project knowledge lives in .docs/ and what each kind of note looks like"
+    },
+    {
+      "name": "git",
+      "source": "./plugins/git",
+      "description": "Commits, branches, worktrees, merging, protection against data loss and git-crypt"
+    },
+    {
+      "name": "golang",
+      "source": "./plugins/golang",
+      "description": "What Go does differently, on top of software-engineering"
+    },
+    {
+      "name": "hardening",
+      "source": "./plugins/hardening",
+      "description": "Isolated devcontainers and small production images, with templates for Go, Java and Node"
+    },
+    {
+      "name": "instructions-review",
+      "source": "./plugins/claude-md-review",
+      "description": "Keep every CLAUDE.md short and prove that no rule got lost"
+    },
+    {
+      "name": "java",
+      "source": "./plugins/java",
+      "description": "What Java does differently, on top of software-engineering"
+    },
+    {
+      "name": "react",
+      "source": "./plugins/react",
+      "description": "What React does differently, on top of software-engineering and typescript"
+    },
+    {
+      "name": "review-code",
+      "source": "./plugins/review-code",
+      "description": "Review code before the merge: correctness, rules of the repository, shared rules"
+    },
+    {
+      "name": "review-ui",
+      "source": "./plugins/review-ui",
+      "description": "Review visible changes before the merge: states, screenshots, design, approval"
+    },
     {
       "name": "software-engineering",
       "source": "./plugins/software-engineering",
       "description": "Common rules for design, code, operations and delivery, in any language"
     },
     {
-      "name": "golang",
-      "source": "./plugins/golang",
-      "description": "What Go does differently, on top of software-engineering"
+      "name": "solid",
+      "source": "./plugins/solid",
+      "description": "What Solid does differently, on top of software-engineering and typescript"
+    },
+    {
+      "name": "spec",
+      "source": "./plugins/spec",
+      "description": "What gets built: changes, requirements and scenarios in OpenSpec format, without its CLI"
+    },
+    {
+      "name": "swift",
+      "source": "./plugins/swift",
+      "description": "What Swift and SwiftUI do differently, on top of software-engineering"
+    },
+    {
+      "name": "traceability",
+      "source": "./plugins/traceability",
+      "description": "Requirements and tests linked both ways, with a check for the build"
+    },
+    {
+      "name": "typescript",
+      "source": "./plugins/typescript",
+      "description": "What TypeScript does differently, on top of software-engineering"
+    },
+    {
+      "name": "wayfinder",
+      "source": "./plugins/wayfinder",
+      "description": "Turn an unclear undertaking into a map of open questions and resolve them one by one"
     }
   ]
 }

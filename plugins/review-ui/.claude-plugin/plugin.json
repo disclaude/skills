@@ -1,0 +1,12 @@
+{
+  "name": "review-ui",
+  "description": "Review visible changes before the merge: states, screenshots, design, approval",
+  "defaultEnabled": false,
+  "dependencies": [
+    "review-code"
+  ],
+  "author": {
+    "name": "ai-workspaces"
+  },
+  "license": "MIT"
+}

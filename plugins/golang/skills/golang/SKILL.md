@@ -1,7 +1,7 @@
 ---
 name: golang
 version: 2
-description: Was in Go anders geht als in `software-engineering` — festgelegte Bibliotheken (chi, Jet, pgx, golang-migrate, slog, testify), ein Vorgang von der Route bis zur Transaktion als Code, benannte Fehler, Tests gegen echtes PostgreSQL, Architekturpruefung mit golangci-lint, belegte Fallen. Setzt den Skill `software-engineering` voraus und wiederholt ihn nicht. Vor jeder Arbeit an Go-Code laden. Triggers auf Go, Golang, go.mod, .golangci.yml, depguard, forbidigo, chi, Route, Handler, Jet, jetgen, gen/, pgx, sql.Tx, golang-migrate, envconfig, slog, errors.Is, Sentinel, testify, TestMain, goroutine, context, SQLite, modernc, Wails, OOM beim Build, Build-RAM, grosses SDK, gcflags.
+description: 'Was in Go anders geht als in `software-engineering`: festgelegte Bibliotheken (chi, Jet, pgx, slog, testify), ein Vorgang als Code, benannte Fehler, Tests gegen PostgreSQL, Linter, Fallen. Vor jeder Arbeit an Go-Code laden, zusammen mit `software-engineering`. Triggers auf Go, Golang, .go, go.mod, golangci-lint, Handler, golang-migrate, goroutine, SQLite, Wails, OOM beim Build.'
 ---
 
 # golang

@@ -98,7 +98,7 @@ Pruefung: Architekturtest oder Linter. Kein Bild importiert Abfragen.
 Beispiel: 390 und 1280 Pixel. Ein Link im Pull Request fuehrt direkt auf „Fehler“.
 Pruefung: Review.
 
-**15. Pruef in der CI bei jedem Pull Request die Typen und bau den Katalog, wenn sich die Oberflaeche geaendert hat.**
+**15. Pruef in der CI vor jedem Merge die Typen und bau den Katalog, wenn sich die Oberflaeche geaendert hat.**
 Beispiel: Eine reine Aenderung am Backend kostet keine Minuten fuer den Katalog.
 Baut der Katalog einer nativen App nicht in der CI, laeuft er vor dem Merge auf einem passenden Rechner. Der Pull
 Request nennt Ergebnis und Commit.

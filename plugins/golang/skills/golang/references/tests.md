@@ -51,7 +51,7 @@ Migrationen laufen einmal.
 - `ALLOW_CONNECTIONS false` gehoert dazu, denn `CREATE DATABASE … TEMPLATE` scheitert bei offener Verbindung.
 
 **2. Nimm die PostgreSQL, die neben dem Entwicklungscontainer laeuft, kein `testcontainers`.** Das braeuchte den
-Docker-Socket im Container. `TEST_DATABASE_URL` nennt ihre Adresse, etwa `postgres://postgres:…@db:5432/postgres`. Der
+Docker-Socket im Container. `TEST_DATABASE_URL` nennt ihre Adresse, etwa `postgres://postgres@db:5432/postgres`. Der
 Benutzer muss Datenbanken anlegen duerfen.
 
 **3. Lauf immer mit `-count=1 -shuffle=on`, in der CI einmal und dann mit `-race`.** Ohne `-count=1` merkt sich Go ein

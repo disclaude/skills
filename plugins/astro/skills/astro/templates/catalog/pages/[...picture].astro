@@ -1,0 +1,31 @@
+---
+import '../../src/styles/base.css';
+
+import { pictures, type Picture } from '../pictures.ts';
+
+type Props = Omit<Picture, 'path'>;
+
+export const getStaticPaths = () =>
+    pictures.map(({ path, View, content }) => ({
+        params: { picture: path },
+        props: { View, content },
+    }));
+
+const { View, content } = Astro.props;
+---
+
+<!doctype html>
+<html lang="de">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{Astro.params.picture}</title>
+        <script>
+            const theme = new URLSearchParams(location.search).get('theme');
+            document.documentElement.style.colorScheme = theme ?? 'light dark';
+        </script>
+    </head>
+    <body>
+        <View content={content} locale="de" />
+    </body>
+</html>

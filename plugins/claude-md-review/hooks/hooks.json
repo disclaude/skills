@@ -1,0 +1,17 @@
+{
+  "description": "Reminds of claude-md-review after an edit of a CLAUDE.md, silent without Python 3",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/remind.py\"; py -3 \"${CLAUDE_PLUGIN_ROOT}/hooks/remind.py\"; python \"${CLAUDE_PLUGIN_ROOT}/hooks/remind.py\"; exit 0",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

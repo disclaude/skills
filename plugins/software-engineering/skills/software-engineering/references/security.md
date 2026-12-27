@@ -57,3 +57,10 @@ Bestellung liess sich nicht anlegen. Sieh nach, ob sie schon in deiner Liste ste
 Pruefung: Ein Test legt mit der Kennung eines anderen Kunden an, einer mit der eigenen und anderem Inhalt. Beide
 Antworten sind gleich, und der vorhandene Datensatz ist unveraendert. Einer schickt eine kaputte Kennung und bekommt
 400.
+
+**10. Pruef alles von aussen an der Grenze und wandle es dort in feste Typen.** Aussen ist jede Anfrage, jede Nachricht,
+jede Datei und jede Antwort eines fremden Dienstes. Die Typen beschreibt Regel 6 in [ground-rules](ground-rules.md).
+Beispiel: Der Eingang macht aus `"3"` eine Menge groesser null oder antwortet mit 400. Die Fachregel sieht nie den Text.
+Wie nachsichtig ein Client die eigene Schnittstelle liest, steht in den Regeln 2 bis 4 in [interface](interface.md).
+Pruefung: Der Integrationstest schickt je Eingang einen ungueltigen Wert. Der Ersatz eines fremden Dienstes antwortet
+einmal ungueltig.

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Its own hook would run next to the one of Application and cut off the last lines. -->
+<Configuration status="WARN" shutdownHook="disable">
+    <Appenders>
+        <Console name="Console" target="SYSTEM_OUT">
+            <JsonTemplateLayout eventTemplateUri="classpath:log-layout.json"/>
+        </Console>
+    </Appenders>
+    <Loggers>
+        <!-- Banner and tip of the day. -->
+        <Logger name="org.jooq.Constants" level="warn"/>
+        <!-- Prints part of a secret on debug. -->
+        <Logger name="com.github.zrdj" level="info"/>
+        <Root level="info">
+            <AppenderRef ref="Console"/>
+        </Root>
+    </Loggers>
+</Configuration>

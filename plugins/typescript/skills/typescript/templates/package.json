@@ -1,0 +1,28 @@
+{
+    "name": "shop",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "typecheck": "wrangler types --check worker-configuration.d.ts && tsc -p tsconfig.json && tsc -p tsconfig.worker.json",
+        "lint": "eslint --max-warnings 0 .",
+        "format": "eslint --fix .",
+        "test": "node --test --test-randomize \"checks/*.test.{js,ts}\" \"src/*.test.ts\" \"src/!(worker)/**/*.test.ts\"",
+        "test:worker": "vitest run",
+        "check": "npm run typecheck && npm run lint && npm test && npm run test:worker"
+    },
+    "dependencies": {
+        "zod": "4.6.7"
+    },
+    "devDependencies": {
+        "@cloudflare/vitest-plugin": "1.13.2",
+        "@eslint/js": "10.0.1",
+        "@stylistic/eslint-plugin": "6.1.1",
+        "@types/node": "26.6.12",
+        "eslint": "10.17.0",
+        "eslint-plugin-jsx-a11y-x": "0.2.1",
+        "typescript": "6.0.3",
+        "typescript-eslint": "8.77.0",
+        "vitest": "5.1.2",
+        "wrangler": "4.177.0"
+    }
+}

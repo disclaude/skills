@@ -1,0 +1,9 @@
+{
+  "name": "review-code",
+  "description": "Review code before the merge: correctness, rules of the repository, shared rules",
+  "defaultEnabled": false,
+  "author": {
+    "name": "ai-workspaces"
+  },
+  "license": "MIT"
+}

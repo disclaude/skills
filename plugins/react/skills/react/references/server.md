@@ -1,0 +1,53 @@
+# Server
+
+Nur mit TanStack Start. Ein neues Projekt braucht dafuer einen Grund in einer Decision, etwa eine oeffentliche Seite.
+
+So setzt Start `security` 7 hinter Cloudflare Access um.
+
+**1. Nenn jede Server Function `private…Fn` oder `public…Fn` und bring das in ihre Adresse.** Start liefert alle unter
+`/_serverFn/<id>` aus.
+Beispiel: Die Seite `/private/orders` liegt hinter Access. `listOrdersFn` liefert dieselben Bestellungen trotzdem jedem,
+weil ihre Adresse nicht unter `/private/` steht.
+
+```ts
+/** Access protects paths, so the path of a server function has to say whether it is private. */
+const toFunctionId = ({ filename, functionName }: Named): string => {
+    const visibility = /^(private|public)[A-Z]/.exec(functionName)?.[1];
+    if (visibility === undefined) {
+        throw new Error(`${functionName} in ${filename} must start with private or public.`);
+    }
+    const hash = createHash('sha256').update(`${filename}--${functionName}`).digest('hex');
+    return `${visibility}_${hash}`;
+};
+```
+
+In `vite.config.ts` steht `tanstackStart({ serverFns: { generateFunctionId: toFunctionId } })`.
+
+| Name | Zugriff |
+|---|---|
+| `privateListOrdersFn` | nur hinter Access |
+| `publicOrderFn` | jeder, die Funktion prueft selbst, etwa ein Geheimnis im Argument |
+
+Pruefung: Der Bau scheitert an jedem anderen Namen. Im Entwicklungsmodus vergibt Start eigene Kennungen.
+
+**2. Lehn private Aufrufe ohne den Kopf von Access in `src/server.ts` ab.**
+
+```ts
+/** Closed even if nobody set up Access for the path. It does not check the token. */
+export default createServerEntry({
+    fetch: request => {
+        const { pathname } = new URL(request.url);
+        const isPrivate = pathname.startsWith('/_serverFn/private_');
+        return isPrivate && !request.headers.has(PROOF)
+            ? new Response('Forbidden', { status: 403 })
+            : handler.fetch(request);
+    },
+});
+```
+
+`PROOF` ist `cf-access-jwt-assertion`.
+Pruefung: Aufruf des gebauten Servers ohne den Kopf ergibt 403.
+
+**3. Leg in Access zuerst das Ziel `/_serverFn/private*` an, dann liefer aus.** Es gehoert in dieselbe Anwendung wie
+`/private/*`. Umgekehrt sperrst du dich aus.
+Pruefung: Review der Reihenfolge im Pull Request.

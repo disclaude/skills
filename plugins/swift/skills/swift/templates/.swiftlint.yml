@@ -1,0 +1,54 @@
+# Layout belongs to swift format. Only these rules run, so that the two never disagree.
+only_rules:
+  - multiline_call_arguments
+  - multiline_parameters
+  - multiline_parameters_brackets
+  - force_cast
+  - force_try
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - private_swiftui_state
+  - accessibility_label_for_image
+  - accessibility_trait_for_button
+  - custom_rules
+
+included: [App, Catalog, Kit, AppTests]
+excluded: [Kit/.build]
+
+multiline_call_arguments:
+  max_number_of_single_line_parameters: 2
+multiline_parameters:
+  max_number_of_single_line_parameters: 2
+
+custom_rules:
+  no_clock:
+    name: "No clock"
+    regex: '\bDate\(\)|\bDate\.now\b'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Take now as a parameter; only the app's root reads the clock."
+    included: 'Kit/Sources/.*\.swift'
+  no_sleep_in_tests:
+    name: "No sleep in tests"
+    regex: '\b(Task\.sleep|Thread\.sleep|usleep|sleep\(\d|asyncAfter)'
+    message: "Set the clock, or wait for an event through bounded."
+    included: '(Kit/Tests|AppTests)/.*\.swift'
+    excluded: '.*/Bounded\.swift'
+  no_shared_instance:
+    name: "No shared instance"
+    regex: '\bstatic (let|var) shared\b'
+    message: "Pass it in; there is no global state."
+  no_model_in_environment:
+    name: "No model in the environment"
+    regex: '@EnvironmentObject|@Environment\(\w+\.self\)|\.environmentObject\(|\.environment\((?!\s*\\)'
+    message: "Pass content and onAction."
+  no_fixed_color:
+    name: "No fixed color"
+    regex: '\bColor\(\s*(red|hue|white|\.)|(\bColor|[(\s:?])\.(red|green|blue|orange|yellow|pink|purple|brown|cyan|mint|teal|indigo|gray|black|white)\b'
+    message: "Take the color from Tokens."
+    included: 'Kit/Sources/ShopUI/.*\.swift'
+    excluded: '.*/Tokens\.swift'
+  no_other_session:
+    name: "No other session"
+    regex: '\bURLSession(\.shared\b|\()'
+    message: "Send through HttpTransport; its one session carries the time limit."
+    excluded: '.*/UrlSessionTransport\.swift'

@@ -1,0 +1,9 @@
+{
+  "name": "build",
+  "description": "Build, test and lint with the commands of the repository, in its container, never guessed",
+  "author": {
+    "name": "ai-workspaces"
+  },
+  "license": "MIT",
+  "defaultEnabled": false
+}

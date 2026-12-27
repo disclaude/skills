@@ -1,7 +1,7 @@
 ---
 name: software-engineering
 version: 1
-description: Wie Software gebaut, geprueft, betrieben und ausgeliefert wird, in jeder Sprache — Gegenstueck zu `spec` (was gebaut wird). Regeln zu Use Cases, Grundregeln (Unveraenderlichkeit, fehlende Werte), Schichten im Backend, Datenbank, Transaktionen, Schnittstelle und Fehler, externe Dienste, Jobs, Logging, Konfiguration, Auslieferung, Bibliotheken, Tests, Sicherheit, Benennung, Oberflaeche. Vor jeder Code-Arbeit laden, zusammen mit dem Skill der Sprache. Triggers auf Code schreiben, Code aendern, Umbau, Refactoring, neues Feature, Endpunkt, Vorgang, Architektur, Berechtigung, Repository, Interface, Migration, Fremdschluessel, Transaktion, Versionskonflikt, Fehlermeldung, Statuscode, API-Client, Retry, Job, Log, neue Abhaengigkeit, Test schreiben, Mock, Geheimnis, Personendaten, Docker Hub, Release-Bucket, Release, latest, Rollback, Komponente, View, Formular, Ladezustand, Design-Token, Barrierefreiheit, Storybook, final, readonly, null, Optional, "wo gehoert das hin", "wer darf wen kennen".
+description: 'Gemeinsame Regeln fuer jede Code-Arbeit, in jeder Sprache: Schichten, Datenbank, Transaktionen, Schnittstelle und Fehler, Tests, Sicherheit, Benennung, Oberflaeche, Jobs, Logging, Auslieferung. Vor jeder Code-Aenderung laden, zusammen mit dem Skill der Sprache. Triggers auf Feature, Endpunkt, Bugfix, Refactoring, Migration, Test, Mock, Retry, neue Abhaengigkeit, Release, Komponente, Formular, Storybook, neues Projekt, "wo gehoert das hin".'
 ---
 
 # software-engineering
@@ -23,6 +23,7 @@ Kleine Aenderungen ohne neues Verhalten brauchen keine Spec. Die Regeln hier gel
 
 | Blickwinkel | Detail | Lesen bei |
 |---|---|---|
+| **Neues Projekt** | [`references/new-project.md`](references/new-project.md) | Projektstart, Neuschrieb, Grundgeruest, Wahl der Technik |
 | **Use Cases** | [`references/use-cases.md`](references/use-cases.md) | neuem oder geaendertem Verhalten, Backend und Oberflaeche |
 | **Technische Grundregeln** | [`references/ground-rules.md`](references/ground-rules.md) | jeder Code-Aenderung |
 | **Schichten im Backend** | [`references/backend-layers.md`](references/backend-layers.md) | Endpunkt, Job, Nachricht, Fachregel, Datenzugriff |
@@ -66,7 +67,10 @@ du ab:
 | Phasen eines Changes, Ablage der Spec | `spec` |
 | Kennungen, Verweise vom Test auf die Anforderung | `traceability` |
 | Pruefen vor dem Merge | `review-code`, `review-ui` |
-| Start eines neuen Projekts | `project-setup` |
+| Commit, Branch, Worktree, Merge, verschluesselte Dateien | `git` |
+| Ausloeser, Pfadfilter, Cache und Tempo der CI | `ci` |
+| Devcontainer, Dockerfile, Laufzeit-Image | `hardening` |
+| Compose, lokale Dienste, Server, Backup | `docker` |
 | Was in einer Sprache oder einem Framework anders geht | `golang`, `java`, `typescript`, `react`, `solid`, `swift`, `astro` |
 
 Fehlt einer dieser Skills im Repo, gilt `software-engineering` trotzdem.

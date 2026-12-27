@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# The one entry point of the repository: on the host it runs itself inside the devcontainer, there it runs the command.
+set -euo pipefail
+cd -P "$(dirname "${BASH_SOURCE[0]}")"
+
+usage() {
+  cat <<'USAGE'
+Usage: ./dev <command>
+
+  build   Compile
+  test    Run the tests
+  check   Everything that has to be green before a merge
+  down    Remove the devcontainer of this checkout, its cache volumes stay
+USAGE
+}
+
+# Found by the label the devcontainer CLI sets: it holds the path, so another checkout is never hit.
+down() {
+  local id project
+  for id in $(docker ps -aq --filter "label=devcontainer.local_folder=$PWD"); do
+    project="$(docker inspect -f '{{with index .Config.Labels "com.docker.compose.project"}}{{.}}{{end}}' "$id")"
+    if [ -n "$project" ]; then
+      docker compose -p "$project" down
+    else
+      docker rm -f "$id" >/dev/null
+    fi
+  done
+  echo "Devcontainer removed, volumes kept."
+}
+
+# CI already runs in the right image and has no devcontainer CLI.
+if [ "${DEVCONTAINER:-}" != "true" ] && [ -z "${CI:-}" ]; then
+  case "${1:-}" in
+    "" | help) usage; exit 0 ;;
+    down) down; exit 0 ;;
+  esac
+  # Docker Compose builds through Bake, which refuses the files the devcontainer CLI generates outside this directory.
+  export BUILDX_BAKE_ENTITLEMENTS_FS=0
+  # No-op while the container runs. Its output goes to stderr, so that ./dev keeps a clean stdout.
+  devcontainer up --workspace-folder . >&2
+  exec devcontainer exec --workspace-folder . ./dev "$@"
+fi
+
+# From here on: inside the container. The commands are the ones of a Go project, replace them.
+case "${1:-}" in
+  build) go build ./... ;;
+  test) go test -count=1 -shuffle=on ./... ;;
+  check)
+    go vet ./...
+    go test -count=1 -shuffle=on ./...
+    ;;
+  down) echo "down runs on the host." >&2; exit 1 ;;
+  *) usage; exit 1 ;;
+esac

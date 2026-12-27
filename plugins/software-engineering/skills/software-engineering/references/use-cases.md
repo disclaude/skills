@@ -52,3 +52,8 @@ Pruefung: Der Compiler, wenn die Ausgaenge eine Union sind und jeder Fall behand
 **8. Schreibe je Ausgang einen Backend-Test und eine Story.**
 Beispiel: Vier Ausgaenge ergeben vier Tests und vier Stories.
 Pruefung: Review. Die Ausgaenge gegen die Namen der Tests und Stories halten.
+
+**9. Bau nur, was beschrieben oder abgesprochen ist.** Faellt unterwegs etwas Fehlendes auf, wird es ein eigener Use
+Case.
+Beispiel: Beim Warenkorb faellt auf, dass Gutscheine fehlen. Sie kommen als eigener Use Case, nicht nebenbei.
+Pruefung: Review. Neues Verhalten ohne Beschreibung ist ein Befund.

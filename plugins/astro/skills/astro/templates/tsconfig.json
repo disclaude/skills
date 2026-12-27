@@ -1,0 +1,11 @@
+{
+    "extends": "./tsconfig.base.json",
+    "compilerOptions": {
+        "lib": ["ES2023", "DOM", "DOM.Iterable"],
+        "types": ["node", "astro/client"],
+        "jsx": "preserve",
+        "jsxImportSource": "@solidjs/web"
+    },
+    "include": [".astro/types.d.ts", "src", "catalog", "checks", "astro.config.ts", "playwright.config.ts"],
+    "exclude": ["src/worker"]
+}

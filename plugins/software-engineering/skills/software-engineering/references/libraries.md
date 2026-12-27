@@ -16,4 +16,5 @@ Pruefung: Architekturtest auf die Importe der Fachregeln.
 
 **4. Schreib Versionen exakt und lass Updates gesammelt von einem Bot kommen.**
 Beispiel: `1.2.3` statt `^1.2`. Einmal je Woche kommt ein Pull Request mit allen Updates.
+Ausnahme: Actions in der CI, dort gilt Regel 8 im Skill `ci`, falls vorhanden.
 Pruefung: Ein Test oder Linter bricht bei einem Bereich.

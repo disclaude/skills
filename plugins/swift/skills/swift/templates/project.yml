@@ -1,0 +1,58 @@
+name: Shop
+
+options:
+  deploymentTarget:
+    iOS: "26.0"
+    macOS: "26.0"
+
+packages:
+  Kit:
+    path: Kit
+
+# Signing stands at each target: there XcodeGen sets an identity of its own, which wins over this block.
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    GENERATE_INFOPLIST_FILE: YES
+    INFOPLIST_KEY_UILaunchScreen_Generation: YES
+
+targets:
+  Shop:
+    type: application
+    supportedDestinations: [iOS, macOS]
+    sources: [App]
+    scheme:
+      testTargets: [ShopAppTests]
+    dependencies:
+      - package: Kit
+        products: [ShopContract, ShopContent, ShopModel, ShopUI]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.acme.shop
+        CODE_SIGN_IDENTITY: "-"
+
+  Catalog:
+    type: application
+    supportedDestinations: [iOS, macOS]
+    sources: [Catalog]
+    scheme: {}
+    # Neither ShopModel nor ShopContract: the catalog cannot reach the backend.
+    dependencies:
+      - package: Kit
+        products: [ShopContent, ShopUI]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.acme.shop.catalog
+        CODE_SIGN_IDENTITY: "-"
+
+  ShopAppTests:
+    type: bundle.ui-testing
+    supportedDestinations: [iOS, macOS]
+    sources: [AppTests]
+    dependencies:
+      - target: Shop
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.acme.shop.tests
+        CODE_SIGN_IDENTITY: "-"

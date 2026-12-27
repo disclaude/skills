@@ -1,0 +1,12 @@
+{
+  "name": "swift",
+  "description": "What Swift and SwiftUI do differently, on top of software-engineering",
+  "defaultEnabled": false,
+  "dependencies": [
+    "software-engineering"
+  ],
+  "author": {
+    "name": "ai-workspaces"
+  },
+  "license": "MIT"
+}

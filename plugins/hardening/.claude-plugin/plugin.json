@@ -1,0 +1,9 @@
+{
+  "name": "hardening",
+  "description": "Isolated devcontainers and small production images, with templates for Go, Java and Node",
+  "defaultEnabled": false,
+  "author": {
+    "name": "ai-workspaces"
+  },
+  "license": "MIT"
+}

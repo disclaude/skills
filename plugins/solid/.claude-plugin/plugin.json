@@ -1,0 +1,13 @@
+{
+  "name": "solid",
+  "description": "What Solid does differently, on top of software-engineering and typescript",
+  "defaultEnabled": false,
+  "dependencies": [
+    "software-engineering",
+    "typescript"
+  ],
+  "author": {
+    "name": "ai-workspaces"
+  },
+  "license": "MIT"
+}

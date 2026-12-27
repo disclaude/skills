@@ -1,0 +1,9 @@
+{
+  "name": "git",
+  "description": "Commits, branches, worktrees, merging, protection against data loss and git-crypt",
+  "defaultEnabled": false,
+  "author": {
+    "name": "ai-workspaces"
+  },
+  "license": "MIT"
+}

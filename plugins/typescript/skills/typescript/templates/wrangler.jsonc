@@ -1,0 +1,14 @@
+{
+    "name": "shop",
+    "main": "src/worker/index.ts",
+    "compatibility_date": "2026-12-01",
+    "d1_databases": [
+        {
+            "binding": "DB",
+            "database_name": "shop",
+            // Tests and wrangler dev take any id. Before the first deploy the real one comes here.
+            "database_id": "00000000-0000-4000-8000-000000000000",
+            "migrations_dir": "migrations"
+        }
+    ]
+}

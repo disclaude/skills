@@ -1,0 +1,9 @@
+{
+  "name": "wayfinder",
+  "description": "Turn an unclear undertaking into a map of open questions and resolve them one by one",
+  "defaultEnabled": false,
+  "author": {
+    "name": "ai-workspaces"
+  },
+  "license": "MIT"
+}

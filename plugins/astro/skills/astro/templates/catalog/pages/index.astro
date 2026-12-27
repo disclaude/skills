@@ -1,0 +1,60 @@
+---
+import '../../src/styles/base.css';
+
+import { pictures } from '../pictures.ts';
+
+const [first] = pictures;
+---
+
+<!doctype html>
+<html lang="de">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Katalog</title>
+    </head>
+    <body>
+        <nav aria-label="Bilder">
+            <h1>Katalog</h1>
+            <label><input type="radio" name="width" checked /> Fenster, 1280</label>
+            <label><input type="radio" name="width" id="phone" /> Telefon, 390</label>
+            <ul>
+                {pictures.map(({ path }) => (
+                    <li>
+                        <a href={`/${path}/`} target="picture">{path}</a>{' '}
+                        <a href={`/${path}/?theme=light`} target="picture">hell</a>{' '}
+                        <a href={`/${path}/?theme=dark`} target="picture">dunkel</a>
+                    </li>
+                ))}
+            </ul>
+        </nav>
+        <iframe name="picture" title="Bild" src={`/${first?.path ?? ''}/`}></iframe>
+    </body>
+</html>
+
+<style>
+    body {
+        display: grid;
+        grid-template-columns: 22rem 1fr;
+        height: 100vh;
+    }
+
+    nav {
+        overflow: auto;
+        padding: 1rem;
+    }
+
+    label {
+        display: block;
+    }
+
+    iframe {
+        width: 1280px;
+        height: 100%;
+        border: 0;
+    }
+
+    body:has(#phone:checked) iframe {
+        width: 390px;
+    }
+</style>

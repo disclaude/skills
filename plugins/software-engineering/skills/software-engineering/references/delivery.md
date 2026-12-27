@@ -10,8 +10,8 @@ Wie fertige Software zu dem kommt, der sie benutzt. Je Programm gibt es genau ei
 | Workers, Lambda, App Stores, Bibliotheken | Weg der Plattform; Regel 1 und 6 gelten auch dort |
 
 **1. Veroeffentliche nur aus der CI, und zwar das getestete Ergebnis, keinen Neubau.**
-Beispiel: Ein Job baut das Image `acme/shop`, ein zweiter testet. Erst wenn beide gruen sind, laedt der dritte genau
-dieses Image hoch.
+Beispiel: Ein Job testet und baut das Image `acme/shop`. Erst wenn er gruen ist, laedt ein zweiter genau dieses Image
+hoch.
 Pruefung: Der Job zum Veroeffentlichen haengt von Build und Test ab und vergleicht die Kennung des Images mit der aus
 dem Build.
 

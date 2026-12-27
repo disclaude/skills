@@ -1,0 +1,28 @@
+{
+  "name": "shop",
+
+  "build": { "dockerfile": "Dockerfile" },
+
+  "containerEnv": {
+    "DEVCONTAINER": "true"
+  },
+
+  // On Linux the devcontainer CLI gives this user the UID of the host user, so files in the checkout keep their owner.
+  "remoteUser": "dev",
+
+  // A readable name in `docker ps`. A second checkout in a folder of the same name fails instead of sharing volumes.
+  "runArgs": ["--name", "devcontainer-${localWorkspaceFolderBasename}"],
+
+  "mounts": [
+    "source=devcontainer-${localWorkspaceFolderBasename}-m2,target=/home/dev/.m2,type=volume"
+  ],
+
+  // Only for editors. The port of the app; nothing is published on the host.
+  "forwardPorts": [8080],
+
+  "customizations": {
+    "vscode": {
+      "extensions": ["vscjava.vscode-java-pack"]
+    }
+  }
+}

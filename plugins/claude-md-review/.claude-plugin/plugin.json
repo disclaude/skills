@@ -1,0 +1,9 @@
+{
+  "name": "instructions-review",
+  "description": "Keep every CLAUDE.md short and prove that no rule got lost",
+  "defaultEnabled": false,
+  "author": {
+    "name": "ai-workspaces"
+  },
+  "license": "MIT"
+}
