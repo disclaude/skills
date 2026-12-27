@@ -2,5 +2,11 @@
   "name": "golang",
   "description": "What Go does differently, on top of software-engineering",
   "defaultEnabled": false,
-  "dependencies": ["software-engineering"]
+  "dependencies": [
+    "software-engineering"
+  ],
+  "author": {
+    "name": "ai-workspaces"
+  },
+  "license": "MIT"
 }
