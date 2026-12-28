@@ -82,8 +82,17 @@ export default createServerEntry({
 - Nimm nicht `ctx.access`: Start reicht es nicht weiter, und mit statischen Dateien fehlt es ganz.
 - Setz in `wrangler.jsonc` ausdruecklich `"workers_dev": false` und `"preview_urls": false`. Sonst hat der Worker
   Adressen unter `workers.dev`, vor denen Access nicht von selbst steht.
-- Laesst Access nur nach der IP-Adresse durch, schickt es kein Token mit. Dann entfaellt diese Pruefung, und allein
-  Access schuetzt.
+- Laesst irgendeine Regel in Access ohne Anmeldung nach IP-Adresse durch, etwa das eigene Netz, fehlt dort das Token,
+  und die Pruefung sperrt erlaubte Aufrufe aus. Dann entfaellt nur das Token, abweichend von `security` 7. Der
+  Vergleich des Pfads bleibt: Ein privater muss auch so geschrieben sein, wie Access ihn sperrt. Verlass dich nicht
+  darauf, dass Access dekodiert.
+
+```ts
+        const written = new URL(request.url).pathname;
+        const pathname = decodeURIComponent(written);
+        const isPrivate = pathname.startsWith('/_serverFn/') && !pathname.startsWith('/_serverFn/public_');
+        return isPrivate && !written.startsWith('/_serverFn/private_')
+```
 
 Pruefung: Ein Test ruft den gebauten Server auf. `ACCESS_ISSUER` zeigt dabei auf einen eigenen kleinen Server, der unter
 `/cdn-cgi/access/certs` einen im Test erzeugten Schluessel ausgibt.
@@ -97,6 +106,7 @@ Pruefung: Ein Test ruft den gebauten Server auf. `ACCESS_ISSUER` zeigt dabei auf
 | gueltiges Token, aber die Schluessel sind nicht erreichbar | 403 |
 | `public_<id>` ohne Token | 200 |
 
+Entfaellt das Token, ergibt `/_serverFn/private_<id>` 200, die beiden kodierten Pfade weiter 403.
 `workers_dev` und `preview_urls` prueft das Review.
 
 **3. Leg in Access zuerst das Ziel `/_serverFn/private*` an, dann liefer aus.** Es gehoert in dieselbe Anwendung wie
