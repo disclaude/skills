@@ -45,36 +45,9 @@ Das Zeitlimit zaehlt nur die Zeit ohne Fortschritt (`ui-data` 14): Jedes `progre
 Sekunden neu, danach bricht `abort()` ab. `timeout` an der Anfrage zaehlt die ganze Dauer, setz es nicht.
 Pruefung: Review.
 
-**7. Lies eine Telefonnummer mit `libphonenumber-js`, nur in einer eigenen Datei neben dem Feld.** `model.ts` kennt kein
-Paket, und das Objekt der Bibliothek verlaesst die Datei nicht.
-
-```ts
-// shared/phone-field/phone-number.ts
-import parsePhoneNumber from 'libphonenumber-js';
-import type { CountryCode } from 'libphonenumber-js';
-
-export type PhoneNumber = {
-    /** E.164, such as +491711234567. */
-    readonly stored: string;
-    readonly shown: string;
-    readonly country: CountryCode | undefined;
-    /** False only warns: the numbering plans in the package grow old. */
-    readonly isPossible: boolean;
-};
-
-/** The chosen country counts only for a number that names none itself. */
-export const readPhoneNumber = (text: string, chosen: CountryCode): PhoneNumber | undefined => {
-    const number = parsePhoneNumber(text.trim().replace(/^00/, '+'), chosen);
-    return number === undefined
-        ? undefined
-        : {
-            stored: number.number,
-            shown: number.formatInternational(),
-            country: number.country,
-            isPossible: number.isPossible(),
-        };
-};
-```
+**7. Lies eine Telefonnummer mit [`readPhoneNumber`](../templates/src/shared/phone-field/phone-number.ts), nur dort
+steht `libphonenumber-js`.** `model.ts` kennt kein Paket, und das Objekt der Bibliothek verlaesst die Datei nicht. Du
+bekommst `stored`, `shown`, `country` und `isPossible`, oder `undefined`, wenn es keine Nummer ist.
 
 - `libphonenumber-js` ohne Zusatz genuegt, im Bundle 119 KB, mit gzip 29 KB. `isPossible` prueft nur die Laenge, und das
   grosszuegig: `+49 171 12` gilt als moeglich. Die Ziffern prueft erst `isValid()` aus `libphonenumber-js/max`, 192 KB,
@@ -83,10 +56,10 @@ export const readPhoneNumber = (text: string, chosen: CountryCode): PhoneNumber 
 - Die Vorwahl zum Land gibt `getCountryCallingCode('DE')`, ohne `+`. Aus dem Kuerzel vom Backend wird mit
   `isSupportedCountry(code)` ein `CountryCode`. Sieben unbewohnte oder winzige Gebiete wie `AQ` kennt
   das Paket nicht, das Feld laesst sie weg.
-- E.164 kennt keine Durchwahl: Bei `0171 1234567 ext. 12` steht sie in `shown`, in `stored` fehlt sie. Wer sie braucht,
+- E.164 kennt keine Durchwahl: Bei `0171 3920012 ext. 12` steht sie in `shown`, in `stored` fehlt sie. Wer sie braucht,
   gibt ihr ein eigenes Feld.
 
-Pruefung: Ein Test daneben mit den Nummern aus `ui-fields` 9.
+Pruefung: Der Test daneben. Weitere Nummern darin nimmst du aus den Bereichen, die er nennt: Sie gehoeren niemandem.
 
 **8. Kopier die Flaggen aus `country-flag-icons` nach `public/flags/`.** Importieren laesst sich die einzelne SVG-Datei
 nicht, das Paket gibt sie nicht frei. Die Komponenten fuer React brauchst du nicht.

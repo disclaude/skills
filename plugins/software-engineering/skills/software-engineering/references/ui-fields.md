@@ -34,7 +34,7 @@ Pruefung: Review. Zwei Felder fuer dieselbe Bedeutung sind ein Befund.
 | Wert | Gespeichert | Angezeigt |
 |---|---|---|
 | Land | `DE` (ISO 3166-1) | Flagge und „Deutschland“ |
-| Telefon | `+491711234567` (E.164) | `+49 171 1234567` |
+| Telefon | `+491713920012` (E.164) | `+49 171 3920012` |
 | Geld | `1999` und `EUR`, siehe Regel 6 in [ground-rules](ground-rules.md) | 19,99 € |
 | IBAN | ohne Leerzeichen | `DE89 3704 0044 0532 0130 00` |
 | Tag | `2027-05-03`, ohne Uhrzeit und Zeitzone | Mo., 3. Mai 2027 |
@@ -90,11 +90,12 @@ Pruefung: Review des Bilds unter Windows. Ein Test der Suche nach dem Kuerzel.
 
 **9. Telefon: Trenn Vorwahl und Nummer, erkenn Eingefuegtes und mach die Anzeige antippbar.** Die Vorwahl waehlst du
 ueber das Land mit Flagge, denn `+1` gilt in mehreren Laendern.
-Beispiel: Du fuegst „0049 171 1234567“ ein. Das Land springt auf Deutschland, in der Nummer steht „171 1234567“.
-Angezeigt ist es ein Link auf `tel:+491711234567`.
+Beispiel: Du fuegst „0049 171 3920012“ ein. Das Land springt auf Deutschland, in der Nummer steht „171 3920012“.
+Angezeigt ist es ein Link auf `tel:+491713920012`.
 Laengen und Gruppen je Land kommen aus einer gepflegten Bibliothek, nicht aus einem eigenen Muster. Sie veraltet
 trotzdem: Haelt das Feld eine Nummer fuer unbekannt, warnt es nur.
-Pruefung: Tests in `model.test.ts` mit `+49`, `0049`, `0171` und einer Nummer aus einem anderen Land.
+Pruefung: Tests mit `+49`, `0049`, `0171` und einer Nummer aus einem anderen Land. Nimm Nummern, die fuer Film und Buch
+reserviert sind, in Deutschland etwa `0171 3920000` bis `0171 3920099`. Eine ausgedachte kann jemandem gehoeren.
 
 **10. Geld: Schreib Betraege rechtsbuendig und die Waehrung ans Feld. Lies Komma und Punkt eindeutig oder frag nach.**
 

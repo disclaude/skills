@@ -82,13 +82,15 @@ Lauffaehiger Code unter [`templates/`](templates/). Kopier ihn in ein neues Proj
 | [`src/shared/search/found-by.ts`](templates/src/shared/search/found-by.ts) mit [Test](templates/src/shared/search/found-by.test.ts) | Suche ohne Akzente, sobald es eine Auswahl gibt |
 | [`src/shared/money-field/model.ts`](templates/src/shared/money-field/model.ts) mit [Test](templates/src/shared/money-field/model.test.ts) | getippter Betrag in der kleinsten Einheit, sobald es ein Geldfeld gibt |
 | [`src/shared/iban-field/model.ts`](templates/src/shared/iban-field/model.ts) mit [Test](templates/src/shared/iban-field/model.test.ts) | IBAN pruefen und gruppieren, sobald es eine gibt |
+| [`src/shared/phone-field/phone-number.ts`](templates/src/shared/phone-field/phone-number.ts) mit [Test](templates/src/shared/phone-field/phone-number.test.ts) | Telefonnummer lesen und zeigen, sobald es ein Feld dafuer gibt, braucht `libphonenumber-js` |
 | [`src/wire/test-server.ts`](templates/src/wire/test-server.ts) | HTTP-Server fuer Tests durch den Container |
 | [`checks/package.test.ts`](templates/checks/package.test.ts) | Versionen exakt, keine Bibliothek fuer Mocks oder globalen Zustand, jede Art von Test hat einen Befehl und steht im Pruefbefehl |
 | [`vitest.config.ts`](templates/vitest.config.ts), [`test-env.d.ts`](templates/src/worker/test-env.d.ts) | Tests im Worker mit D1, braucht `migrations/` |
 | [`wrangler.jsonc`](templates/wrangler.jsonc) | Einstieg und D1 des Workers |
 
 Ohne Oberflaeche entfallen `checks/styles.ts`, sein Test, `checks/catalog/`, `src/styles/` und `test-server.ts`. Mit
-Oberflaeche ist der Test der Stylesheets rot, bis es neben den Tokens ein zweites gibt.
+Oberflaeche ist der Test der Stylesheets rot, bis es neben den Tokens ein zweites gibt. Ohne Telefonfeld entfaellt
+`src/shared/phone-field/`, sonst fehlt dem Compiler das Paket.
 
 Ohne Worker entfallen `tsconfig.worker.json`, `wrangler.jsonc`, `vitest.config.ts`, `src/worker/`, die Pakete
 `vitest`, `wrangler` und `@cloudflare/vitest-plugin` sowie ihre Befehle in `package.json`. Mit Bausteintests bleibt
