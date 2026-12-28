@@ -151,7 +151,12 @@ jobs:
           ./dev publish "$VERSION"
 ```
 
-Bei freien Minuten beginnt die Datei so, der Rest bleibt gleich:
+Der Race-Detector laeuft hier nicht mit, er braucht cgo. Er steht in `./dev check-slow`, nach Regel 6 im Kapitel Tests
+von `software-engineering`.
+
+Bei freien Minuten prueft `./dev check` mit `-race`. Dann entfallen `CGO_ENABLED=0` und der letzte Schluessel `go-`, und
+die Schluessel fangen mit `cgo-` an, siehe Regel 10 in [`SKILL.md`](../SKILL.md). Die Datei beginnt so, der Rest bleibt
+gleich:
 
 ```yaml
 on:
