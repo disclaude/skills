@@ -44,12 +44,15 @@ Pruefung: Ein Test ruft einmal zu oft auf und wird abgelehnt.
 
 **7. Schuetz jede Funktion, die der Browser auf dem Server aufruft, fuer sich.** Sie hat eine eigene Adresse. Der Schutz
 der Seite, die sie nutzt, gilt fuer sie nicht. Sperrt ein vorgeschalteter Dienst nach Pfaden, steht in der Adresse, ob
-die Funktion privat ist, und der Server lehnt private Aufrufe ohne Nachweis dieses Dienstes selbst ab.
+die Funktion privat ist, und der Server lehnt private Aufrufe selbst ab, wenn der Nachweis dieses Dienstes fehlt oder
+nicht echt ist. Er vergleicht den dekodierten Pfad, und privat ist alles, was nicht ausdruecklich oeffentlich ist.
 Beispiel: `/private/orders` ist nur nach der Anmeldung erreichbar. Die Seite holt ihre Daten von
 `/functions/list-orders`, und dort fragt niemand nach. Heisst sie `/functions/private_list-orders`, laesst sich
-`/functions/private*` mitsperren.
-Pruefung: Ein Test ruft jede private Funktion ohne den Nachweis des vorgeschalteten Dienstes auf und bekommt 403. Der
-Bau scheitert an einer Funktion, die nicht sagt, ob sie privat ist.
+`/functions/private*` mitsperren. Den Kopf mit dem Nachweis kann jeder erfinden, erst die gepruefte Signatur macht ihn
+echt.
+Pruefung: Ein Test ruft jede private Funktion ohne Nachweis, mit gefaelschtem Nachweis und ohne Nachweis unter
+`/functions/%70rivate_…` auf und bekommt jedes Mal 403. Der Bau scheitert an einer Funktion, die nicht sagt, ob sie
+privat ist.
 
 **8. Gib jeder Web-Seite eine Content Security Policy.**
 Beispiel: Sie erlaubt nur eigene Skripte und Stile. Eine Karte von einem fremden Dienst bekommt einen eigenen Eintrag.

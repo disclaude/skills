@@ -30,14 +30,16 @@ In `vite.config.ts` steht `tanstackStart({ serverFns: { generateFunctionId: toFu
 
 Pruefung: Der Bau scheitert an jedem anderen Namen. Im Entwicklungsmodus vergibt Start eigene Kennungen.
 
-**2. Lehn private Aufrufe ohne den Kopf von Access in `src/server.ts` ab.**
+**2. Lehn in `src/server.ts` ohne den Kopf von Access alles unter `/_serverFn/` ab, was nicht `public_` ist.** Dekodier
+den Pfad vorher, Start tut es auch.
 
 ```ts
 /** Closed even if nobody set up Access for the path. It does not check the token. */
 export default createServerEntry({
     fetch: request => {
-        const { pathname } = new URL(request.url);
-        const isPrivate = pathname.startsWith('/_serverFn/private_');
+        // Start decodes the path as well, so %70rivate_ reaches the same function.
+        const pathname = decodeURIComponent(new URL(request.url).pathname);
+        const isPrivate = pathname.startsWith('/_serverFn/') && !pathname.startsWith('/_serverFn/public_');
         return isPrivate && !request.headers.has(PROOF)
             ? new Response('Forbidden', { status: 403 })
             : handler.fetch(request);
@@ -45,8 +47,17 @@ export default createServerEntry({
 });
 ```
 
-`PROOF` ist `cf-access-jwt-assertion`.
-Pruefung: Aufruf des gebauten Servers ohne den Kopf ergibt 403.
+`PROOF` ist `cf-access-jwt-assertion`. Das Token ist damit noch nicht geprueft, `security` 7 also erst zum Teil
+erfuellt: Wer den Worker an Access vorbei erreicht, kommt mit einem erfundenen Kopf durch.
+
+- Setz in `wrangler.jsonc` ausdruecklich `"workers_dev": false` und `"preview_urls": false`. Sonst hat der Worker
+  Adressen unter `workers.dev`, vor denen Access nicht von selbst steht.
+- Laesst Access nur nach der IP-Adresse durch, schickt es kein Token mit. Dann entfaellt diese Pruefung, und allein
+  Access schuetzt.
+
+Pruefung: Den gebauten Server ohne den Kopf aufrufen. `/_serverFn/private_<id>`, `/_serverFn/%70rivate_<id>` und
+`/%5FserverFn/private_<id>` ergeben 403, kaputte Kodierung wie `%zz` ergibt 400. Die zwei Angaben in `wrangler.jsonc`
+prueft das Review.
 
 **3. Leg in Access zuerst das Ziel `/_serverFn/private*` an, dann liefer aus.** Es gehoert in dieselbe Anwendung wie
 `/private/*`. Umgekehrt sperrst du dich aus.
