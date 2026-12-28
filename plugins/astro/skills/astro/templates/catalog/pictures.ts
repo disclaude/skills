@@ -1,12 +1,13 @@
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 
-type States = { readonly states: Readonly<Record<string, object>> };
+type Content = Readonly<Record<string, unknown>>;
+type States = { readonly states: Readonly<Record<string, Content>> };
 type View = Readonly<Record<string, AstroComponentFactory>>;
 
 export type Picture = {
     readonly path: string;
     readonly View: AstroComponentFactory;
-    readonly content: object;
+    readonly content: Content;
 };
 
 const allStates = import.meta.glob<States>('../src/*/*/states.ts', { eager: true });

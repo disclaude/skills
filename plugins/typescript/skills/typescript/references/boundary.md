@@ -11,6 +11,7 @@ export const orderSchema = versionedSchema
         customer: z.string(),
         status: openEnum(ORDER_STATUSES),
         shipsAt: time,
+        canCancel: z.boolean(),
         reason: absent(z.string()),
     })
     .readonly();

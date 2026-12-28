@@ -152,7 +152,10 @@ nichts davon. [`pictures.ts`](../templates/catalog/pictures.ts) sucht jede View 
 - Fehlt `states.ts` neben einer View, scheitert der Bau. Ein Baustein ohne Zustaende hat einen einzigen, `filled: {}`.
 - Hat der Inhalt eine Union, nennt der Typ in `states.ts` deren Faelle. Ein neuer Fall ohne Bild uebersetzt dann nicht:
   `satisfies Record<OrderFormState['kind'] | 'failed', OrderFormContent>`.
-- Jede View bekommt `content` und `locale`, keine ein `onAction`. Inseln stehen als reines HTML da und melden nichts.
+- Ein Grundbaustein (`ui-building` 9) hat in `states.ts` seine Props, `children` wird der Inhalt im Tag. Eine Insel
+  bekommt ihn nur so: Astro reicht eine Prop `children` nicht weiter.
+- Jeder Baustein bekommt `content` und `locale`, keiner ein `onAction`. Inseln stehen als reines HTML da und melden
+  nichts.
 - Jedes Bild hat eine Adresse, etwa `/order/order-form/rejected/?theme=dark`.
 - Es gibt keine Sammlungen. Eine View, die selbst laedt, faellt hier auf.
 

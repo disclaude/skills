@@ -20,7 +20,7 @@ Die Dateinamen gelten im Web. In Swift gelten dieselben Ebenen und Regeln, die D
 ```tsx
 // types.ts
 export type OrderState =
-    | { readonly kind: 'open'; readonly shipsIn: string }
+    | { readonly kind: 'open'; readonly shipsIn: string; readonly canCancel: boolean }
     | { readonly kind: 'cancelled'; readonly at: string; readonly reason: string | undefined }
     | { readonly kind: 'unknown' };
 
@@ -51,9 +51,23 @@ export function OrderRow(props: OrderRowProps) {
         </article>
     );
 }
+
+function Actions(props: { readonly state: OpenState; readonly onCancel: () => void }) {
+    return (
+        <span>
+            Versand {props.state.shipsIn}{' '}
+            <Button isLocked={!props.state.canCancel} onPress={() => props.onCancel()}>
+                Stornieren
+            </Button>
+        </span>
+    );
+}
 ```
 
-`PlainLink` ist ein echter Link, der den Router nicht kennt. Wie er gebaut ist, zeigt der Skill des Frameworks.
+`canCancel` kommt fertig vom Backend, siehe Regel 8 in [ui-components](ui-components.md). Ist es `false`, bleibt
+„Stornieren“ sichtbar und gesperrt. Fehlte der Knopf, suchte der Nutzer ihn. Im Katalog hat das ein eigenes Bild,
+`locked` in `states.ts`.
+`PlainLink` ist ein echter Link, der den Router nicht kennt. Er und `Button` sind Grundbausteine, siehe Regel 9.
 `Closed` bekommt die uebrigen Faelle und schreibt „Storniert“ oder „Unbekannt“. `content` traegt die Kennung, damit die
 Seite sie zur Aktion der Zeile ergaenzen kann. Der Baustein zeigt und meldet sie nicht.
 
@@ -62,6 +76,7 @@ haben einzelne Callbacks nach der Absicht.
 Beispiel: `OrderRow` meldet `{ type: 'cancel' }`, sein Teil `Actions` hat `onCancel`.
 Ein Baustein ohne Aktionen hat kein `onAction`.
 Beispiel: `OrderTotals` zeigt nur Betraege und bekommt nur `content`.
+Ausnahme sind Grundbausteine, siehe Regel 9.
 Pruefung: Review der Props. Der Compiler zeigt dem Container jede neue Aktion, wenn er alle Faelle behandelt.
 
 **2. Gib einem Teil nur den Fall, fuer den es gilt.**
@@ -99,4 +114,41 @@ Pruefung: Review. Laesst sich ein Bild nur durch einen Klick zeigen, liegt der Z
 **8. Lass einen Baustein im Fachgebiet entstehen und zieh ihn erst bei der zweiten Verwendung mit gleicher Bedeutung
 nach `shared/`.**
 Beispiel: Zahlungsstatus und Lieferstatus sehen gleich aus, bedeuten aber Verschiedenes. Sie bleiben getrennt.
+Ausnahme sind Grundbausteine, siehe Regel 9.
 Pruefung: Review.
+
+**9. Bau Knopf, Eingabefeld und Link als Grundbausteine und leg sie von Anfang an nach `shared/`.** Ein Grundbaustein
+kennt kein Fachgebiet, seine Bedeutung ist ueberall dieselbe. Er entsteht, sobald ihn der erste Baustein braucht.
+
+| | Baustein | Grundbaustein |
+|---|---|---|
+| Bekommt | `content` | einfache Props und `children` |
+| Meldet | ein `onAction` nach der Absicht | einzelne Callbacks nach der Bedienung, etwa `onPress` |
+| Dateien | alle aus der Tabelle oben | ohne `types.ts`, `model.ts` und `model.test.ts` |
+| Feste Woerter | stehen in ihm | kommen von aussen |
+
+```tsx
+// shared/button/Button.tsx
+export function Button(props: ButtonProps) {
+    const press = (): void => {
+        if (!props.isLocked) {
+            props.onPress();
+        }
+    };
+    return (
+        <button type="button" aria-disabled={props.isLocked} onClick={press}>
+            {props.children}
+        </button>
+    );
+}
+```
+
+Gesperrt behaelt der Knopf den Fokus und nimmt nur keinen Klick an, siehe Regel 18 in [ui-look](ui-look.md). Mit
+`disabled` ueberspringt ihn die Tastatur. Er zeigt die Sperre nicht nur blasser, sondern etwa auch mit gestricheltem
+Rand, siehe Regel 5 dort.
+Beispiel: `PlainLink` bekommt `href`, `onFollow` und `children`. Wie er gebaut ist, zeigt der Skill des Frameworks.
+Seine Bilder im Katalog hat er wie jeder Baustein, `states.ts` haelt dafuer die Props.
+Gegenbeispiel: Eine Auswahl fuer den Lieferstatus kennt ein Fachgebiet. Sie ist kein Grundbaustein, fuer sie gilt
+Regel 8.
+Pruefung: Review. Ein Fachwort in einem Grundbaustein ist ein Befund, ebenso ein `<button>` in einem Baustein, wenn es
+`Button` gibt. Ein Bausteintest klickt den gesperrten Knopf an: Der Fokus bleibt, gemeldet wird nichts.

@@ -108,14 +108,14 @@ fehlen.
 
 ```swift
 public enum OrderRowExample: String, CaseIterable, Sendable {
-    case open, sending, refused, cancelled, unknown
+    case open, locked, sending, refused, cancelled, unknown
 
     // A new state of the row does not compile until it names its example.
     public init(_ state: OrderState) {
         switch state {
         case .open(let order):
             switch order.cancelling {
-            case .idle: self = .open
+            case .idle: self = order.canCancel ? .open : .locked
             case .sending: self = .sending
             case .refused: self = .refused
             }
@@ -126,25 +126,28 @@ public enum OrderRowExample: String, CaseIterable, Sendable {
 
     public var content: OrderRowContent {
         switch self {
-        case .open: row(.open(OpenOrder(shipsIn: "in 5 Stunden", cancelling: .idle)))
-        case .sending: row(.open(OpenOrder(shipsIn: "in 5 Stunden", cancelling: .sending)))
-        case .refused:
-            row(
-                .open(
-                    OpenOrder(
-                        shipsIn: "in 5 Stunden",
-                        cancelling: .refused("Die Bestellung ist schon versandt.")
-                    )
-                )
-            )
+        case .open: open(.idle)
+        case .locked: open(.idle, canCancel: false)
+        case .sending: open(.sending)
+        case .refused: open(.refused("Die Bestellung ist schon versandt."))
         case .cancelled: row(.cancelled(CancelledOrder(at: "vor 2 Stunden", reason: nil)))
         case .unknown: row(.unknown)
         }
     }
+
+    private func open(_ cancelling: CancelState, canCancel: Bool = true) -> OrderRowContent {
+        let order = OpenOrder(
+            shipsIn: "in 5 Stunden",
+            canCancel: canCancel,
+            cancelling: cancelling
+        )
+        return row(.open(order))
+    }
 }
 ```
 
-Ein Test haelt beides zusammen: Fuer jedes Beispiel gilt `OrderRowExample(example.content.state) == example`.
+`row(_:)` setzt den Zustand in eine feste Zeile ein. Ein Test haelt beides zusammen: Fuer jedes Beispiel gilt
+`OrderRowExample(example.content.state) == example`.
 
 Die Kette: neuer Fall im Zustand → `label` und `init` uebersetzen nicht → neuer Fall im Beispiel → `content` uebersetzt
 nicht → `OrderRow` uebersetzt nicht → Bild im Katalog. Bilder wie `extreme`, `stale` und `notTurned` sind weitere

@@ -35,6 +35,8 @@ public enum OrderState: Equatable, Sendable {
 
 public struct OpenOrder: Equatable, Sendable {
     public let shipsIn: String
+    // Comes from the backend. False locks the button, it does not remove it.
+    public let canCancel: Bool
     public let cancelling: CancelState
 }
 
@@ -84,6 +86,7 @@ public struct OrderRow: View {
 }
 ```
 
+`Actions` sperrt „Stornieren“ mit `.disabled(!order.canCancel)` und zeigt den Knopf weiter (`ui-building`).
 Die Teile sind `private struct` in derselben Datei. Nimm `switch` ohne `default`: Ein neuer Fall uebersetzt dann nicht.
 Gib Aktionen nicht als `String` und nicht als Closure ueber `.environment` weiter, beides umgeht den Compiler.
 Pruefung: Der Compiler, `default` ueber ein eigenes `enum` findet das Review.
@@ -245,3 +248,11 @@ Die Seite merkt sich den letzten Druck und fragt `content`, ob es den Knopf noch
 
 Pruefung: Test von `offers`. Tests im Fenster druecken den Knopf, nehmen ihn weg und finden den Fokus auf dem Titel.
 Einer nimmt einen Knopf weg, den niemand gedrueckt hat, und der Fokus bleibt.
+
+**11. Nimm Knopf und Eingabefeld von SwiftUI und halt ihr Aussehen einmal in `ShopUI/Shared`.** Das sind hier die
+Grundbausteine aus `ui-building` 9. Fuer den Knopf ist es ein `ButtonStyle`, er liest `isEnabled` aus `@Environment` und
+zeigt daran die Sperre. Eine eigene View entsteht nur, wo SwiftUI nichts mitbringt. Sie bekommt einfache Werte und ein
+`@ViewBuilder`, keinen Typ aus `ShopContent`.
+Beispiel: `PageTitle` aus Regel 10 bekommt `text` und `calls`.
+Fuer den Katalog braucht sie trotzdem ein `enum` mit Beispielen. Es liegt in `ShopContent/Shared`.
+Pruefung: Review. Ein Knopf mit eigenen Farben ausserhalb dieses Stils ist ein Befund.

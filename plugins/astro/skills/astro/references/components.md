@@ -77,3 +77,19 @@ Pruefung: Linter fuer beide Attribute, Review jeder neuen Insel.
 schreibt [`JsonLd.astro`](../templates/src/shared/json-ld/JsonLd.astro).
 Beispiel: Steht `</script>` in einer Beschreibung, endet das Tag dort, und der Rest laeuft als Skript.
 Pruefung: Linter, einzige Ausnahme ist `JsonLd.astro`.
+
+**7. Gib einem Grundbaustein (`ui-building` 9) seinen Text als Prop `label`, wenn er ein Link oder Knopf ist.** Mit
+`<slot />` meldet der Linter ein Bedienelement ohne Namen, denn er sieht nicht, was hineinkommt.
+
+```astro
+---
+type Props = { readonly href: string; readonly label: string };
+
+const { href, label } = Astro.props;
+---
+
+<a class="button-link" href={href}>{label}</a>
+```
+
+Ein Grundbaustein in einer Insel nimmt `children`, siehe `solid`.
+Pruefung: Linter mit `astro/jsx-a11y/control-has-associated-label`.

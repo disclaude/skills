@@ -113,6 +113,8 @@ Am Ende der Datei haengt der Compiler die Bilder an die Zustaende:
 ```
 
 Ein Baustein ohne Aktionen bekommt auch im Bild nur `content`. Ein `onAction={noop}` lehnt der Compiler dort ab.
+Ein Grundbaustein hat in `states.ts` seine Props, etwa `link: { href: '/orders/4711', children: 'Bestellung 4711' }`.
+Das Bild zeichnet `<PlainLink {...states.link} onFollow={noop} />`.
 
 ## Entwicklungsserver
 

@@ -199,3 +199,12 @@ export function OrdersPage(props: OrdersPageProps) {
 
 Pruefung: Test mit `document.activeElement` nach `ui-look` 18 und 19. `happy-dom` laesst den Fokus auf einem Knopf mit
 `disabled`, der Browser nicht. Pruef im Test deshalb `matches(':disabled')`.
+
+**11. Bau einen Grundbaustein (`ui-building` 9) mit einfachen Props und `children: JSX.Element`.** Beispiele sind
+`PlainLink` aus Regel 9 und `Button` aus `ui-building`.
+
+- Schreib `aria-disabled={props.isLocked ? 'true' : 'false'}`. Aus einem Boolean macht Solid ein leeres Attribut, und
+  das heisst fuer Vorleseprogramme „nicht gesperrt“. Der Compiler meldet es.
+- Ein `<button>` mit `disabled` nimmt keinen Fokus an. Nimm es nirgends.
+
+Pruefung: Bausteintest des gesperrten Knopfs, dazu der Compiler.

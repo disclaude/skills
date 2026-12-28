@@ -6,7 +6,11 @@
 const toState = (order: Order, now: Date): OrderState => {
     switch (order.status) {
         case 'open':
-            return { kind: 'open', shipsIn: until(order.shipsAt, now) };
+            return {
+                kind: 'open',
+                shipsIn: until(order.shipsAt, now),
+                canCancel: order.canCancel,
+            };
         case 'cancelled':
             return { kind: 'cancelled', at: ago(order.updatedAt, now), reason: order.reason };
         case 'unknown':
@@ -59,7 +63,8 @@ Pruefung: Der Compiler, ein fehlender Schluessel ist TS1360. Eine zweite Liste d
 export type OpenState = Extract<OrderState, { readonly kind: 'open' }>;
 ```
 
-Ein Teil mit `state: OpenState` nimmt keine stornierte Bestellung an. Pruefung: Der Compiler.
+Ein Teil mit `state: OpenState` nimmt keine stornierte Bestellung an. `OpenState` traegt auch `canCancel`. Pruefung: Der
+Compiler.
 
 **4. Gib jeder Kennung einen eigenen Typ aus ihrem Schema.**
 

@@ -193,3 +193,11 @@ export function OrdersPage({ titleRef, ...rest }: OrdersPageProps) {
 
 Pruefung: Test mit `document.activeElement` nach `ui-look` 18 und 19. `happy-dom` laesst den Fokus auf einem Knopf mit
 `disabled`, der Browser nicht. Pruef im Test deshalb `matches(':disabled')`.
+
+**11. Bau einen Grundbaustein (`ui-building` 9) mit einfachen Props und `children: ReactNode`.** Beispiele sind
+`PlainLink` aus Regel 9 und `Button` aus `ui-building`.
+
+- `aria-disabled={props.isLocked}` schreibt React als `"true"` und `"false"`.
+- Ein `<button>` mit `disabled` nimmt keinen Fokus an. Nimm es nirgends.
+
+Pruefung: Bausteintest des gesperrten Knopfs, dazu der Compiler.

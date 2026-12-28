@@ -26,6 +26,6 @@ const { View, content } = Astro.props;
         </script>
     </head>
     <body>
-        <View content={content} locale="de" />
+        <View {...content} content={content} locale="de">{content['children']}</View>
     </body>
 </html>

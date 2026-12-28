@@ -6,9 +6,11 @@
 | Seite | ordnet an | `OrdersPage` |
 | Baustein | zeigt einen Inhalt, meldet eine Aktion | `OrderRow` |
 | Teile | je ein Stueck davon | `Meta`, `Actions`, `Closed` |
+| Grundbaustein | ein Bedienelement ohne Fachgebiet | `Button`, `PlainLink` |
 
-Jede Ebene kennt nur die darunter. „View“ meint Seite, Baustein und Teile zusammen, also alles, was nicht laedt. Wie du
-einen Baustein baust, steht in [ui-building](ui-building.md).
+Jede Ebene kennt nur die darunter, einen Grundbaustein duerfen alle nutzen. „View“ meint alles ausser dem Container,
+also alles, was nicht laedt. Wie du einen Baustein baust, steht in [ui-building](ui-building.md), was fuer
+Grundbausteine gilt, dort in Regel 9.
 
 ```ts
 // order/order-row/model.ts, reine Funktion vom API-Typ zum Anzeige-Typ
@@ -83,6 +85,7 @@ Pruefung: Der Compiler, wenn die View jeden Fall behandelt.
 
 **8. Form nur um, Fachliches liefert das Backend.** Siehe Regeln 10 und 12 in [interface](interface.md).
 Beispiel: Ob „Stornieren“ frei ist, steht in `canCancel`. `toOrderRow` leitet es nicht aus Status und Datum ab.
+Der Baustein sperrt den Knopf damit nur, er laesst ihn nicht weg.
 Pruefung: Review.
 
 **9. Gib die aktuelle Zeit als Parameter hinein und halt Zeitzone und Zeitwoerter an einem Ort.** Sonst zeigen Server
