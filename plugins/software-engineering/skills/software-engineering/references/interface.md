@@ -65,6 +65,7 @@ Pruefung: Ein Test loest einen Fehler aus. Die Antwort enthaelt die Kennung und 
 | 400 | unlesbar oder ungueltig | kaputte Kennung im Pfad oder im Inhalt, Menge null |
 | 401 | nicht angemeldet | Sitzung abgelaufen |
 | 403 | angemeldet, aber nicht erlaubt | Funktion fuer Mitarbeiter, Bestellung eines anderen Kunden |
+| 403 | aendernde Anfrage von einer anderen Seite | siehe Regel 12 in [security](security.md) |
 | 404 | gibt es nicht | Bestellung geloescht |
 | 405 | Adresse kennt die Methode nicht | `DELETE /orders` |
 | 409 | Konflikt mit dem Stand | schon versandt, veraltete Version (mit Code, Regel 7), Kennung schon vergeben (ohne Code) |

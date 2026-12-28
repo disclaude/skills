@@ -4,6 +4,7 @@ import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.config.RoutesConfig;
 import io.javalin.http.Context;
+import io.javalin.http.ForbiddenResponse;
 import io.javalin.http.Handler;
 import io.javalin.http.HttpResponseException;
 import io.javalin.router.Endpoint;
@@ -21,12 +22,14 @@ import org.slf4j.MDC;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.HexFormat;
+import java.util.Set;
 
 public final class HttpServer implements AutoCloseable {
 
     private static final Logger LOG = LoggerFactory.getLogger(HttpServer.class);
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final String REQUEST_ID = "request_id";
+    private static final Set<String> READING = Set.of("GET", "HEAD", "OPTIONS");
     private static final long LARGEST_REQUEST = 1024 * 1024;
     // Longer than the limit of a statement, so that a request in flight ends by itself.
     private static final Duration LONGEST_STOP = Duration.ofSeconds(20);
@@ -75,6 +78,7 @@ public final class HttpServer implements AutoCloseable {
         config.jsonMapper(Json.forJavalin());
         config.requestLogger.http(HttpServer::logRequest);
         config.routes.before(context -> MDC.put(REQUEST_ID, HexFormat.of().formatHex(randomBytes())));
+        config.routes.before(HttpServer::refuseOtherSites);
         config.routes.exception(Exception.class, HttpServer::refuse);
         // Javalin answers its own exceptions as plain text unless they are named here.
         config.routes.exception(HttpResponseException.class, HttpServer::refuse);
@@ -88,6 +92,23 @@ public final class HttpServer implements AutoCloseable {
 
     private static Handler open(final OpenHandler handler) {
         return context -> handler.answer(context).send(context);
+    }
+
+    /** Only a browser sends these headers. A token or a webhook has neither and brings no cookie. */
+    private static void refuseOtherSites(final Context context) {
+        if (!READING.contains(context.req().getMethod()) && !isOwnSite(context)) {
+            throw new ForbiddenResponse();
+        }
+    }
+
+    private static boolean isOwnSite(final Context context) {
+        final var site = context.header("Sec-Fetch-Site");
+        if (site != null) {
+            return site.equals("same-origin") || site.equals("none");
+        }
+        final var origin = context.header("Origin");
+        // Behind a proxy the scheme is not known here, so only the host counts.
+        return origin == null || origin.replaceFirst("^https?://", "").equals(context.host());
     }
 
     private static byte[] randomBytes() {

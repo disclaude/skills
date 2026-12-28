@@ -51,6 +51,7 @@ Das Unterscheidungsfeld heisst `kind` bei Zustaenden und Ergebnissen, `type` bei
 | **Typen** | [`references/types.md`](references/types.md) | Union, Zustand, Ergebnis, Kennung, Beispieldaten |
 | **Grenze** | [`references/boundary.md`](references/boundary.md) | Antwort, Eingabe, Adresse, D1, neuer Datensatz, kleines Skript |
 | **Speichern** | [`references/saving.md`](references/saving.md) | Formular, Version, Konflikt, neue Kennung, spaete Antwort |
+| **Sicherheit** | [`references/security.md`](references/security.md) | im Worker: Anmeldung, Sitzung, Passwort, Anfrage von anderer Seite, Datei oder Adresse vom Nutzer |
 | **Pruefung** | [`references/checks.md`](references/checks.md) | neuem Projekt, neuer Regel, neuem Ordner, Aussehen, Test, Bestand |
 | **Fallen** | [`references/pitfalls.md`](references/pitfalls.md) | jeder Aenderung an TypeScript-Code |
 

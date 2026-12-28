@@ -1,7 +1,7 @@
 ---
 name: software-engineering
 version: 1
-description: 'Gemeinsame Regeln fuer jede Code-Arbeit, in jeder Sprache: Schichten, Datenbank, Transaktionen, Schnittstelle und Fehler, Tests, Sicherheit, Benennung, Oberflaeche, Jobs, Logging, Auslieferung. Vor jeder Code-Aenderung laden, zusammen mit dem Skill der Sprache. Triggers auf Feature, Endpunkt, Bugfix, Refactoring, Migration, Test, Mock, Retry, neue Abhaengigkeit, Release, Komponente, Formular, Storybook, neues Projekt, "wo gehoert das hin".'
+description: 'Gemeinsame Regeln fuer jede Code-Arbeit, in jeder Sprache: Schichten, Datenbank, Transaktionen, Schnittstelle und Fehler, Tests, Sicherheit, Benennung, Oberflaeche, Jobs, Logging, Auslieferung. Vor jeder Code-Aenderung laden, zusammen mit dem Skill der Sprache. Triggers auf Feature, Endpunkt, Bugfix, Refactoring, Migration, Test, Mock, Retry, neue Abhaengigkeit, Release, Login, Upload, Komponente, Formular, Storybook, neues Projekt, "wo gehoert das hin".'
 ---
 
 # software-engineering
@@ -36,7 +36,7 @@ Kleine Aenderungen ohne neues Verhalten brauchen keine Spec. Die Regeln hier gel
 | **Bibliotheken** | [`references/libraries.md`](references/libraries.md) | neuer Abhaengigkeit, Update, Lock-Datei, Sicherheitsluecke |
 | **Tests** | [`references/tests.md`](references/tests.md) | jedem neuen oder geaenderten Test, Bugfix, Umbau, Migration mit Bestand |
 | **Tests der Oberflaeche** | [`references/tests-ui.md`](references/tests-ui.md) | Browsertest, Bausteintest, Test durch einen Container, Test einer nativen App |
-| **Sicherheit und Datenschutz** | [`references/security.md`](references/security.md) | Route, Eingabe, Geheimnis, Personendaten |
+| **Sicherheit und Datenschutz** | [`references/security.md`](references/security.md) | Route, Eingabe, Anmeldung, Sitzung, Passwort, Geheimnis, Personendaten, Datei oder Adresse vom Nutzer |
 | **Benennung und Ordnung** | [`references/naming.md`](references/naming.md) | neuem Namen, neuer Datei, Kommentar, Parameterliste |
 | **Oberflaeche: Ebenen und Anzeige-Typen** | [`references/ui-components.md`](references/ui-components.md) | Seite, Container, View, Anzeige-Typ |
 | **Oberflaeche: einen Baustein bauen** | [`references/ui-building.md`](references/ui-building.md) | neuer oder geaenderter Komponente, Props, CSS |

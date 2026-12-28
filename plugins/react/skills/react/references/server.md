@@ -51,3 +51,18 @@ Pruefung: Aufruf des gebauten Servers ohne den Kopf ergibt 403.
 **3. Leg in Access zuerst das Ziel `/_serverFn/private*` an, dann liefer aus.** Es gehoert in dieselbe Anwendung wie
 `/private/*`. Umgekehrt sperrst du dich aus.
 Pruefung: Review der Reihenfolge im Pull Request.
+
+**4. Nimm `createCsrfMiddleware` selbst auf, sobald es `src/start.ts` gibt.** So setzt Start `security` 12 um. Ohne die
+Datei schuetzt es Server Functions von selbst, mit ihr nur, was in `requestMiddleware` steht. Server Routes sind nie von
+selbst geschuetzt.
+
+```ts
+// src/start.ts
+const csrf = createCsrfMiddleware({ filter: ({ handlerType }) => handlerType === 'serverFn' });
+
+export const startInstance = createStart(() => ({ requestMiddleware: [csrf] }));
+```
+
+Beispiel: `src/start.ts` bekommt nur eine Zeile fuers Log. Ab da nimmt jede Server Function Anfragen von fremden Seiten
+an.
+Pruefung: Aufruf des gebauten Servers mit `Sec-Fetch-Site: cross-site` und dem Kopf von Access ergibt 403.

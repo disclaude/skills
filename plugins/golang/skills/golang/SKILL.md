@@ -55,6 +55,7 @@ Zusatz zum Skill `software-engineering`. Lies zuerst dort die Regeln zur Aufgabe
 | **Ein Vorgang ganz** | [`references/operation.md`](references/operation.md) | Route, Zugang, Vorgang, Anlegen, Fachregel, Repository, Fehler |
 | **Datenbank** | [`references/database.md`](references/database.md) | Transaktion, Jet, Migration, SQLite |
 | **Tests** | [`references/tests.md`](references/tests.md) | jedem Test |
+| **Sicherheit** | [`references/security.md`](references/security.md) | Anmeldung, Sitzung, Passwort, Anfrage von anderer Seite, Datei oder Adresse vom Nutzer |
 | **Architekturpruefung** | [`references/architecture.md`](references/architecture.md) | neuem Projekt, neuem Paket, neuer Regel |
 | **Fallen** | [`references/pitfalls.md`](references/pitfalls.md) | JSON, HTTP, Konfiguration, Start und Ende, Speicher beim Build |
 

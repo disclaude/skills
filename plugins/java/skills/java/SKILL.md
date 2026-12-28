@@ -59,6 +59,7 @@ Zusatz zum Skill `software-engineering`. Lies zuerst dort die Regeln zur Aufgabe
 | **Ein Vorgang ganz** | [`references/operation.md`](references/operation.md) | Route, Zugang, Vorgang, Anlegen, Fachregel, Repository, Fehler |
 | **Datenbank** | [`references/database.md`](references/database.md) | Transaktion, Zeitlimit, Constraint, jOOQ, Migration |
 | **Tests** | [`references/tests.md`](references/tests.md) | jedem Test |
+| **Sicherheit** | [`references/security.md`](references/security.md) | Anmeldung, Sitzung, Passwort, Anfrage von anderer Seite, Datei oder Adresse vom Nutzer |
 | **Architekturpruefung** | [`references/architecture.md`](references/architecture.md) | neuem Projekt, neuem Paket, neuer Regel |
 | **Fallen** | [`references/pitfalls.md`](references/pitfalls.md) | JSON, HTTP, Logging, Start und Ende, Build, Injection |
 
@@ -87,7 +88,7 @@ nur die Arbeit.
 | [`Application`](templates/src/main/java/example/acme/shop/Application.java), [`Settings`](templates/src/main/java/example/acme/shop/Settings.java), [`Secret`](templates/src/main/java/example/acme/shop/Secret.java) | Start und Ende, alle fehlenden Variablen auf einmal |
 | `database/`: [`Database`](templates/src/main/java/example/acme/shop/database/Database.java), [`Transactions`](templates/src/main/java/example/acme/shop/database/Transactions.java), [`DatabaseFailures`](templates/src/main/java/example/acme/shop/database/DatabaseFailures.java) und ihre Typen | Pool, Migration, Transaktion, Fehler lesen |
 | [`Versioned`](templates/src/main/java/example/acme/shop/Versioned.java) | Kopf einer Zeile als Typ |
-| `api/`: [`HttpServer`](templates/src/main/java/example/acme/shop/api/HttpServer.java), [`Answers`](templates/src/main/java/example/acme/shop/api/Answers.java) | Eingang, Status und Text je Fehler, auch wenn Jetty selbst ablehnt |
+| `api/`: [`HttpServer`](templates/src/main/java/example/acme/shop/api/HttpServer.java), [`Answers`](templates/src/main/java/example/acme/shop/api/Answers.java) | Eingang, Status und Text je Fehler, auch wenn Jetty selbst ablehnt, Sperre fuer andere Seiten |
 | `api/`: [`Json`](templates/src/main/java/example/acme/shop/api/Json.java), [`Answer`](templates/src/main/java/example/acme/shop/api/Answer.java), [`InvalidInput`](templates/src/main/java/example/acme/shop/api/InvalidInput.java) | JSON streng lesen, Form der Antwort |
 | [`TestDatabase`](templates/src/test/java/example/acme/shop/database/TestDatabase.java) | eigene Datenbank je Test |
 | [`GeneratedCodeTest`](templates/src/test/java/example/acme/shop/database/GeneratedCodeTest.java) | `generated/` passt zu den Migrationen |

@@ -421,6 +421,8 @@ Der Adapter baut eine `URLSession` fuer alle Anfragen, ohne Cookies und Cache un
   `timeoutIntervalForResource` ohne Angabe sind sieben Tage.
 - Mit `waitsForConnectivity = true` wartet die Seite ohne Netz stumm bis zum Zeitlimit, statt sich sofort zu melden.
 - Tokens liegen im Keychain, `kSecAttrSynchronizable` ist `false`. `http` ist nur im Debug-Bau erlaubt.
+- Abmelden beendet erst die Sitzung am Server und loescht dann den Eintrag, siehe `security` 11. Ohne Netz loescht
+  es ihn trotzdem.
 - Dateien mit Personendaten bekommen `isExcludedFromBackup` und eine Schutzklasse.
 - Logg mit `os.Logger`. Werte bleiben privat, `privacy: .public` nur an festen Woertern.
 

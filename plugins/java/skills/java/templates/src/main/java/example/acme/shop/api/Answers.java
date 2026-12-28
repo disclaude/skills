@@ -24,6 +24,7 @@ final class Answers {
         return Answer.refused(status, switch (status) {
             case 400 -> "Die Anfrage ist nicht lesbar.";
             case 401 -> "Bitte melde dich an.";
+            case 403 -> "Diese Anfrage kam von einer anderen Seite.";
             case 404 -> "Diese Adresse gibt es nicht.";
             case 405 -> "Das geht an dieser Adresse nicht.";
             case 413 -> "Die Anfrage ist zu groß.";
