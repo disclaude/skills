@@ -13,6 +13,8 @@
 | Limits | Anfragen und Zeichen je Zeitraum, mit Quelle und Datum |
 | Erwartete Menge | normal 20 Texte am Tag, schlimmstenfalls alle 5.000 auf einmal |
 | Bei Limit oder Ausfall | Der Text erscheint in der Originalsprache. |
+| Meldung | Mail an den Betrieb, siehe Regel 10 |
+| Testzugang | kostenlos, ein Lauf je Woche, siehe Regel 11 |
 | Speichern erlaubt? | ja, mit Fundstelle in den Nutzungsbedingungen |
 
 Pruefung: Review. Ein neuer Client ohne Steckbrief ist ein Befund.
@@ -71,9 +73,32 @@ Pruefung: Ein Test mit gestellter Uhr. Vor dem Zeitpunkt kein Aufruf, der Katalo
 freigibt.
 Beispiel: Abgerechnete Zeichen je Lauf stehen in der Datenbank. Ist die Monatsgrenze erreicht, gilt der
 Ausgang fuer Limit oder Ausfall aus dem Steckbrief.
+Bei 80 % der Obergrenze und beim Stopp bekommt ein Mensch eine Meldung, je einmal im Zeitraum der Grenze. Der Weg steht
+im Steckbrief, ohne andere Vorgabe ist es eine Mail.
+Beispiel: Am 20. sind 80 % der Zeichen verbraucht, eine Mail geht raus. Am 21. sind es 85 %, es bleibt bei der einen.
 Pruefung: Ein Test setzt den Verbrauch knapp unter die Grenze. Der naechste Aufruf unterbleibt, auch nach
-einem Neustart, bis zur Freigabe.
+einem Neustart, bis zur Freigabe. Ein zweiter ueberschreitet zweimal 80 % und findet eine Mail.
 
 **11. Ruf aus Tests und Entwicklungsumgebungen nie den echten Dienst auf.**
 Beispiel: Dort laeuft ein Ersatz mit festen Antworten. Den echten Zugang kennt nur die Produktion.
-Pruefung: Ein Test startet jede andere Umgebung und findet den Ersatz.
+Erlaubt ist der Testzugang des Anbieters, aber nur in einem eigenen Lauf nach Zeitplan, nie im normalen Test. Er prueft,
+ob der Dienst noch so antwortet wie der Ersatz. Gibt es keinen kostenlosen, steht im Steckbrief, dass diese Pruefung
+fehlt.
+Beispiel: Jeden Montag legt der Lauf im Testzugang eine Zahlung an, fragt sie ab und vergleicht beide Antworten mit
+denen von `FakePaymentProvider`.
+Pruefung: Ein Test startet jede andere Umgebung und findet den Ersatz. Den Testzugang kennt nur der Lauf nach Zeitplan.
+
+## Aufrufe vom Dienst
+
+**12. Glaub einer Meldung des Dienstes nicht, frag den Stand bei ihm nach.** Zuerst pruefst du die Signatur ueber den
+unveraenderten Inhalt und das Alter des Zeitstempels, erst danach liest du etwas daraus. Falsch oder zu alt ergibt 401.
+Dann ruft der Eingang ueber den Zugang des Systems denselben Vorgang auf wie der Job aus Regel 1 in
+[transactions](transactions.md). Er fragt mit der Kennung nach und speichert, was der Dienst antwortet.
+Beispiel: „Zahlung p1 ist bezahlt“ kommt an. Der Vorgang fragt p1 beim Zahlungsdienst ab und findet `declined`.
+Gespeichert wird `declined`.
+Kommt die Meldung doppelt, aendert die zweite nichts, siehe Regel 1 in [operations](operations.md). Scheitert die
+Nachfrage, antwortet der Eingang mit 503, und der Dienst oder der Job versucht es spaeter noch einmal.
+Die Route verlangt statt einer Anmeldung die Signatur und sagt das ausdruecklich, siehe Regel 1 in
+[security](security.md). Die Obergrenze aus Regel 2 dort gilt schon vor der Pruefung.
+Pruefung: Tests mit falscher Signatur, einem geaenderten Zeichen und einem alten Zeitstempel ergeben 401 und keine
+Nachfrage. Einer meldet „bezahlt“, waehrend der Ersatz `declined` antwortet. Einer meldet zweimal.

@@ -53,9 +53,12 @@ Pruefung: Ein Test je Constraint, der dagegen verstoesst.
 **6. Loesch wirklich und protokollier das Loeschen, ohne `deleted_at`.** Das Protokoll schreibt ein
 Trigger an jeder Tabelle mit Kopf (Regel 3), auch fuer Zeilen, die per `CASCADE` mitgehen. Er steht in
 [`deletion.sql`](../templates/deletion.sql) und lehnt Loeschen ohne Ausloeser ab.
+Die Eintraege bleiben ein Jahr, je Projekt aenderbar. Danach loescht sie ein Job, siehe Regel 5 in
+[security](security.md). Er protokolliert sich nicht selbst, denn das Protokoll hat keinen Kopf und keinen Trigger.
 Beispiel: Ein Eintrag nennt Tabelle, Schluessel, Ausloeser und Zeit, nicht den geloeschten Inhalt.
 Pruefung: Katalogtest: Keine Spalte `deleted_at`, und jede Tabelle mit Kopf hat den Trigger. Ein Test loescht eine
-Bestellung mit zwei Positionen und findet drei Eintraege.
+Bestellung mit zwei Positionen und findet drei Eintraege. Einer stellt die Uhr ein Jahr vor, laesst den Job laufen und
+findet keinen mehr.
 
 **7. Fuehr Historie nur, wo jemand sie braucht, und dann unveraenderlich.**
 Beispiel: `sales.price_history` lehnt `UPDATE` und `DELETE` per Trigger ab. Die Merkliste hat keine.

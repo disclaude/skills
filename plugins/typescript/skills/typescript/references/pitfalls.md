@@ -32,6 +32,8 @@ Alle drei meldet `strictTypeChecked`, `recommended` keine davon.
 
 - Eine Variable auf oberster Ebene teilen sich alle Anfragen einer Instanz. Halt dort nur Konstanten, auch keine
   `Map` als Zwischenspeicher. `let` meldet der Linter, die `Map` nicht.
+- Die Signatur eines fremden Dienstes (`external-services` 12) gilt fuer die Bytes aus `await request.arrayBuffer()`.
+  Pruef sie mit `crypto.subtle.verify`, bevor du JSON daraus liest. `JSON.stringify` schreibt andere Leerzeichen.
 - `worker-configuration.d.ts` entsteht aus `wrangler.jsonc`. `wrangler types --check` meldet eine veraltete Datei.
 
 ## Werkzeuge

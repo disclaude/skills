@@ -338,6 +338,10 @@ ein Adapter und je Endpunkt eine Route dazu:
 
 `_sessions.customerOf` meldet den Kunden an und wirft ohne Sitzung `UnauthorizedResponse` von Javalin.
 
+Meldet sich ein fremder Dienst (`external-services` 12), bekommt seine Route einen eigenen Adapter wie `signed(…)`. Er
+nimmt `context.bodyAsBytes()` und vergleicht die Signatur mit `MessageDigest.isEqual`, bevor `Json.read` den Inhalt
+liest. Ein neu geschriebenes JSON hat andere Leerzeichen, und die Signatur passt nie.
+
 ## Fehler
 
 [`Answers`](../templates/src/main/java/example/acme/shop/api/Answers.java) ist die einzige Stelle, die einen

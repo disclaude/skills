@@ -404,6 +404,10 @@ r.Post("/orders/{id}/cancel", a.customer(a.cancelOrder))
 sechs Sekunden: Der Browser gibt nach acht auf und saehe sonst den Text zu 503 nicht. `WriteTimeout` ist laenger, sonst
 kommt die Antwort nicht mehr hinaus.
 
+Meldet sich ein fremder Dienst (`external-services` 12), bekommt seine Route einen dritten Adapter wie `a.signed(…)`.
+Er liest den Inhalt mit `io.ReadAll(http.MaxBytesReader(…))` und vergleicht die Signatur mit `hmac.Equal`, bevor jemand
+JSON daraus liest. Ein neu geschriebenes JSON hat andere Leerzeichen, und die Signatur passt nie.
+
 ## Fehler
 
 ```go

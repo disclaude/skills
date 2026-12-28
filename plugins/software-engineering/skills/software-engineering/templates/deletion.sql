@@ -26,3 +26,7 @@ $$;
 -- CREATE TRIGGER log_deletion AFTER DELETE ON sales.order_item
 --     FOR EACH ROW EXECUTE FUNCTION audit.log_deletion();
 -- TRUNCATE does not fire it, the application never truncates.
+
+-- A job keeps the log for one year, with the time from the clock of the application:
+-- DELETE FROM audit.deletion WHERE logged_at < $1;
+-- The log has no trigger of its own, so the job leaves no entries.
