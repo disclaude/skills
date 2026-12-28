@@ -1,6 +1,7 @@
 package example.acme.shop.database;
 
 import example.acme.shop.Secret;
+import org.flywaydb.core.api.MigrationVersion;
 import org.jooq.CloseableDSLContext;
 import org.jooq.impl.DSL;
 
@@ -29,11 +30,22 @@ public final class TestDatabase implements AutoCloseable {
     }
 
     public static TestDatabase create() {
-        final var random = new byte[8];
-        new SecureRandom().nextBytes(random);
-        final var name = "shop_test_" + HexFormat.of().formatHex(random);
+        final var name = randomName();
         onServer("CREATE DATABASE " + name + " TEMPLATE " + TEMPLATE);
         return new TestDatabase(name);
+    }
+
+    /** An empty database that stopped at a migration, to test the one after it. */
+    static TestDatabase createAt(final String version) {
+        final var name = randomName();
+        onServer("CREATE DATABASE " + name);
+        final var database = new TestDatabase(name);
+        database.migrateTo(version);
+        return database;
+    }
+
+    void migrateTo(final String version) {
+        Database.migrate(settings(Duration.ofMinutes(1)), MigrationVersion.fromVersion(version));
     }
 
     public DatabaseSettings settings(final Duration statementTimeout) {
@@ -48,6 +60,12 @@ public final class TestDatabase implements AutoCloseable {
     @Override
     public void close() {
         onServer("DROP DATABASE " + _name + " WITH (FORCE)");
+    }
+
+    private static String randomName() {
+        final var random = new byte[8];
+        new SecureRandom().nextBytes(random);
+        return "shop_test_" + HexFormat.of().formatHex(random);
     }
 
     private static String prepare() {

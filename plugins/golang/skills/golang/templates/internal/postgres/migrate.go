@@ -38,7 +38,37 @@ func Config(url string) (*pgx.ConnConfig, error) {
 }
 
 // Migrate brings the database to the newest migration; main calls it before Open.
-func Migrate(ctx context.Context, url string) (err error) {
+func Migrate(ctx context.Context, url string) error {
+	return withMigrator(
+		ctx,
+		url,
+		func(migrator *migrate.Migrate, files source.Driver) error {
+			if ahead, err := isAhead(migrator, files); err != nil || ahead {
+				return err
+			}
+			return migrator.Up()
+		},
+	)
+}
+
+// MigrateTo stops at a version. Only the test of a single migration needs it.
+func MigrateTo(
+	ctx context.Context,
+	url string,
+	version uint,
+) error {
+	return withMigrator(
+		ctx,
+		url,
+		func(migrator *migrate.Migrate, _ source.Driver) error { return migrator.Migrate(version) },
+	)
+}
+
+func withMigrator(
+	ctx context.Context,
+	url string,
+	move func(*migrate.Migrate, source.Driver) error,
+) (err error) {
 	config, err := Config(url)
 	if err != nil {
 		return err
@@ -77,10 +107,7 @@ func Migrate(ctx context.Context, url string) (err error) {
 			driverErr,
 		)
 	}()
-	if ahead, err := isAhead(migrator, files); err != nil || ahead {
-		return err
-	}
-	if err := migrator.Up(); err != nil && !errors.Is(err, migrate.ErrNoChange) {
+	if err := move(migrator, files); err != nil && !errors.Is(err, migrate.ErrNoChange) {
 		return fmt.Errorf("migrate: %w", withoutSQL(err))
 	}
 	return nil

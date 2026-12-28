@@ -72,6 +72,7 @@ weiterlaufen.** Ab dem Merge auf den Default-Branch bleibt die Datei unveraender
 Beispiel: Eine neue Pflichtspalte wird in derselben Migration gefuellt. Sie hat einen Vorgabewert, denn die vorige
 Version kennt sie beim Einfuegen nicht. Ein Fehler bekommt eine neue Migration.
 Aendert die Migration Zeilen einer Tabelle mit Kopf, setzt sie vorher den Ausloeser. Sonst lehnt der Trigger sie ab.
+Den Test dazu beschreibt Regel 18 in [tests](tests.md).
 Umbenennen dauert vier Versionen. So fehlt nach einem Schritt zurueck nichts:
 
 | Version | Migration | Anwendung |

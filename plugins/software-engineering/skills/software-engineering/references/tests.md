@@ -117,3 +117,25 @@ Pruefung: Review. Zu jedem Ersatz fuer ein Repository gibt es eine Decision.
 abschicken“, auch in einer nativen App. Reihenfolge und Argumente der Aufrufe pruefst du nie.
 Beispiel: Zweimal dieselbe Uebersetzung ergibt einen Aufruf beim Dienst. Dass `save` vor `send` lief, prueft kein Test.
 Pruefung: Review. Zu jeder gezaehlten Zahl steht fest, was ein Aufruf zu viel anrichtet.
+
+## Fehler, Umbau, Migration
+
+**16. Schreib zu einem Fehler zuerst den Test, der ihn zeigt, und beheb ihn dann.**
+Beispiel: Eine stornierte Bestellung laesst sich noch einmal stornieren. Der Test dazu ist rot, nach der Behebung gruen.
+Pruefung: Review. Der Pull Request nennt den Test. Ohne die Behebung ist er rot.
+
+**17. Bau vorhandenes Verhalten nur um, wenn vorher ein Test genau dieses Verhalten gegen die echte Komponente
+prueft.** Fehlt er, schreibst du ihn auf dem alten Code und legst ihn in einem eigenen Commit davor. Nach dem Umbau
+laeuft er unveraendert gruen.
+Beispiel: Du schreibst die Abfrage hinter dem Stornieren neu. Vorher haelt ein Test die Sperre und sieht das Stornieren
+warten. Ein Test, der nur einmal storniert, bliebe auch ohne die Sperre gruen.
+Pruefung: Review. Ein Test, der sich im selben Commit wie der Umbau aendert, ist ein Befund, eine gesunkene Abdeckung
+auch.
+
+**18. Pruef eine Migration, die vorhandene Zeilen aendert, an Zeilen im alten Stand.** Der Test migriert bis vor diese
+Migration, legt Zeilen an, fuehrt sie aus und prueft die Zeilen. Eine leere Datenbank zeigt keinen Fehler darin.
+Beispiel: Migration 3 fuellt `delivery_address` aus `address`. Der Test legt nach Migration 2 eine Bestellung mit
+„Lindenweg 4“ an und findet sie nach Migration 3 in der neuen Spalte.
+Er nennt beide Staende fest, nicht „den neuesten“, sonst prueft er spaeter etwas anderes. Ist die Migration in
+Produktion gelaufen, darf er weg.
+Pruefung: Review. Zu jedem `UPDATE` in einer neuen Migration gibt es einen solchen Test. Ohne das `UPDATE` ist er rot.

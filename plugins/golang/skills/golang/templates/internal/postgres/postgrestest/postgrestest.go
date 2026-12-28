@@ -44,6 +44,22 @@ func New(t testing.TB) string {
 	return address
 }
 
+// NewAt returns the URL of an empty database that stopped at a migration, to test the one after it.
+func NewAt(t testing.TB, version uint) string {
+	t.Helper()
+	ctx, name := context.Background(), "shop_test_"+strings.ToLower(rand.Text())
+	require.NoError(t, onServer(ctx, "CREATE DATABASE "+name))
+	t.Cleanup(func() { require.NoError(t, onServer(ctx, "DROP DATABASE "+name+" WITH (FORCE)")) })
+	address, err := addressOf(name)
+	require.NoError(t, err)
+	require.NoError(t, postgres.MigrateTo(
+		ctx,
+		address,
+		version,
+	))
+	return address
+}
+
 // Migrated serves programs that run outside of go test, such as cmd/jetgen.
 func Migrated(ctx context.Context) (address string, drop func() error, err error) {
 	if err := prepare(ctx); err != nil {

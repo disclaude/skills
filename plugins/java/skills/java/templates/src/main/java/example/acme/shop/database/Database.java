@@ -3,6 +3,7 @@ package example.acme.shop.database;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.MigrationVersion;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
@@ -36,6 +37,11 @@ public final class Database implements AutoCloseable {
 
     /** Brings the schema to the newest migration; main calls it before the first Database. */
     public static void migrate(final DatabaseSettings settings) {
+        migrate(settings, MigrationVersion.LATEST);
+    }
+
+    /** Stops at a version. Only the test of a single migration needs it. */
+    static void migrate(final DatabaseSettings settings, final MigrationVersion target) {
         Flyway.configure()
                 .dataSource(
                         settings.url(),
@@ -45,6 +51,7 @@ public final class Database implements AutoCloseable {
                 .locations("classpath:database/migration")
                 // Otherwise the history table ends up in public.
                 .defaultSchema("migration")
+                .target(target)
                 .load()
                 .migrate();
     }

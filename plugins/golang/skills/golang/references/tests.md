@@ -195,3 +195,28 @@ func TestPlaceOrder_TwoAttemptsAtOncePlaceOneOrder(t *testing.T) {
 
 **9. Pruef die Frist mit derselben Sperre.** Starte die Anwendung mit einer Frist von 300 Millisekunden je Anfrage und
 storniere, waehrend `ship` die Sperre haelt. Erwarte 503, danach meldet `waiting` keine wartende Verbindung mehr.
+
+**10. Pruef eine Migration, die Zeilen aendert, mit `postgrestest.NewAt`.** Es migriert eine leere Datenbank bis zu
+einem Stand, `postgres.MigrateTo` geht weiter (`tests` 18 in `software-engineering`). Der Test liegt neben
+`migrate.go`, denn nur dort darf er `pgx` nutzen:
+
+```go
+func TestMigration3_FillsTheDeliveryAddress(t *testing.T) {
+	t.Parallel()
+	url := postgrestest.NewAt(t, 2)
+	db, err := pgx.Connect(t.Context(), url)
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = db.Close(context.Background()) })
+	_, err = db.Exec(t.Context(), `
+		SELECT set_config('shop.actor', 'test', false);
+		INSERT INTO sales.customer_order (address) VALUES ('Lindenweg 4')`)
+	require.NoError(t, err)
+
+	require.NoError(t, postgres.MigrateTo(
+		t.Context(),
+		url,
+		3,
+	))
+```
+
+Danach liest er `delivery_address`. Nimm SQL-Text statt Jet, denn `gen/` kennt nur den neuesten Stand.

@@ -163,3 +163,24 @@ am Ende des Namens, deshalb steht die Technik hier vorn:
 | `final class FakePriceRepository` | dasselbe Paket im Testbaum | ohne `public` |
 
 Ein Vorgang braucht trotzdem eine Datenbank, denn `Transactions` oeffnet eine echte Transaktion.
+
+**10. Pruef eine Migration, die Zeilen aendert, mit `TestDatabase.createAt`.** Es migriert eine leere Datenbank bis zu
+einem Stand, `migrateTo` geht weiter (`tests` 18 in `software-engineering`). Der Test liegt im Paket `database`:
+
+```java
+    @Test
+    void trimsWhatIsStored() {
+        try (var database = TestDatabase.createAt("1.1"); var sql = database.connect()) {
+            sql.execute("SELECT set_config('shop.actor', 'test', false)");
+            sql.execute("""
+                    INSERT INTO sales.customer_order (customer_id, address)
+                    VALUES (uuidv7(), ' Lindenweg 4 ')""");
+
+            database.migrateTo("1.2");
+
+            assertThat(sql.fetchValues("SELECT address FROM sales.customer_order")).hasToString("[Lindenweg 4]");
+        }
+    }
+```
+
+Nimm SQL-Text statt der erzeugten Klassen, denn `generated/` kennt nur den neuesten Stand.

@@ -184,6 +184,9 @@ Die Befehle heissen dann `vitest run --project component` und `vitest run --proj
 **4. Nimm fuer die sechs Faelle aus `tests-ui` 4 den Server aus
 [`test-server.ts`](../templates/src/wire/test-server.ts).** Im Test schreibst du nur das Backend dazu. Es haelt seinen
 Stand und antwortet je nach Version, mit denselben Texten und Codes wie das echte. Es kennt mindestens zwei Datensaetze.
+Ohne Vertragsdatei baut es jede Antwort mit dem Schema, durch das auch der Worker antwortet, etwa
+`addressAnswerSchema.parse(…)`. Es liegt dafuer in `src/wire/`. Das Schema, mit dem der Client liest, genuegt nicht:
+`openEnum` macht aus dem Tippfehler `shiped` still `'unknown'`, und `tolerantList` laesst die Zeile weg.
 
 ```ts
 const open = async () => {

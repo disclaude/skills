@@ -34,13 +34,14 @@ Pruefung: Review. Zu jedem Bausteintest steht fest, was der Baustein entscheidet
 
 - Der Ersatz ist von Hand geschrieben und steht nur an der Netzgrenze. Alles davor ist echt.
 - Er antwortet nur mit den Beispielen aus dem Vertrag, gegen die auch das Backend prueft, siehe Regel 1 in
-  [interface](interface.md).
+  [interface](interface.md). Gibt es keine Vertragsdatei, weil beide Seiten TypeScript sind, laeuft jede Antwort durch
+  das Schema, durch das auch das Backend seine Antworten schickt.
 - Der Test prueft danach den Stand, nicht die Aufrufe. Wann ihre Zahl zaehlt, steht in Regel 15 in [tests](tests.md).
 
 Beispiel: Der Ersatz antwortet auf das Stornieren mit dem Beispiel zu 409 aus `openapi.json`, nicht mit einem Text, den
 der Test sich ausdenkt.
-Pruefung: Review. Eine Antwort, die nicht im Vertrag steht, und eine Zusicherung auf Reihenfolge oder Argumente der
-Aufrufe sind Befunde.
+Pruefung: Review. Eine Antwort, die weder im Vertrag steht noch durch dieses Schema laeuft, und eine Zusicherung auf
+Reihenfolge oder Argumente der Aufrufe sind Befunde.
 
 **4. Pruef im Web einen Container gegen einen HTTP-Server von Hand nur in sechs Faellen.** Vier davon liefert ein echtes
 Backend nicht auf Zuruf, die letzten zwei pruefen allein das Verhalten der Oberflaeche. Abfragen, Abruf und Schemas
