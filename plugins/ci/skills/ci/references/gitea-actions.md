@@ -60,7 +60,8 @@ Pruefung: Der Vergleich wird rot, wenn nur eine der beiden Stellen geaendert ist
 - **Ausdruecke:** Bis 1.27 sichert die Doku fuer Bedingungen nur `always()` zu. Probier `failure()` und `cancelled()`
   auf der eigenen Version aus.
 - **Meldungen:** `::error::` steht nur im Protokoll, nicht am Pull Request.
-- **Updates:** Dependabot gibt es hier nicht. Renovate unterstuetzt Gitea.
+- **Updates:** Dependabot gibt es hier nicht. Renovate unterstuetzt Gitea. Setz `"minimumReleaseAge": "3 days"`,
+  Sicherheitsupdates sind davon ausgenommen.
 
 ## Beispiel
 

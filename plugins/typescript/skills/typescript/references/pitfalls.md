@@ -34,6 +34,9 @@ Alle drei meldet `strictTypeChecked`, `recommended` keine davon.
   `Map` als Zwischenspeicher. `let` meldet der Linter, die `Map` nicht.
 - Die Signatur eines fremden Dienstes (`external-services` 12) gilt fuer die Bytes aus `await request.arrayBuffer()`.
   Pruef sie mit `crypto.subtle.verify`, bevor du JSON daraus liest. `JSON.stringify` schreibt andere Leerzeichen.
+- Version und Commit (`operations` 5) gibt der Deploy mit:
+  `wrangler deploy --var APP_VERSION:1.8.0 APP_COMMIT:$(git rev-parse --short HEAD)`. Ein Worker hat keinen Start, sie
+  stehen deshalb in der Zeile je Anfrage.
 - `worker-configuration.d.ts` entsteht aus `wrangler.jsonc`. `wrangler types --check` meldet eine veraltete Datei.
 
 ## Werkzeuge

@@ -199,9 +199,11 @@ compose up -d --wait --wait-timeout 300
 
 | Fall | Weg |
 |---|---|
-| Neue Version ohne Migration | Alte Version in `compose.yaml` eintragen, committen, `deploy.sh` |
-| Neue Version mit Migration | Datenbank auf den Punkt `before-…` zuruecksetzen, dazu die alte Version |
+| Eine Version zurueck, auch nach einer Migration | Vorige Version in `compose.yaml` eintragen, committen, `deploy.sh`. Die Datenbank bleibt, wie sie ist. |
+| Ausnahme: weiter zurueck, oder die vorige Version laeuft mit der neuen Datenbank nicht | Datenbank auf den Punkt `before-…` zuruecksetzen, dazu die alte Version. Eine Decision haelt das vorher fest. |
 
+Der erste Weg genuegt, weil jede Migration die vorige Version weiterlaufen laesst, siehe `database` 8 und `delivery` 5
+in `software-engineering`. Den Punkt setzt `deploy.sh` trotzdem jedes Mal.
 Der zweite Weg steht unter „Ernstfall“ in [postgres-backup](postgres-backup.md). Alles, was nach dem Punkt geschrieben
 wurde, ist danach weg. Frag den User vorher.
 

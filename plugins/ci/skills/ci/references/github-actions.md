@@ -225,6 +225,7 @@ Pruefung: Review. Ein Kommentar nennt das Paket, das noch fehlt. Bei `0.x` brich
   Pruefbefehl muss ohne Geheimnisse auskommen.
 - Neue Versionen schlaegt Dependabot erst drei Tage nach Erscheinen vor, Sicherheitsupdates sofort. Aendern laesst sich
   das mit `cooldown`.
+- Sicherheitsupdates kommen je Paket als eigener Pull Request. Schalte sie in den Einstellungen des Repos ein.
 - Bei einem SHA aktualisiert Dependabot auch die Version im Kommentar derselben Zeile. Warnungen zu Luecken gibt es fuer
   Actions mit SHA nicht, nur fuer solche mit Version.
 - Von den Befehlen im Kommentar gibt es `@dependabot rebase`, `recreate` und `ignore …`. Zum Mergen gibt es keinen.

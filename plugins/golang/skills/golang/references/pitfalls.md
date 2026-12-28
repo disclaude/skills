@@ -32,6 +32,8 @@
 
 - `required` in envconfig laesst eine leere Variable durch und meldet nur die erste fehlende. Lies alles als `string`
   ohne `required`, pruef danach und sammle mit `errors.Join`.
+- Version und Commit (`operations` 5) kommen im Image aus `APP_VERSION` und `APP_COMMIT`. Ein direkt installiertes
+  Programm bekommt sie beim Bau: `-ldflags "-X main.version=1.8.0 -X main.commit=6a43207"`.
 - Kann envconfig einen Wert nicht umwandeln, steht er im Fehler. Auch deshalb `string`.
 
 ## Start und Ende

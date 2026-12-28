@@ -26,10 +26,12 @@ Pruefung: Ein Test startet den Job zweimal gleichzeitig und zaehlt eine Mail.
 ## Logging
 
 **5. Logg strukturiert, eine Zeile je Anfrage mit Kennung, Dauer und Status.** Jeder Startschritt bekommt eine
-eigene Zeile.
+eigene Zeile, die erste nennt Version und Commit. Lokal stehen beide auf `dev`.
 Beispiel: `{"msg":"request","request_id":"7f3a9c","status":409,"duration_ms":12}`
+Beispiel: `{"msg":"starting","version":"1.8.0","commit":"6a43207"}`
 Ausnahme: `/healthz` und `/healthz/full` aus Regel 13 duerfen fehlen, solange die Antwort Erfolg meldet.
-Pruefung: Ein Test schickt eine Anfrage und liest genau eine Zeile mit den drei Feldern.
+Pruefung: Ein Test schickt eine Anfrage und liest genau eine Zeile mit den drei Feldern. Einer
+startet die Anwendung und findet Version und Commit in der ersten Zeile.
 
 **6. Logg einen Fehler einmal, dort, wo er behandelt wird, mit Ursache.**
 Beispiel: Das Repository reicht ihn mit Kontext weiter. Erst die Stelle, die 500 daraus macht, loggt ihn.
@@ -66,6 +68,8 @@ Status 500.** Der Weg ist derselbe wie bei der Kostengrenze, siehe Regel 10 in
 Stunde. Gleich sind sie bei gleicher Art und gleicher Stelle, nicht bei gleichem Text.
 Beispiel: Das Stornieren scheitert 300-mal in zehn Minuten mit demselben Fehler. Eine Mail nennt Fehler, Route und
 Kennung der ersten Anfrage. Die naechste kommt nach einer Stunde und nennt die Zahl dazwischen.
+Der Betreff nennt Dienst, Version und Commit, so ist klar, ob der Fehler mit dem letzten Update kam.
+Beispiel: „shop 1.8.0 (6a43207): Stornieren fehlgeschlagen“
 Personendaten stehen nicht darin (Regel 7). Die Meldung geht direkt an den Mailserver, nicht ueber die Ausgangstabelle,
 denn vielleicht ist gerade die Datenbank ausgefallen. Scheitert sie selbst, steht das nur im Log.
 Pruefung: Ein Test loest denselben Fehler zweimal aus und findet eine Mail, nach einer gestellten Stunde die zweite. In

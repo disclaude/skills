@@ -331,8 +331,8 @@ docker volume rm shop-database-trial
    `RESTORE_ARCHIVE=on` und dem Ziel.
 4. Pruef die Daten. Ist das Ziel falsch, fang mit `shop-database-3` neu an.
 5. `docker compose -f compose.restore.yaml down`, ohne `-v`.
-6. Trag in `database.yaml` `name: shop-database-2` ein, bei einem Rueckweg dazu die alte Version der Anwendung.
-   Committe, gib die Sperre frei und starte das Deployment.
+6. Trag in `database.yaml` `name: shop-database-2` ein, bei einem Rueckweg mit Restore dazu die alte Version der
+   Anwendung. Committe, gib die Sperre frei und starte das Deployment.
 7. Mach sofort ein neues Backup.
 8. Frag den User, bevor du `shop-database-1` loeschst.
 

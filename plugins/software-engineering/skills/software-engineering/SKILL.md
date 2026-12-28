@@ -33,7 +33,7 @@ Kleine Aenderungen ohne neues Verhalten brauchen keine Spec. Die Regeln hier gel
 | **Externe Dienste** | [`references/external-services.md`](references/external-services.md) | Auswahl und jedem Aufruf eines fremden Dienstes, Zwischenspeicher, Kosten |
 | **Jobs, Logging, Konfiguration, Meldungen** | [`references/operations.md`](references/operations.md) | Job, Nachricht, Logzeile, Einstellung, Start, `/healthz`, Meldung an Menschen |
 | **Auslieferung** | [`references/delivery.md`](references/delivery.md) | Release, Version, Image, Installation, Rueckweg, Uebergabe an Kunden |
-| **Bibliotheken** | [`references/libraries.md`](references/libraries.md) | neuer Abhaengigkeit, Update |
+| **Bibliotheken** | [`references/libraries.md`](references/libraries.md) | neuer Abhaengigkeit, Update, Lock-Datei, Sicherheitsluecke |
 | **Tests** | [`references/tests.md`](references/tests.md) | jedem neuen oder geaenderten Test |
 | **Tests der Oberflaeche** | [`references/tests-ui.md`](references/tests-ui.md) | Browsertest, Bausteintest, Test durch einen Container, Test einer nativen App |
 | **Sicherheit und Datenschutz** | [`references/security.md`](references/security.md) | Route, Eingabe, Geheimnis, Personendaten |

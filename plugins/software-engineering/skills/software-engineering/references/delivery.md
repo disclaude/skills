@@ -19,6 +19,10 @@ dem Build.
 **2. Gib jeder Veroeffentlichung eine feste Version, `latest` ist nur ein Zeiger darauf.** Eine vorhandene Version wird
 nie ueberschrieben, der Zeiger nie auf einen aelteren Commit gesetzt.
 Beispiel: `acme/shop:1.8.0` bleibt fuer immer gleich, `latest` zeigt darauf, bis `1.9.0` erscheint.
+Die CI schreibt Version und Commit in das Ergebnis hinein. Die Anwendung nennt beide beim Start, siehe Regel 5 in
+[operations](operations.md).
+Beispiel: Die letzten Zeilen im Dockerfile sind `ARG VERSION`, `ARG COMMIT` und
+`ENV APP_VERSION=$VERSION APP_COMMIT=$COMMIT`. Weiter oben machten sie den Cache jedes Mal ungueltig.
 Ausnahme: der Neubau einer fremden Version, etwa ein eigenes Image mit PostgreSQL 18.1 und neuen Systempaketen.
 Pruefung: Die CI bricht ab, wenn es die Version schon gibt oder der Zeiger auf einen neueren Commit zeigt.
 

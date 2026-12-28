@@ -57,7 +57,8 @@ Pruefung: Eine geaenderte Lock-Datei ergibt im naechsten Lauf einen neuen Cache.
 - **Forks:** Pull Requests aus Forks starten keine Pipeline. Ein Mitglied baut den Stand vor dem Merge selbst.
 - **Mehrere Artefakte:** `triggers:` startet mehrere Pipelines aus `custom:` nebeneinander und kennt mit
   `changesetInclude()` eine Positivliste. Ob sie mehr als den letzten Commit sieht, ist ungeprueft.
-- **Updates:** Dependabot gibt es hier nicht. Renovate unterstuetzt Bitbucket Cloud.
+- **Updates:** Dependabot gibt es hier nicht. Renovate unterstuetzt Bitbucket Cloud. Setz `"minimumReleaseAge": "3
+  days"`, Sicherheitsupdates sind davon ausgenommen.
 
 ## Beispiel
 
