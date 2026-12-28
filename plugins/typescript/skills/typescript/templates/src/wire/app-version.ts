@@ -20,9 +20,11 @@ export const noteVersion = (answer: Response): void => {
     }
 };
 
-/** After a way back the backend is older. Nobody has to reload then. */
+const isNumbered = (version: string): boolean => /^\d+(\.\d+)*$/.test(version);
+
+/** False after a way back, and for a version like "dev": nobody has to reload then. */
 export const isNewer = (backend: string, page: string): boolean =>
-    backend.localeCompare(
+    isNumbered(backend) && isNumbered(page) && backend.localeCompare(
         page,
         'en',
         { numeric: true },

@@ -9,6 +9,14 @@ test('only a newer backend asks for a reload, compared by number', () => {
     assert.equal(isNewer('1.9.0', '1.10.0'), false);
 });
 
+test('a version that is no number asks for nothing', () => {
+    assert.equal(isNewer('dev', '1.9.0'), false);
+    assert.equal(isNewer('1.9.0', 'dev'), false);
+    assert.equal(isNewer('dev', 'dev'), false);
+    assert.equal(isNewer('', '1.9.0'), false);
+    assert.equal(isNewer('1.9.0', ''), false);
+});
+
 test('each answer with a version reaches the listener until it stops', () => {
     const heard: string[] = [];
     const stop = onVersion(version => heard.push(version));

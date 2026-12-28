@@ -164,7 +164,8 @@ Pruefung: Review. `z.coerce` an einem Suchparameter ist ein Befund.
 ab, auch mitten im Lesen der Antwort. `fetch` allein wartet, solange die Verbindung steht. Es nimmt `setTimeout` statt
 `AbortSignal.timeout`, damit ein Test die Uhr stellen kann.
 Es meldet auch die Version aus jeder Antwort an [`app-version.ts`](../templates/src/wire/app-version.ts) weiter.
-`isNewer` vergleicht dort nach Zahlen (`ui-data` 16), als Text waere 1.10.0 aelter als 1.9.0.
+`isNewer` vergleicht dort nach Zahlen (`ui-data` 16), als Text waere 1.10.0 aelter als 1.9.0. Nennt eine
+Seite keine Zahl, etwa `dev` (`operations` 5), gibt es keinen Hinweis.
 Pruefung: Linter, `fetch(…)` ausserhalb von `call.ts` ist rot.
 
 **8. Leg einen Datensatz mit Kennung aus dem Browser in einem `batch` ohne `ON CONFLICT` an.** Eine vergebene Kennung
