@@ -49,7 +49,9 @@ Die erste zutreffende Zeile gewinnt.
 │   └── tickets/{nr}-{slug}.md          je praezise stellbarer Frage ein Ticket
 ├── changes/{YYYY-MM-DD}-{slug}/      PIPELINE 2, laufendes Vorhaben
 ├── archive/{YYYY-MM}/                PIPELINE 3, abgeschlossene Changes
-└── specs/{capability}/spec.md        PIPELINE 4, was das System heute tut
+└── specs/                            PIPELINE 4, was das System heute tut
+    ├── glossary.md                     Begriffe: deutsch, englisch, Bedeutung
+    └── {capability}/spec.md
 ```
 
 - **Die Pipeline laeuft in eine Richtung.** Ein Change beginnt erst, wenn der Weg feststeht. Die Ist-Spec aendert sich

@@ -23,7 +23,7 @@ Kleine Aenderungen ohne neues Verhalten brauchen keine Spec. Die Regeln hier gel
 
 | Blickwinkel | Detail | Lesen bei |
 |---|---|---|
-| **Neues Projekt** | [`references/new-project.md`](references/new-project.md) | Projektstart, Neuschrieb, Grundgeruest, Wahl der Technik |
+| **Neues Projekt** | [`references/new-project.md`](references/new-project.md) | Projektstart, Neuschrieb, Grundgeruest, Wahl der Technik, erstem Betrieb, ersten echten Daten |
 | **Use Cases** | [`references/use-cases.md`](references/use-cases.md) | neuem oder geaendertem Verhalten, Backend und Oberflaeche |
 | **Technische Grundregeln** | [`references/ground-rules.md`](references/ground-rules.md) | jeder Code-Aenderung |
 | **Schichten im Backend** | [`references/backend-layers.md`](references/backend-layers.md) | Endpunkt, Job, Nachricht, Fachregel, Datenzugriff |
@@ -37,7 +37,7 @@ Kleine Aenderungen ohne neues Verhalten brauchen keine Spec. Die Regeln hier gel
 | **Tests** | [`references/tests.md`](references/tests.md) | jedem neuen oder geaenderten Test, Bugfix, Umbau, Migration mit Bestand |
 | **Tests der Oberflaeche** | [`references/tests-ui.md`](references/tests-ui.md) | Browsertest, Bausteintest, Test durch einen Container, Test einer nativen App |
 | **Sicherheit und Datenschutz** | [`references/security.md`](references/security.md) | Route, Eingabe, Anmeldung, Sitzung, Passwort, Geheimnis, Personendaten, Datei oder Adresse vom Nutzer |
-| **Benennung und Ordnung** | [`references/naming.md`](references/naming.md) | neuem Namen, neuer Datei, Kommentar, Parameterliste |
+| **Benennung und Ordnung** | [`references/naming.md`](references/naming.md) | neuem Fachbegriff, neuem Namen, neuer Datei, Kommentar, Parameterliste |
 | **Oberflaeche: Ebenen und Anzeige-Typen** | [`references/ui-components.md`](references/ui-components.md) | Seite, Container, View, Anzeige-Typ |
 | **Oberflaeche: einen Baustein bauen** | [`references/ui-building.md`](references/ui-building.md) | neuer oder geaenderter Komponente, Props, CSS |
 | **Oberflaeche: Zustand und Laden** | [`references/ui-data.md`](references/ui-data.md) | Abfrage, Filter, Laden, leer, Fehler, Blaettern, spaete Antwort, Zeitlimit |

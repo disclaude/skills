@@ -17,7 +17,7 @@
 |---|---|---|
 | Sichert | eine Datenbank, Stand beim Start des Befehls | den ganzen Server, dazu laufend jede Aenderung (WAL) |
 | Zurueck auf | genau diesen Stand | jeden Zeitpunkt im Fenster |
-| Verlust im Ernstfall | alles seit dem letzten Lauf | hoechstens `archive_timeout`, hier 15 Minuten |
+| Verlust im Ernstfall | alles seit dem letzten Lauf | hoechstens `archive_timeout`, hier fuenf Minuten |
 | Ziel darf sein | andere Hauptversion, einzelne Tabelle | nur dieselbe Hauptversion und Architektur |
 | Nimm es fuer | Umzug, Versionssprung, kleine Daten mit erlaubtem Verlust eines Tages | jede Datenbank im Betrieb |
 
@@ -142,7 +142,7 @@ services:
       - -cshared_buffers=1GB
       - -carchive_mode=on
       - -carchive_command=wal-g wal-push %p
-      - -carchive_timeout=15min
+      - -carchive_timeout=5min
     secrets:
       - database_password
       - backup_key

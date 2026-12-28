@@ -3,7 +3,15 @@
 **1. Nenn einen Begriff aus der Spec in Code, Datenbank und Oberflaeche gleich, im Code englisch uebersetzt.**
 Beispiel: „Reklamation“ heisst `Complaint`, `sales.complaint` und im Ordner der Oberflaeche `complaint/`, nie
 daneben `Claim`.
-Pruefung: Review. Die Uebersetzung steht einmal je Begriff fest.
+Die Uebersetzung steht einmal je Begriff in `glossary.md` neben den Specs, mit dem Skill `spec` also in
+`.docs/specs/glossary.md`:
+
+| Deutsch | Englisch | Bedeutung |
+|---|---|---|
+| Reklamation | `Complaint` | Ein Kunde meldet einen Mangel an einer gelieferten Bestellung. |
+
+Ein neuer Begriff kommt in dem Pull Request dazu, der ihn zuerst nutzt.
+Pruefung: Review. Ein Fachbegriff im Code ohne Zeile in der Tabelle ist ein Befund.
 
 **2. Schreib Bezeichner englisch, angezeigte Texte in der Sprache der Nutzer.**
 Beispiel: `cancelOrder`, auf dem Knopf steht „Stornieren“.

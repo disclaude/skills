@@ -67,7 +67,7 @@ Vier harte Regeln:
 
 1. **Nur `muss`/`must`, `wird`/`will`, `kann`/`can`** — deutsch oder englisch je nach `lang:` der Ebene, innerhalb eines Dokuments nicht gemischt; volle Tabelle inklusive Verboten-Liste je Sprache in [`references/anforderungen.md`](references/anforderungen.md). Kein „sollte"/„should", „moeglichst"/„where possible", „idealerweise"/„ideally", „zeitnah"/„promptly". Was nicht pruefbar formuliert ist, ist kein Kriterium.
 2. **Jede Anforderung braucht mindestens ein Szenario.** Ohne Szenario ist es eine Absichtserklaerung.
-3. **Ein Begriff, eine Bedeutung.** Keine Synonymketten. Der Kunde sagt „Warengruppe" → es heisst ueberall „Warengruppe", auch wenn die Tabelle `category` heisst.
+3. **Ein Begriff, eine Bedeutung.** Keine Synonymketten. Der Kunde sagt „Warengruppe" → es heisst ueberall „Warengruppe", auch wenn die Tabelle `category` heisst. Beide Namen stehen mit einem Satz Bedeutung in `specs/glossary.md`. Diese Datei aenderst du direkt, zusammen mit dem Code, der den Begriff zuerst nutzt.
 4. **Jede Anforderung traegt eine Kennung** in einer eigenen Backtick-Zeile unter der Ueberschrift. Sie wird von Hand vergeben und danach eingefroren; der Merge beim Archivieren sucht ueber sie, und Tests verweisen darauf.
 
 **Die Kennung gehoert nicht diesem Skill.** Wie sie gebildet wird, wann die Revision steigt, was bei abgeloesten Anforderungen passiert und wie ein Test auf sie zeigt, steht im Skill `traceability`. Hier steht nur, dass sie da sein muss und wo sie hingehoert — die Regeln stehen einmal, nicht zweimal.
@@ -76,7 +76,9 @@ Vier harte Regeln:
 
 ```
 .docs/
-├── specs/{capability}/spec.md          Ist-Zustand
+├── specs/
+│   ├── glossary.md                     Begriffe: deutsch, englisch, Bedeutung
+│   └── {capability}/spec.md            Ist-Zustand
 ├── changes/{YYYY-MM-DD}-{slug}/
 │   ├── proposal.md                     Warum + Scope
 │   ├── specs/{capability}/spec.md      Delta: ADDED / MODIFIED / REMOVED

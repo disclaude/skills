@@ -32,7 +32,7 @@ Pruefung: Review. Ein leerer Teil auf Vorrat ist ein Befund.
 - eine festgelegte Entwicklungsumgebung, etwa ein Devcontainer, in der er laeuft
 - eine CI nach Regel 6, mit der Suche nach Geheimnissen aus Regel 3 in [security](security.md)
 - `CLAUDE.md` mit den Regeln des Repos und dem Vorbild
-- ein fester Ort fuer Decisions und Specs
+- ein fester Ort fuer Decisions und Specs, dort auch die Tabelle der Begriffe aus Regel 1 in [naming](naming.md)
 - die Regeln fuer das Review
 
 Beispiel: In `acme/shop` heisst der Pruefbefehl `./dev check`.
@@ -56,7 +56,27 @@ Pruefung: Review. Der erste Pull Request mit einer Seite enthaelt ihre Bilder im
 
 ## Erstes Feature
 
-**9. Fuehr das erste Feature durch alle Schichten.** Beschreib es nach Regel 1 in [use-cases](use-cases.md) und pruef
-es nach Regel 1 in [tests](tests.md).
+**9. Fuehr das erste Feature durch alle Schichten und bring es auf das echte Ziel.** Beschreib es nach Regel 1 in
+[use-cases](use-cases.md) und pruef es nach Regel 1 in [tests](tests.md). Danach laeuft es dort, wo es die Nutzer
+spaeter aufrufen, und der Weg zurueck aus Regel 5 in [delivery](delivery.md) ist dort einmal ausprobiert.
 Beispiel: „Bestellung aufgeben“ geht von der Seite bis in die Datenbank. Danach steht das Muster fuer alles Weitere.
-Pruefung: Review. Keine Schicht fehlt oder ist nur angedeutet.
+Auf dem Server folgt auf `0.1.0` die Version `0.2.0`. Dann pinnt er wieder `0.1.0`, und die Testbestellung ist noch da.
+Pruefung: Review. Keine Schicht fehlt oder ist nur angedeutet. Die Anleitung zum Betrieb nennt Datum und Ergebnis des
+Rueckwegs.
+
+## Vor den ersten echten Daten
+
+**10. Richte Backup, Meldungen und Loeschfristen ein, bevor die ersten echten Daten ankommen.** Dazu gehoeren:
+
+- zwei Zahlen in einer Decision: wie viele Daten hoechstens verloren gehen und wie lange die Wiederherstellung dauert
+- ein Backup, dessen Wiederherstellung einmal geprobt ist und beide Zahlen einhaelt. Wie es gebaut wird, steht im Skill
+  `docker`.
+- die Pruefung von aussen und die Meldung per Mail aus den Regeln 11 und 14 in [operations](operations.md)
+- die Loeschfristen aus Regel 5 in [security](security.md)
+
+Beispiel: `acme/shop` verliert hoechstens fuenf Minuten und laeuft nach spaetestens zwei Stunden wieder.
+Bringt die Plattform das Backup mit, gelten die Zahlen und die Probe trotzdem. Cloudflare D1 stellt jede Minute der
+letzten 30 Tage wieder her, im kostenlosen Plan der letzten sieben, und ueberschreibt dabei die laufende Datenbank. Was
+laenger bleiben soll, exportierst du nach R2. R2 schuetzt vor Ausfall, nicht vor versehentlichem Loeschen.
+Pruefung: Ein Protokoll der Probe nennt Datum, Dauer und Datenverlust. Die Meldung ist nach Regel 14 in
+[operations](operations.md) einmal ausgeloest.
