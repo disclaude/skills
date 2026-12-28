@@ -76,11 +76,15 @@ export const readPhoneNumber = (text: string, chosen: CountryCode): PhoneNumber 
 };
 ```
 
-- `libphonenumber-js` ohne Zusatz genuegt, rund 80 KB. `isPossible` prueft damit nur die Laenge. `/max` mit rund 145 KB
-  prueft auch die Ziffern.
-- `country` fehlt, wenn die Nummer das Land nicht verraet, etwa bei manchen mit `+1`. Dann bleibt das gewaehlte stehen.
+- `libphonenumber-js` ohne Zusatz genuegt, im Bundle 119 KB, mit gzip 29 KB. `isPossible` prueft nur die Laenge, und das
+  grosszuegig: `+49 171 12` gilt als moeglich. Die Ziffern prueft erst `isValid()` aus `libphonenumber-js/max`, 192 KB,
+  mit gzip 49 KB.
+- `country` fehlt, wenn die Nummer das Land nicht verraet, etwa bei `+1 555 555 0123`. Dann bleibt das gewaehlte stehen.
 - Die Vorwahl zum Land gibt `getCountryCallingCode('DE')`, ohne `+`. Aus dem Kuerzel vom Backend wird mit
-  `isSupportedCountry(code)` ein `CountryCode`.
+  `isSupportedCountry(code)` ein `CountryCode`. Sieben unbewohnte oder winzige Gebiete wie `AQ` kennt
+  das Paket nicht, das Feld laesst sie weg.
+- E.164 kennt keine Durchwahl: Bei `0171 1234567 ext. 12` steht sie in `shown`, in `stored` fehlt sie. Wer sie braucht,
+  gibt ihr ein eigenes Feld.
 
 Pruefung: Ein Test daneben mit den Nummern aus `ui-fields` 9.
 
@@ -92,5 +96,8 @@ nicht, das Paket gibt sie nicht frei. Die Komponenten fuer React brauchst du nic
 ```
 
 Ruf es vor `build`, vor `catalog` und vor dem Entwicklungsserver auf. `public/flags/` gehoert in `.gitignore`. Die
-Adresse ist das Kuerzel in Grossbuchstaben: `/flags/AT.svg`.
+Adresse ist das Kuerzel in Grossbuchstaben: `/flags/AT.svg`. Es sind 265 Dateien mit zusammen 178 KB, alle Laender aus
+ISO 3166-1 sind dabei.
+Gib dem Bild eine Groesse im Verhaeltnis 3 zu 2, etwa 24 mal 16 Pixel. Die Datei nennt keine, ohne CSS fuellt die Flagge
+die Zeile.
 Pruefung: Review des Bilds im Katalog. Einen Emoji statt der Flagge oder eine fremde Adresse findet es auch.
