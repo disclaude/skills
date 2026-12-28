@@ -122,7 +122,10 @@ export const cancelOrder = async (
     }
     // Another request was faster, so the new state decides.
     const current = await findOrder(db, order.id);
-    return current === undefined ? { kind: 'not-found' } : cancelOrder(
+    if (current === undefined) {
+        return { kind: 'not-found' };
+    }
+    return cancelOrder(
         db,
         current,
         actor,
