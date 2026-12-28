@@ -54,10 +54,8 @@ Die ersten drei Punkte loest [`HttpServer`](../templates/src/main/java/example/a
 
 Die Punkte loest [`Settings`](../templates/src/main/java/example/acme/shop/Settings.java), den letzten `log4j2.xml`.
 
-- Version und Commit (`operations` 5) kommen im Image aus `APP_VERSION` und `APP_COMMIT`. Die Vorlage liest sie noch
-  nicht, sie gehoeren in `Settings` und in die erste Zeile von `Application.main`. Danach setzt `HttpServer` die Version
-  in einem `before` vor `refuseOtherSites` als Kopf `App-Version` (`interface` 14). Was Jetty selbst ablehnt, bekommt
-  ihn in `refuseUnreadable`.
+- Version und Commit (`operations` 5) kommen im Image aus `APP_VERSION` und `APP_COMMIT`. Fehlt eine oder ist sie leer,
+  gilt `dev`: `ENV APP_VERSION=$VERSION` setzt ohne Build-Argument eine leere Variable.
 - `store.get(…)` mit `orElseThrow` meldet nur die erste fehlende Einstellung.
 - `asInteger()` wird bei einem ungueltigen Wert leer und sieht aus wie fehlend.
 - `isSecret()` verdeckt nur einen Teil: `java-properties` loggt auf `DEBUG` die ersten 20 % eines Geheimnisses.

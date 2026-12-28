@@ -334,7 +334,7 @@ ein Adapter und je Endpunkt eine Route dazu:
     }
 
         routes.get("/healthz", open(_ -> Answer.ok("ok")));
-        routes.get("/healthz/full", open(_health::check));
+        routes.get("/healthz/full", open(_ -> _health.check()));
         routes.get("/orders", customer(_orders::list));
         routes.post("/orders", customer(_orders::place));
         routes.post("/orders/{id}/cancel", customer(_orders::cancel));
@@ -346,7 +346,17 @@ ein Adapter und je Endpunkt eine Route dazu:
 ```
 
 `_sessions.customerOf` meldet den Kunden an und wirft ohne Sitzung `UnauthorizedResponse` von Javalin.
-Was `/healthz` und `/healthz/full` pruefen, steht in `operations` 13. Die Vorlage bringt nur `/healthz` mit.
+Den Kopf `App-Version` (`interface` 14) setzt ein `before` vor `refuseOtherSites`. Was Jetty selbst ablehnt, erreicht
+kein `before` und bekommt ihn in `refuseUnreadable`.
+
+Was `/healthz` und `/healthz/full` pruefen, steht in `operations` 13. Hinter `/healthz/full` steht
+[`Health`](../templates/src/main/java/example/acme/shop/api/Health.java):
+
+- `Database.check` meldet sich mit einer eigenen Verbindung an, Frist zwei Sekunden. Der Pool gibt bei haengender
+  Datenbank erst nach fuenf auf, denn `statement_timeout` zaehlt nur der Server.
+- Ueberfaellige Jobs (`operations` 12) kommen mit dem ersten Job in `Health.examine` hinter die Datenbank: ein zweites
+  `Runnable` im Konstruktor, das `Application` mit dem Zugang der Jobs verbindet. Es wirft mit dem Namen des Jobs, der
+  steht dann im Log und nicht in der Antwort.
 
 Meldet sich ein fremder Dienst (`external-services` 12), bekommt seine Route einen eigenen Adapter wie `signed(…)`. Er
 nimmt `context.bodyAsBytes()` und vergleicht die Signatur mit `MessageDigest.isEqual`, bevor `Json.read` den Inhalt
@@ -383,6 +393,6 @@ Die Antwort ist `{"errors":[{"field":null,"message":"…"}],"code":"version_conf
 - Ein neuer Ausgang uebersetzt erst, wenn er hier einen Status hat. Was der Vorgang anlegt, wird `Answer.created` (201).
 - Nur die beiden mitgelieferten Methoden haben ein `default`, denn Exceptions und Zahlen sind nicht abgeschlossen. Sie
   geben auch dem, was Javalin oder Jetty ablehnt, einen fertigen Text.
-- `HttpServer.refuse` loggt ab Status 500 die Ursache. Sonst loggt niemand einen Fehler. Nur 500 geht dazu als Meldung
-  raus (`operations` 11), 503 ist ein bekannter Fehler.
+- `HttpServer.refuse` loggt ab Status 500 die Ursache, `Health` die eigene. Sonst loggt niemand einen Fehler. Nur 500
+  geht dazu als Meldung raus (`operations` 11), 503 ist ein bekannter Fehler.
 - `getMessage()` ist fuers Log. An den Client geht nur der Text aus `Answers`.

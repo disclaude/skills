@@ -19,7 +19,7 @@ final class Answers {
         };
     }
 
-    /** For what Javalin or Jetty refuses by itself. */
+    /** For what Javalin or Jetty refuses by itself, and for Health. */
     static Answer of(final int status) {
         return Answer.refused(status, switch (status) {
             case 400 -> "Die Anfrage ist nicht lesbar.";
@@ -30,6 +30,7 @@ final class Answers {
             case 413 -> "Die Anfrage ist zu groß.";
             case 414 -> "Die Adresse ist zu lang.";
             case 431 -> "Die Kopfzeilen der Anfrage sind zu lang.";
+            case 503 -> "Der Dienst ist gerade gestört.";
             default -> "Die Anfrage ist nicht möglich.";
         });
     }

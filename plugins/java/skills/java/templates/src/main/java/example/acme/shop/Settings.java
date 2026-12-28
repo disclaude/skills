@@ -10,15 +10,24 @@ import org.eclipse.collections.api.list.MutableList;
 import java.time.Duration;
 import java.util.Optional;
 
-public record Settings(DatabaseSettings database, int port) {
+public record Settings(
+        DatabaseSettings database,
+        int port,
+        String version,
+        String commit
+) {
 
     private static final int LARGEST_PORT = 65_535;
+    // Only the image knows version and commit.
+    private static final String LOCAL = "dev";
 
     private enum Key implements ApplicationProperty {
         DatabaseUrl("DATABASE_URL", false),
         DatabaseUser("DATABASE_USER", false),
         DatabasePassword("DATABASE_PASSWORD", true),
-        HttpPort("HTTP_PORT", false);
+        HttpPort("HTTP_PORT", false),
+        AppVersion("APP_VERSION", false),
+        AppCommit("APP_COMMIT", false);
 
         private final String _name;
         private final boolean _secret;
@@ -58,8 +67,16 @@ public record Settings(DatabaseSettings database, int port) {
                         // A free connection and a lock may each take this long. The browser gives up after eight.
                         Duration.ofSeconds(3)
                 ),
-                port
+                port,
+                find(store, Key.AppVersion).orElse(LOCAL),
+                find(store, Key.AppCommit).orElse(LOCAL)
         );
+    }
+
+    private static Optional<String> find(final ApplicationPropertyStore store, final Key key) {
+        return store.get(key)
+                .map(ApplicationPropertyValue::asString)
+                .filter(found -> !found.isBlank());
     }
 
     private static String text(
@@ -67,9 +84,7 @@ public record Settings(DatabaseSettings database, int port) {
             final Key key,
             final MutableList<String> problems
     ) {
-        final var value = store.get(key)
-                .map(ApplicationPropertyValue::asString)
-                .filter(found -> !found.isBlank());
+        final var value = find(store, key);
         if (value.isEmpty()) {
             problems.add(key.key() + " is missing");
         }

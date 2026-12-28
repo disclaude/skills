@@ -29,14 +29,19 @@ public final class HttpServer implements AutoCloseable {
     private static final Logger LOG = LoggerFactory.getLogger(HttpServer.class);
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final String REQUEST_ID = "request_id";
+    private static final String VERSION = "App-Version";
     private static final Set<String> READING = Set.of("GET", "HEAD", "OPTIONS");
     private static final long LARGEST_REQUEST = 1024 * 1024;
     // Longer than the limit of a statement, so that a request in flight ends by itself.
     private static final Duration LONGEST_STOP = Duration.ofSeconds(20);
 
+    private final String _version;
+    private final Health _health;
     private final Javalin _javalin;
 
-    public HttpServer() {
+    public HttpServer(final String version, final Health health) {
+        _version = version;
+        _health = health;
         _javalin = Javalin.create(this::configure);
     }
 
@@ -73,11 +78,13 @@ public final class HttpServer implements AutoCloseable {
         // Otherwise stop cuts off the requests in flight, and Jetty answers what it cannot read as HTML.
         config.jetty.modifyServer(server -> {
             server.setStopTimeout(LONGEST_STOP.toMillis());
-            server.setErrorHandler(HttpServer::refuseUnreadable);
+            server.setErrorHandler(this::refuseUnreadable);
         });
         config.jsonMapper(Json.forJavalin());
         config.requestLogger.http(HttpServer::logRequest);
         config.routes.before(context -> MDC.put(REQUEST_ID, HexFormat.of().formatHex(randomBytes())));
+        // Before anything can refuse the request, so that every answer has it.
+        config.routes.before(context -> context.header(VERSION, _version));
         config.routes.before(HttpServer::refuseOtherSites);
         config.routes.exception(Exception.class, HttpServer::refuse);
         // Javalin answers its own exceptions as plain text unless they are named here.
@@ -88,6 +95,7 @@ public final class HttpServer implements AutoCloseable {
     /** All routes. The adapter says who may use one. */
     private void routes(final RoutesConfig routes) {
         routes.get("/healthz", open(_ -> Answer.ok("ok")));
+        routes.get("/healthz/full", open(_ -> _health.check()));
     }
 
     private static Handler open(final OpenHandler handler) {
@@ -126,7 +134,7 @@ public final class HttpServer implements AutoCloseable {
     }
 
     /** Jetty refuses a broken address or too long headers before any route sees the request. */
-    private static boolean refuseUnreadable(
+    private boolean refuseUnreadable(
             final Request request,
             final Response response,
             final Callback callback
@@ -134,6 +142,7 @@ public final class HttpServer implements AutoCloseable {
         final var answer = Answers.of(response.getStatus());
         LOG.atInfo().addKeyValue("status", answer.status()).log("unreadable request");
         response.getHeaders().put(HttpHeader.CONTENT_TYPE, "application/json");
+        response.getHeaders().put(VERSION, _version);
         Content.Sink.write(
                 response,
                 true,

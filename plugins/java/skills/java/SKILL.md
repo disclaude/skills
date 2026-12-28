@@ -71,7 +71,7 @@ Lauffaehiger Code unter [`templates/`](templates/). Kopier ihn in ein neues Proj
 neuesten Stand.
 
 `Application`, `HttpServer`, `Answers` und `Settings` sind der Anfang: So wie sie sind, startet das Programm, migriert
-und beantwortet `/healthz`. Fachgebiete, Routen, Ausgaenge und Einstellungen kommen dort dazu, siehe
+und beantwortet `/healthz` und `/healthz/full`. Fachgebiete, Routen, Ausgaenge und Einstellungen kommen dort dazu, siehe
 [operation](references/operation.md).
 
 Die Trigger fuer den Kopf einer Zeile und das Protokoll der Loeschungen bringt `software-engineering` mit: Kopier dessen
@@ -86,12 +86,15 @@ nur die Arbeit.
 |---|---|
 | [`pom.xml`](templates/pom.xml) | Abhaengigkeiten, Checkstyle, Auslieferung, Profil `jooq` |
 | [`jooq-codegen.xml`](templates/jooq-codegen.xml) | was erzeugt wird, fuer Profil und Test dieselbe Datei |
-| [`Application`](templates/src/main/java/example/acme/shop/Application.java), [`Settings`](templates/src/main/java/example/acme/shop/Settings.java), [`Secret`](templates/src/main/java/example/acme/shop/Secret.java) | Start und Ende, alle fehlenden Variablen auf einmal |
+| [`Application`](templates/src/main/java/example/acme/shop/Application.java), [`Settings`](templates/src/main/java/example/acme/shop/Settings.java), [`Secret`](templates/src/main/java/example/acme/shop/Secret.java) | Start und Ende, Version und Commit in der ersten Zeile, alle fehlenden Variablen auf einmal |
 | `database/`: [`Database`](templates/src/main/java/example/acme/shop/database/Database.java), [`Transactions`](templates/src/main/java/example/acme/shop/database/Transactions.java), [`DatabaseFailures`](templates/src/main/java/example/acme/shop/database/DatabaseFailures.java) und ihre Typen | Pool, Migration, Transaktion, Fehler lesen |
 | [`Versioned`](templates/src/main/java/example/acme/shop/Versioned.java) | Kopf einer Zeile als Typ |
-| `api/`: [`HttpServer`](templates/src/main/java/example/acme/shop/api/HttpServer.java), [`Answers`](templates/src/main/java/example/acme/shop/api/Answers.java) | Eingang, Status und Text je Fehler, auch wenn Jetty selbst ablehnt, Sperre fuer andere Seiten |
+| `api/`: [`HttpServer`](templates/src/main/java/example/acme/shop/api/HttpServer.java), [`Answers`](templates/src/main/java/example/acme/shop/api/Answers.java) | Eingang, Status und Text je Fehler und `App-Version`, auch wenn Jetty selbst ablehnt, Sperre fuer andere Seiten |
+| [`Health`](templates/src/main/java/example/acme/shop/api/Health.java) | `/healthz/full`, Ergebnis zehn Sekunden gemerkt |
 | `api/`: [`Json`](templates/src/main/java/example/acme/shop/api/Json.java), [`Answer`](templates/src/main/java/example/acme/shop/api/Answer.java), [`InvalidInput`](templates/src/main/java/example/acme/shop/api/InvalidInput.java) | JSON streng lesen, Form der Antwort |
 | [`TestDatabase`](templates/src/test/java/example/acme/shop/database/TestDatabase.java) | eigene Datenbank je Test |
+| [`TestClock`](templates/src/test/java/example/acme/shop/TestClock.java) | Uhr, die der Test stellt |
+| [`ApplicationTest`](templates/src/test/java/example/acme/shop/ApplicationTest.java), [`HttpServerTest`](templates/src/test/java/example/acme/shop/api/HttpServerTest.java), [`HealthTest`](templates/src/test/java/example/acme/shop/api/HealthTest.java), [`DatabaseCheckTest`](templates/src/test/java/example/acme/shop/database/DatabaseCheckTest.java) | erste Logzeile, `App-Version` je Status, Ausfall der Datenbank |
 | [`GeneratedCodeTest`](templates/src/test/java/example/acme/shop/database/GeneratedCodeTest.java) | `generated/` passt zu den Migrationen |
 | [`ArchitectureTest`](templates/src/test/java/example/acme/shop/ArchitectureTest.java), [`checkstyle.xml`](templates/checkstyle.xml) | Architektur und `final` |
 | [`log4j2.xml`](templates/src/main/resources/log4j2.xml), [`log-layout.json`](templates/src/main/resources/log-layout.json) | eine JSON-Zeile je Ereignis |

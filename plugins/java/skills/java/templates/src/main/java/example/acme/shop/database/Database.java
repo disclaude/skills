@@ -8,6 +8,9 @@ import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.Properties;
 import java.util.function.Supplier;
 
 /** Only repositories see it. Which transaction is open belongs to the thread, not to a parameter. */
@@ -54,6 +57,22 @@ public final class Database implements AutoCloseable {
                 .target(target)
                 .load()
                 .migrate();
+    }
+
+    /**
+     * Throws if the server does not let a new connection in within two seconds.
+     * Not from the pool, which takes five to give up on a server that hangs.
+     */
+    public static void check(final DatabaseSettings settings) {
+        final var properties = new Properties();
+        properties.setProperty("user", settings.user());
+        properties.setProperty("password", settings.password().value());
+        properties.setProperty("loginTimeout", "2");
+        try (var _ = DriverManager.getConnection(settings.url(), properties)) {
+            // The login is the answer.
+        } catch (final SQLException failure) {
+            throw new IllegalStateException("the database does not answer", failure);
+        }
     }
 
     /** Sees the changes of the open transaction, if there is one. */
