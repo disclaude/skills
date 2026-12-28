@@ -84,10 +84,12 @@ der Browser es nur ohne `Domain` an. So kann keine Subdomain es setzen.
 | Abmelden | loescht die Sitzung, erst danach das Cookie |
 | Neues Passwort | beendet alle Sitzungen der Person, nur dieses Geraet bekommt eine neue |
 
-Die letzte Nutzung schreibt er hoechstens alle fuenf Minuten fort, sonst schreibt jedes Lesen eine Zeile.
+Die letzte Nutzung schreibt er hoechstens alle fuenf Minuten fort, sonst schreibt jedes Lesen eine Zeile. Dabei schickt
+er das Cookie mit neuem `Max-Age` mit, sonst loescht der Browser es trotz taeglicher Nutzung.
 Eine native App haelt das Token im Schluesselbund des Systems statt im Cookie. Die Tabelle gilt auch dort.
 Pruefung: Vier Tests rufen mit der alten Kennung auf und bekommen 401: nach der Anmeldung, nach dem Abmelden, nach einem
-neuen Passwort auf einem zweiten Geraet und mit einer Uhr hinter der Frist.
+neuen Passwort auf einem zweiten Geraet und mit einer Uhr hinter der Frist. Ein fuenfter nutzt die Sitzung eines Kunden
+am Tag 29, bekommt ein neues `Max-Age` und ist am Tag 31 noch angemeldet.
 
 **12. Lehn jede aendernde Anfrage ab, die ein Browser von einer anderen Seite schickt.** Sonst reist das Cookie
 mit. `SameSite=Lax` allein genuegt nicht, denn eine Subdomain zaehlt dort als dieselbe Seite. Eine Stelle prueft vor

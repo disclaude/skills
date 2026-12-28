@@ -29,7 +29,7 @@ findet die Bestellung danach offen.
 
 **2. Speicher vom Token der Sitzung nur den SHA-256 (Regeln 4 und 11).** Das Token sind 32 Byte aus
 `crypto.getRandomValues`, den Hash macht `crypto.subtle.digest('SHA-256', token)`. Die letzte Nutzung schreibst du
-seltener fort als sie geschieht, D1 rechnet jede geschriebene Zeile ab.
+seltener fort als sie geschieht, D1 rechnet jede geschriebene Zeile ab. Nur dann schickst du auch das Cookie neu.
 Pruefung: `rows_written` ist beim zweiten Lesen in fuenf Minuten null.
 
 **3. Hash Passwoerter im Worker mit `scrypt` aus `node:crypto`.** Abweichung von Regel 4: Argon2id gibt es dort nicht.

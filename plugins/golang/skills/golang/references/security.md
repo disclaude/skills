@@ -27,12 +27,13 @@ Pruefung: Ein Test storniert mit `Origin: https://evil.example` und mit `Sec-Fet
 ## Sitzung und Passwoerter (Regeln 4 und 11)
 
 ```go
-func sessionCookie(token string) *http.Cookie {
+// Sent at sign-in and again whenever the last use is stored. The limit differs for customers and staff.
+func sessionCookie(token string, idle time.Duration) *http.Cookie {
 	return &http.Cookie{
 		Name:     "__Host-session",
 		Value:    token,
 		Path:     "/",
-		MaxAge:   int(customerIdle.Seconds()),
+		MaxAge:   int(idle.Seconds()),
 		HttpOnly: true,
 		Secure:   true,
 		SameSite: http.SameSiteLaxMode,
