@@ -83,7 +83,7 @@ Beispiel: Du aenderst das Stornieren und laesst dabei nur die Tests zu `order` l
 Pruefung: Review.
 
 **11. Lass keinen Test im selben Lauf der CI zweimal laufen.** Wie lange Tests dauern, misst du dort: an den Minuten von
-GitHub Actions oder der Laufzeit der Jobs in Gitea.
+GitHub Actions oder der Laufzeit der Jobs in Gitea. Die Zielzeit fuer den ganzen Lauf steht in Regel 14 im Skill `ci`.
 Beispiel: Ein Lauf mit zusaetzlicher Pruefung ersetzt den normalen Lauf, statt ihn zu wiederholen.
 Pruefung: Review. Kein Test steht in der CI in zwei Schritten.
 

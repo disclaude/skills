@@ -12,6 +12,7 @@ Wie fertige Software zu dem kommt, der sie benutzt. Je Programm gibt es genau ei
 **1. Veroeffentliche nur aus der CI, und zwar das getestete Ergebnis, keinen Neubau.**
 Beispiel: Ein Job testet und baut das Image `acme/shop`. Erst wenn er gruen ist, laedt ein zweiter genau dieses Image
 hoch.
+Wie lange das dauern darf, steht in Regel 14 im Skill `ci`.
 Pruefung: Der Job zum Veroeffentlichen haengt von Build und Test ab und vergleicht die Kennung des Images mit der aus
 dem Build.
 

@@ -100,6 +100,19 @@ Pruefung: Im zweiten Lauf ist jeder Schritt warm, der kompiliert.
 Beispiel: vorher 24,5 min, kalt 16 min, warm 1:45 min.
 Pruefung: Review.
 
+**14. Halt den warmen Lauf unter fuenf Minuten, vom Start bis zum hochgeladenen Image, samt Tests.** Der kalte Lauf
+steht nur daneben.
+
+| Warmer Lauf | Was es heisst |
+|---|---|
+| unter 5 min | Ziel erreicht |
+| 5 bis 10 min | unguenstig, wird optimiert |
+| ueber 10 min | ein Fehler, behoben vor der naechsten Erweiterung der CI |
+
+Schneller wird er nie dadurch, dass Tests entfallen.
+Beispiel: Kalt 16 min, warm 1:45 min ist im Ziel. Warm 7 min ist es nicht, auch wenn der kalte Lauf schneller wurde.
+Pruefung: Review. Der Pull Request nennt die Zeiten aus Regel 13, sonst zaehlt der letzte Lauf auf dem Default-Branch.
+
 ## Fallen
 
 | Falle | Abhilfe |
