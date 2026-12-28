@@ -78,6 +78,6 @@ dazu, siehe [islands](references/islands.md). `test-server.ts` braucht nur eine 
 | [`src/shared/json-ld/JsonLd.astro`](templates/src/shared/json-ld/JsonLd.astro) | strukturierte Daten ohne Ausbruch aus dem Tag |
 | [`checks/site/site.test.ts`](templates/checks/site/site.test.ts) | Links, Sprachen, Titel, Policy und Sitemap der gebauten Seite |
 | [`playwright.config.ts`](templates/playwright.config.ts), [`checks/browser/order.test.ts`](templates/checks/browser/order.test.ts) | Browsertest einer Insel gegen Worker und D1, als Muster fuer deine |
-| [`catalog/`](templates/catalog/) | Katalog mit Hell und Dunkel, Handy- und Fensterbreite. Er erwartet `src/styles/base.css`. |
+| [`catalog/`](templates/catalog/) | Katalog mit Hell und Dunkel, schmaler, Handy- und Fensterbreite. Er erwartet `src/styles/base.css`. |
 
 Alle Beispiele stammen aus dem erfundenen Projekt `acme/shop`.

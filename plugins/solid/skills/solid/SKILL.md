@@ -72,6 +72,6 @@ Projekt ohne Worker.
 | [`src/focus-title.ts`](templates/src/focus-title.ts) | Fokus auf die Ueberschrift, nach einem Seitenwechsel von selbst |
 | [`src/shared/plain-link/PlainLink.tsx`](templates/src/shared/plain-link/PlainLink.tsx) | echter Link ohne Router |
 | [`vitest.config.ts`](templates/vitest.config.ts) | Bausteintests in `happy-dom` |
-| [`.storybook/`](templates/.storybook/) | Katalog mit Hell und Dunkel, Handy- und Fensterbreite, ohne Server |
+| [`.storybook/`](templates/.storybook/) | Katalog mit Hell und Dunkel, schmaler, Handy- und Fensterbreite, ohne Server |
 
 Alle Beispiele stammen aus dem erfundenen Projekt `acme/shop`.

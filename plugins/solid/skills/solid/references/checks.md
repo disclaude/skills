@@ -102,6 +102,18 @@ Das Bild zeichnet `<PlainLink {...states.link} onFollow={noop} />`.
 In `tsconfig.json` steht `".storybook/*"`. Mit `".storybook"` prueft der Compiler dort nur, was eine Story importiert,
 und schweigt zum Rest.
 
+### axe und schmale Breite
+
+Fuer `ui-look` 20 und 22 ist noch kein Paket festgelegt. Nenn dem User Kandidaten, siehe `libraries` 2.
+
+- Der Lauf braucht einen echten Browser. `happy-dom` kennt weder Kontrast noch Breite.
+- `index.json` im gebauten Katalog nennt jedes Bild. Es liegt unter
+  `iframe.html?id=<Kennung>&viewMode=story&globals=theme:dark`.
+- Gib `body` im Stylesheet der Anwendung `background: var(--page)` und `color: var(--text)`, und lad es auch in
+  `preview.tsx`. Ohne Hintergrund meldet axe den Kontrast als unsicher.
+- `build.target` in `.storybook/vite.config.ts` bleibt stehen. Ohne ihn zeigt der gebaute Katalog unter „Dunkel“ die
+  hellen Farben, und axe prueft zweimal Hell.
+
 ## Entwicklungsserver
 
 [`vite.config.ts`](../templates/vite.config.ts) setzt `host: true` und `strictPort: true`. Mit `strictPort` allein

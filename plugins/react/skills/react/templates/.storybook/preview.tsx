@@ -39,6 +39,7 @@ export default definePreview({
         layout: 'fullscreen',
         viewport: {
             options: {
+                narrow: { name: 'Schmal', styles: { width: '320px', height: '568px' } },
                 phone: { name: 'Telefon', styles: { width: '390px', height: '844px' } },
                 window: { name: 'Fenster', styles: { width: '1280px', height: '800px' } },
             },

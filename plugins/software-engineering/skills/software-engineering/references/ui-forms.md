@@ -61,6 +61,7 @@ Pruefung: Ein Browsertest haelt das Skript zurueck, tippt, laesst es laden und s
 **8. Zeig die Meldung des Backends am Feld, ohne Feld ueber dem Absendeknopf, und behalt die Eingaben.** Zum Text siehe
 Regel 6 in [interface](interface.md).
 Beispiel: „Diese Mailadresse gibt es schon.“ steht unter dem Mailfeld.
+Vorgelesen wird sie nach Regel 21 in [ui-look](ui-look.md).
 Der Pfad in `field` nennt bei einer Liste auch die Zeile. Ordne die Meldung beim Eintreffen der Kennung der Zeile zu,
 dann bleibt sie bei ihr, wenn der Nutzer eine andere loescht. Kennt das Formular den Pfad nicht, steht sie ueber dem
 Absendeknopf.

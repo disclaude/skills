@@ -31,10 +31,11 @@ enum Appearance: String, CaseIterable {
 }
 
 enum StageWidth: String, CaseIterable {
-    case phone, desktop, fill
+    case narrow, phone, desktop, fill
 
     var points: CGFloat? {
         switch self {
+        case .narrow: 320
         case .phone: 390
         case .desktop: 1280
         case .fill: nil

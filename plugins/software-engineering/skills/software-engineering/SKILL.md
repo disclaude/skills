@@ -42,7 +42,7 @@ Kleine Aenderungen ohne neues Verhalten brauchen keine Spec. Die Regeln hier gel
 | **Oberflaeche: einen Baustein bauen** | [`references/ui-building.md`](references/ui-building.md) | neuer oder geaenderter Komponente, Props, CSS, Knopf, Eingabefeld |
 | **Oberflaeche: Zustand und Laden** | [`references/ui-data.md`](references/ui-data.md) | Abfrage, Filter, Laden, leer, Fehler, Blaettern, spaete Antwort, Zeitlimit, Neuladen, neue Version |
 | **Oberflaeche: Formulare und Aktionen** | [`references/ui-forms.md`](references/ui-forms.md) | Formular, Speichern, Anlegen, Rueckfrage, Versionskonflikt, Verlassen, abgelaufene Sitzung |
-| **Oberflaeche: Aussehen und Katalog** | [`references/ui-look.md`](references/ui-look.md) | Farbe, Abstand, Tastatur, Fokus, Link, Kontrast, Story, Beispieldaten |
+| **Oberflaeche: Aussehen und Katalog** | [`references/ui-look.md`](references/ui-look.md) | Farbe, Abstand, Tastatur, Fokus, Link, Kontrast, Vorlesen, axe, schmale Breite, Story, Beispieldaten |
 
 Als SQL liegen der Trigger fuer wer, wann und Version in [`templates/header.sql`](templates/header.sql) und der fuer das
 Protokoll der Loeschungen in [`templates/deletion.sql`](templates/deletion.sql). Die Suche nach Geheimnissen in der CI

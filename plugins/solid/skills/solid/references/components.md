@@ -11,13 +11,8 @@ Pruefung: Der Compiler, weil der Typ der View kein `() => …` kennt.
 **3. Unterscheide Zustaende im JSX.** Ein `if` oder `switch` mit `return` entscheidet einmal und nie wieder.
 
 ```tsx
-            <Match when={props.state.kind === 'error' && props.state}>
-                {state => (
-                    <Failed
-                        message={state().message}
-                        onRetry={() => props.onAction({ type: 'retry' })}
-                    />
-                )}
+            <Match when={props.state.kind === 'filled' && props.state}>
+                {state => <Rows state={state()} onAction={props.onAction} />}
             </Match>
 ```
 
@@ -28,23 +23,23 @@ Pruefung: Linter mit `solid/components-return-once`.
 vergleicht `<For>` die Objekte, wirft also jede Zeile weg und mit ihr Fokus und offene Eingaben.
 
 ```tsx
-                        <div inert={state().isTurning}>
-                            <For each={state().rows} keyed={row => row.id}>
-                                {row => (
-                                    <OrderRow
-                                        content={row()}
-                                        onAction={action =>
-                                            props.onAction(toPageAction(action, row().id))}
-                                    />
-                                )}
-                            </For>
-                        </div>
+            <div inert={props.state.isTurning}>
+                <For each={props.state.rows} keyed={row => row.id}>
+                    {row => (
+                        <OrderRow
+                            content={row()}
+                            onAction={action =>
+                                props.onAction(toPageAction(action, row().id))}
+                        />
+                    )}
+                </For>
+            </div>
 ```
 
 `inert` sperrt die alten Zeilen beim Blaettern (`ui-data` 12) fuer Maus, Tastatur und Vorlesen.
 
 Nach einem gescheiterten Blaettern bleibt `isTurning` stehen, daneben zeigt `turnError` den Fehler mit „Erneut
-versuchen“. Beides steht ausserhalb von `inert`.
+versuchen“, siehe Regel 12. Beides steht ausserhalb von `inert`.
 
 | Liste | Form | `row` ist |
 |---|---|---|
@@ -183,6 +178,8 @@ export function OrdersPage(props: OrdersPageProps) {
     return (
         <>
             <h1 ref={title => props.titleRef?.(title)} tabindex={-1}>Bestellungen</h1>
+            <p role="status">{statusOf(props.state)}</p>
+            <p role="alert">{errorOf(props.state)}</p>
             <Orders state={props.state} onAction={props.onAction} />
         </>
     );
@@ -210,3 +207,29 @@ Pruefung: Test mit `document.activeElement` nach `ui-look` 18 und 19. `happy-dom
 - Ein `<button>` mit `disabled` nimmt keinen Fokus an. Nimm es nirgends.
 
 Pruefung: Bausteintest des gesperrten Knopfs, dazu der Compiler.
+
+**12. Halt fuer `ui-look` 21 zwei feste Stellen in der Seite und wechsle nur ihren Text.** `<p role="status">Lädt</p>`
+in einem Zweig entsteht erst mit seinem Text und bleibt oft stumm.
+
+```tsx
+const statusOf = (state: OrdersPageState): string | undefined => {
+    if (state.kind === 'loading') {
+        return 'Lädt';
+    }
+    if (state.kind !== 'filled' || state.turnError !== undefined) {
+        return undefined;
+    }
+    if (state.isTurning) {
+        return 'Nächste Seite lädt';
+    }
+    return state.staleSince && `Keine Verbindung, Stand von ${state.staleSince}`;
+};
+```
+
+- Die Stellen stehen in Regel 10 ueber dem Bereich. `errorOf` nennt genauso `message` oder `turnError`.
+- Sie zeigen den Text auch an. Der Bereich darunter wiederholt ihn nicht, beim Laden zeichnet er nur den Platzhalter mit
+  `aria-hidden="true"`, bei einem Fehler nur „Erneut versuchen“.
+- Blende sie leer nicht mit `display: none` aus, sonst sind sie fuer das Vorleseprogramm nicht da.
+- An einem Feld steht das `<span role="alert">` ebenso immer da. Seine `id` nennt das Feld in `aria-describedby`.
+
+Pruefung: Bausteintest. Er wechselt von „laedt“ zu „blaettert“ und findet dasselbe Element mit neuem Text.

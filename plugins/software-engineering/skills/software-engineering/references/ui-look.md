@@ -94,11 +94,12 @@ Beispiel: Braucht ein Bild einen Query-Cache, laedt die View selbst. Teil sie na
 [ui-components](ui-components.md).
 Pruefung: Architekturtest oder Linter. Kein Bild importiert Abfragen.
 
-**14. Mach Hell und Dunkel sowie Handy- und Fensterbreite umschaltbar und gib jedem Bild eine eigene Adresse.**
-Beispiel: 390 und 1280 Pixel. Ein Link im Pull Request fuehrt direkt auf „Fehler“.
+**14. Mach Hell und Dunkel sowie schmale, Handy- und Fensterbreite umschaltbar und gib jedem Bild eine eigene Adresse.**
+Beispiel: 320, 390 und 1280 Pixel, zu 320 siehe Regel 22. Ein Link im Pull Request fuehrt direkt auf „Fehler“.
 Pruefung: Review.
 
-**15. Pruef in der CI vor jedem Merge die Typen und bau den Katalog, wenn sich die Oberflaeche geaendert hat.**
+**15. Pruef in der CI vor jedem Merge die Typen und bau den Katalog, wenn sich die Oberflaeche geaendert hat.** Dann
+laeuft auch die Pruefung aus Regel 20.
 Beispiel: Eine reine Aenderung am Backend kostet keine Minuten fuer den Katalog.
 Baut der Katalog einer nativen App nicht in der CI, laeuft er vor dem Merge auf einem passenden Rechner. Der Pull
 Request nennt Ergebnis und Commit.
@@ -133,3 +134,47 @@ Feld.
 Ausnahme: In einer nativen App darf die Ueberschrift den Fokus auch beim ersten Laden bekommen. Auf dem Mac nimmt ihn
 sonst das erste Bedienelement.
 Pruefung: Ein Test oeffnet eine Seite, geht zurueck und wechselt die Seitenzahl.
+
+## Automatische Pruefung, Vorlesen, schmale Breite
+
+**20. Lass axe vor dem Merge jedes Bild im Katalog pruefen, in Hell und in Dunkel. Jeder Fund bricht den Build.** Das
+gilt wie Regel 15 nur, wenn sich die Oberflaeche geaendert hat.
+Beispiel: Dem Papierkorb fehlt der Name. Der Lauf nennt das Bild, die Regel `button-name` und die Stelle.
+
+| Einstellung | Grund |
+|---|---|
+| Regeln fuer WCAG 2.2 AA einschalten, auch `target-size` | Von selbst laeuft `target-size` nicht. |
+| Regeln zur ganzen Seite ausschalten: `region`, `landmark-one-main`, `page-has-heading-one` | Ein Bild ist nur ein Stueck der Seite. |
+| `body` hat eine Hintergrundfarbe aus den Tokens | Sonst kann axe den Kontrast nicht sicher berechnen. |
+
+Was axe nur fuer unsicher haelt, bricht den Build nicht. Eine Ausnahme gilt fuer eine Regel an einem Bild und nennt den
+Grund. axe findet nur einen Teil der Fehler: Tastatur, Fokus, Vorlesen und die Breite aus Regel 22 prueft es nicht.
+In einer nativen App nimmst du die Pruefung der Plattform.
+Pruefung: Die CI. Ein Knopf ohne Namen macht den Lauf einmal zur Probe rot.
+
+**21. Lass vorlesen, was ohne Seitenwechsel erscheint und den Fokus nicht bekommt.** Wer nichts sieht, erfaehrt es sonst
+nie.
+
+| Es erscheint | Mittel im Web |
+|---|---|
+| Stand, Erfolg, Zahl der Treffer | `role="status"`, wartet das laufende Vorlesen ab |
+| Fehler nach einer Aktion | `role="alert"`, unterbricht es |
+| etwas, das den Fokus bekommt, etwa ein Dialog | keins von beiden, es wird schon vorgelesen |
+
+Das Element mit der Rolle steht vorher leer da, nur sein Text aendert sich. Kommt es erst mit dem Text dazu, bleibt es
+oft stumm. Knoepfe stehen daneben, nicht darin.
+Beispiel: Beim Blaettern wird „Naechste Seite laedt“ vorgelesen. Scheitert es, folgt der Grund, und „Erneut versuchen“
+steht daneben.
+Gegenbeispiel: Nach 403 steht der Fokus auf der Ueberschrift. Ein `alert` mit demselben Text laese ihn doppelt vor.
+Die Meldung an einem Feld haengt ausserdem mit `aria-describedby` an ihm. So kommt sie auch, wenn der Nutzer spaeter
+dorthin zurueckgeht.
+Pruefung: Ein Bausteintest findet das Element ueber seine Rolle, wechselt den Zustand und sieht in demselben Element den
+neuen Text. Wie es klingt, probiert das Review mit einem Vorleseprogramm aus.
+
+**22. Lass bei 320 Pixel Breite nichts seitlich ueberlaufen.** So schmal wird ein Fenster mit 1280 Pixeln bei 400 %
+Zoom. Nach unten zu scrollen ist in Ordnung. Massstab ist WCAG 2.2, 1.4.10.
+Beispiel: Der lange Kundenname bricht um, „Stornieren“ rutscht unter den Betrag.
+Ausgenommen ist, was zwei Richtungen braucht: Datentabelle, Karte, Diagramm, Video. Dann scrollt nur dessen eigener
+Kasten, auch mit der Tastatur, nicht die Seite. Der Inhalt einer einzelnen Zelle passt trotzdem.
+Pruefung: Der Lauf aus Regel 20 oeffnet jedes Bild auch bei 320 Pixeln und bricht ab, wenn die Seite breiter ist als das
+Fenster. Abgeschnittenen Text findet das Review.

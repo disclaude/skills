@@ -12,6 +12,7 @@
 | Tests mit Fenster (`ShopUITests`) | Mac | wie oben |
 | Tests durch die App | Mac | wie oben |
 | Bilder des Katalogs | Mac | bei sichtbarer Aenderung |
+| Bedienbarkeit der Bilder, siehe unten | Mac | wie oben |
 
 `ShopUI` steht ganz hinter `#if canImport(SwiftUI)`, sonst bricht `swift build` unter Linux.
 
@@ -158,6 +159,16 @@ der Schluessel. Soll der Katalog die Zustaende wie in der Datei auflisten, lies 
 Datei. Die Vollstaendigkeit prueft dann ein Test statt des Compilers.
 
 Eine neue View braucht: ihr `enum` mit Beispielen, eine Zeile in `Registry.swift`, auf Wunsch eine `#Preview`.
+
+## Bedienbarkeit
+
+axe gibt es hier nicht. Fuer `ui-look` 20 bringt XCTest `performAccessibilityAudit` mit, ab iOS 17 und macOS 14. Ein
+eigenes Testziel startet die Katalog-App je Bild mit `-component`, `-state` und `-appearance` und ruft die Pruefung auf.
+Jeder Fund macht den Test rot. Eine Ausnahme nennt der zweite Parameter, eine Funktion, die zu diesem Fund `true`
+zurueckgibt.
+
+Fuer `ui-look` 22 stellt `-width narrow` 320 Punkte ein.
+Nicht erprobt: Auf keinem Mac ist gemessen, was die Pruefung findet und wie lange sie dauert.
 
 ## Bilder
 

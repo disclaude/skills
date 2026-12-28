@@ -1,6 +1,6 @@
 # Bausteine
 
-> Jeder Swift-Block baut so mit Xcode 27.0 auf einem Mac. Unter Linux ist er nicht gebaut.
+> Jeder Swift-Block bis auf den in Regel 12 baut so mit Xcode 27.0 auf einem Mac. Unter Linux ist er nicht gebaut.
 
 **1. Schreib Anzeige-Typ und Aktion nach `ShopContent`, die View nach `ShopUI`.** Beide Ordner heissen gleich.
 
@@ -256,3 +256,19 @@ zeigt daran die Sperre. Eine eigene View entsteht nur, wo SwiftUI nichts mitbrin
 Beispiel: `PageTitle` aus Regel 10 bekommt `text` und `calls`.
 Fuer den Katalog braucht sie trotzdem ein `enum` mit Beispielen. Es liegt in `ShopContent/Shared`.
 Pruefung: Review. Ein Knopf mit eigenen Farben ausserhalb dieses Stils ist ein Befund.
+
+**12. Sag mit `AccessibilityNotification.Announcement` an, was `ui-look` 21 verlangt.** Eine Rolle wie im Web gibt es
+nicht. Die Seite sagt den Text an, sobald er sich in `content` aendert:
+
+```swift
+        .onChange(of: content.status) {
+            if let status = content.status {
+                AccessibilityNotification.Announcement(status).post()
+            }
+        }
+```
+
+`status` ist ein Text aus der Uebersetzung, etwa „Naechste Seite laedt“ oder der Grund eines Fehlers. Geht der Fokus
+nach Regel 10 auf den Titel, sag nicht dasselbe noch einmal an.
+Dieser Block ist auf keinem Mac gebaut.
+Pruefung: Ein Test der Uebersetzung liest `status` je Beispiel. Ob VoiceOver es vorliest, probiert das Review aus.
