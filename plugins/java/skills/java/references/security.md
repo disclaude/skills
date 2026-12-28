@@ -61,6 +61,37 @@ final class OutsideOnlySockets extends SocketFactory {
             }
         };
     }
+
+    @Override
+    public Socket createSocket(final String host, final int port) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public Socket createSocket(final InetAddress host, final int port) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public Socket createSocket(
+            final String host,
+            final int port,
+            final InetAddress localHost,
+            final int localPort
+    ) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public Socket createSocket(
+            final InetAddress host,
+            final int port,
+            final InetAddress localHost,
+            final int localPort
+    ) {
+        throw new UnsupportedOperationException();
+    }
+}
 ```
 
 ```java
@@ -98,7 +129,7 @@ Was intern ist, sagt `InternalAddresses`:
         final var second = Byte.toUnsignedInt(bytes[1]);
         if (address instanceof Inet6Address) {
             return (first & 0xfe) == 0xfc
-                    || first == 0x00 && second == 0x64
+                    || first == 0x00
                     || first == 0x20 && second == 0x02;
         }
         return first == 0
@@ -110,4 +141,5 @@ Was intern ist, sagt `InternalAddresses`:
 ```
 
 Pruefung: Ein Test ruft `127.0.0.1`, `localhost` und eine Weiterleitung dorthin auf. Keiner erreicht das Ziel, auch
-nicht mit einer Verbindung ohne Anfrage.
+nicht mit einer Verbindung ohne Anfrage. `isInternal` lehnt `::127.0.0.1` ab und laesst eine oeffentliche IPv6-Adresse
+durch.

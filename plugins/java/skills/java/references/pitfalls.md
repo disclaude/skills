@@ -31,9 +31,10 @@ Die ersten drei Punkte loest [`HttpServer`](../templates/src/main/java/example/a
 - `reflectClientOrigin` zusammen mit `allowCredentials` oeffnet die Schnittstelle fuer jede fremde Seite. Nenn die
   erlaubten Adressen einzeln.
 - OkHttp begrenzt ohne Angabe nur Verbinden, einzelnes Lesen und Schreiben auf je zehn Sekunden, nie den ganzen Aufruf.
-  Setz `callTimeout(…)`, es zaehlt von der Namensaufloesung bis zum letzten Byte der Antwort.
-- OkHttp wiederholt nach einem Fehler der Verbindung von selbst. Darf ein Aufruf nicht doppelt laufen und hat er keinen
-  Schluessel (`external-services` 5), setz `retryOnConnectionFailure(false)`.
+  Setz `callTimeout(…)`, es zaehlt von der Namensaufloesung bis zum letzten Byte der Antwort. Eine laufende
+  Namensaufloesung bricht es aber nicht ab, der Fehler kommt erst danach.
+- OkHttp wiederholt nach einem Fehler der Verbindung von selbst, auch `POST`. Darf ein Aufruf nicht doppelt laufen und
+  hat er keinen Schluessel (`external-services` 5), setz `retryOnConnectionFailure(false)`.
 - Lies die Antwort in `try (var response = …)`, sonst bleibt die Verbindung belegt. Halt je Anbieter einen Client, nicht
   je Aufruf einen: Er traegt den Vorrat an Verbindungen.
 
