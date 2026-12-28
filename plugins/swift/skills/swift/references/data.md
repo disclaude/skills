@@ -448,6 +448,8 @@ Der Adapter baut eine `URLSession` fuer alle Anfragen, ohne Cookies und Cache un
 
 - `timeoutIntervalForRequest` allein genuegt nicht: Troepfelt die Antwort Byte fuer Byte, laeuft sie ohne Ende weiter.
   `timeoutIntervalForResource` ohne Angabe sind sieben Tage.
+- Das Hochladen einer Datei braucht eine eigene `URLSession` mit laengerem `timeoutIntervalForResource`, sonst endet es
+  nach zehn Sekunden (`ui-data` 14).
 - Mit `waitsForConnectivity = true` wartet die Seite ohne Netz stumm bis zum Zeitlimit, statt sich sofort zu melden.
 - Tokens liegen im Keychain, `kSecAttrSynchronizable` ist `false`. `http` ist nur im Debug-Bau erlaubt.
 - Abmelden beendet erst die Sitzung am Server und loescht dann den Eintrag, siehe `security` 11. Ohne Netz loescht

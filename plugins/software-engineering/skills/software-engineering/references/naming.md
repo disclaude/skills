@@ -33,16 +33,15 @@ Pruefung: Review.
 
 **6. Schreib ab drei Parametern oder Argumenten je einen pro Zeile, die schliessende Klammer allein.** Bis zwei
 bleibt es eine Zeile, solange sie nicht zu lang wird. Das gilt auch in Tests. Laesst der Formatter der Sprache das nicht
-zu, gewinnt er. TypeScript und Swift sind keine Ausnahme: In TypeScript formatiert der Linter und stellt den Umbruch
-selbst her. In Swift verlangt ihn der Linter, und der Formatter laesst ihn stehen.
+zu, gewinnt er.
 Beispiel:
 
 ```java
-final var order = orders.load(id);
 changeAddress.execute(
         id,
-        order.version(),
-        address
+        seen,
+        address,
+        actor
 );
 ```
 

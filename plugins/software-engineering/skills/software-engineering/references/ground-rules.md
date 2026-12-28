@@ -41,7 +41,7 @@ Regeln 1 und 2 in [tests](tests.md). Ausserhalb des Backends gilt Regel 2 dort. 
 Test der Anzeige rechnet mit EUR, JPY und KWD.
 
 **7. Bilde Zustaende als Union oder Enum ab und behandle jeden Fall.**
-Beispiel: `loading`, `error` und `ready` statt `isLoading` und `isError`.
+Beispiel: `loading`, `empty`, `error` und `filled` statt `isLoading` und `isError`.
 Schreib die erlaubten Werte an eine Stelle. Schema, Filter, Adresse und Beschriftung leiten sich daraus ab, oder der
 Compiler meldet jede Stelle, an der etwas fehlt.
 Beispiel: „Zurueckgestellt“ kommt als `held` in `ORDER_STATUSES`. Schema, Filter und Adresse kennen es sofort, die

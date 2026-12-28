@@ -68,10 +68,10 @@ Pruefung: Ein Test loest einen Fehler aus. Die Antwort enthaelt die Kennung und 
 | 403 | aendernde Anfrage von einer anderen Seite | siehe Regel 12 in [security](security.md) |
 | 404 | gibt es nicht | Bestellung geloescht |
 | 405 | Adresse kennt die Methode nicht | `DELETE /orders` |
-| 409 | Konflikt mit dem Stand | schon versandt, veraltete Version (mit Code, Regel 7), Kennung schon vergeben (ohne Code) |
-| 413 | Anfrage zu gross | Inhalt ueber der Obergrenze von 1 MB |
+| 409 | Konflikt mit dem Stand | schon versandt, schon storniert, veraltete Version (mit Code, Regel 7), Kennung schon vergeben (ohne Code) |
+| 413 | Anfrage zu gross | Inhalt ueber der Obergrenze aus Regel 2 in [security](security.md), etwa 1 MB |
 | 429 | zu viele Anfragen, mit `Retry-After` | zu viele Fehlversuche bei der Anmeldung |
-| 503 | Zeitueberschreitung im Backend | „Das hat zu lange gedauert. Bitte versuch es noch einmal.“ |
+| 503 | Zeitueberschreitung im Backend oder Datenbank nicht erreichbar | „Das hat zu lange gedauert. Bitte versuch es noch einmal.“ |
 | 503 | Ausfall eines fremden Dienstes, ohne den es nicht weitergeht | „Der Paketdienst antwortet gerade nicht. Bitte versuch es spaeter noch einmal.“ |
 
 Ein fremder Datensatz ergibt 403, nicht 404: Die Kennungen lassen sich nicht erraten. Beim Anlegen mit einer vergebenen
@@ -85,7 +85,7 @@ Pruefung: Ein Test je Ausgang des Use Case, fuer die uebrigen Status je einer fu
 
 **10. Lass das Backend fertige fachliche Aussagen liefern.** Die Oberflaeche leitet nichts ab, rechnet keine
 Preise und entscheidet keine Berechtigung.
-Beispiel: `state: "delivered"` und `canCancel: false`. Die Oberflaeche sperrt damit nur den Knopf.
+Beispiel: `status: "delivered"` und `canCancel: false`. Die Oberflaeche sperrt damit nur den Knopf.
 Pruefung: Review. Eine Bedingung aus mehreren fachlichen Feldern in der Oberflaeche ist ein Befund.
 
 **11. Pruef im Formular nur zum Komfort, das Backend prueft immer selbst.**
@@ -106,8 +106,8 @@ kennt einen neuen Wert, bevor das Backend ihn ausliefert. Aeltere Clients fangen
 Beispiel: Das Backend bekommt den Status `returned`. Derselbe Pull Request ergaenzt Schema und Beschriftung in der
 Oberflaeche.
 Entfernen, Umbenennen und ein neues Pflichtfeld in der Anfrage gehen nur in Schritten. Ein offener Tab laeuft nach dem
-Deploy mit altem Code weiter, eine App monatelang. Und ein neuer Client muss auch am vorigen Backend laufen, siehe
-Regel 5 in [delivery](delivery.md), das unbekannte Felder ablehnt:
+Deploy mit altem Code weiter, eine App monatelang. Das Backend lehnt unbekannte Felder in der Anfrage mit 400 ab. Ein
+neuer Client muss aber auch am vorigen Backend laufen, siehe Regel 5 in [delivery](delivery.md):
 
 | Version | Backend | Client |
 |---|---|---|

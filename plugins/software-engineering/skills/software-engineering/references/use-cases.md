@@ -11,7 +11,7 @@ Anforderung, und jedes Szenario ist ein Ausgang. Ohne ihn stehen die vier Felder
 | Wer | Kunde |
 | Ziel | Eine Bestellung stornieren |
 | Regeln | Nur die eigene Bestellung, nur vor dem Versand |
-| Ausgaenge | storniert · gibt es nicht · nicht erlaubt · schon versandt |
+| Ausgaenge | storniert · gibt es nicht · nicht erlaubt · schon versandt · schon storniert |
 
 Ausgaenge sind nur fachliche. Technische wie 401, 500 und 503 stehen nicht in der Liste. Der Ausfall eines
 fremden Dienstes ist dagegen ein Ausgang, siehe Regel 6 in [external-services](external-services.md). „Inzwischen
@@ -22,7 +22,8 @@ wonach man ihn sucht.
 Beispiel: Filiale, „Koeln Mitte (K02)“, gesucht nach Ort und Kuerzel.
 Pruefung: Review. Alle vier Felder sind beantwortet.
 
-**2. Schneide Code nach Fachgebiet, darin nach Vorgang.**
+**2. Schneide Code nach Fachgebiet, darin nach Vorgang.** Ein Fachgebiet ist ein Teil des Geschaefts mit eigenen
+Begriffen und Tabellen, etwa Bestellung oder Lager.
 Beispiel: `order/` enthaelt Vorgang, Fachregeln und Repository der Bestellung. Einen gemeinsamen Ordner
 `repositories/` gibt es nicht.
 Pruefung: Review.
@@ -37,7 +38,7 @@ Pruefung: Review. Der Name nennt das Ziel, nicht die Tabelle.
 |---|---|---|
 | Java | eine Klasse je Vorgang | `CancelOrderUsecase` |
 | Go | eine Methode am Fachtyp, kleingeschrieben | `func (o *Orders) cancel(…)` |
-| TypeScript | eine Funktion je Vorgang, Abhaengigkeiten sind Parameter | `cancelOrder(db, order)` |
+| TypeScript | eine Funktion je Vorgang, Abhaengigkeiten sind Parameter | `cancelOrder(db, order, actor)` |
 | Swift, native App | eine Methode am Modell des Bereichs, die Fachregel bleibt im Backend | `OrdersModel.cancel(id)` |
 
 In Go fuehrt so von aussen nur der Zugang zum Vorgang.

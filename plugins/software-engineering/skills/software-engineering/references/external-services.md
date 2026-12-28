@@ -9,7 +9,7 @@
 | Zweck | Use Case „Produkt in anderer Sprache anzeigen“ |
 | Daten | Produkttexte, keine Personendaten |
 | Noetige Aktualitaet | nur nach geaendertem Text |
-| Kosten | je Anfrage, je Menge, Egress: hier nur je Zeichen |
+| Kosten | je Anfrage, je Menge, ausgehende Daten: hier nur je Zeichen |
 | Limits | Anfragen und Zeichen je Zeitraum, mit Quelle und Datum |
 | Erwartete Menge | normal 20 Texte am Tag, schlimmstenfalls alle 5.000 auf einmal |
 | Bei Limit oder Ausfall | Der Text erscheint in der Originalsprache. |
@@ -49,7 +49,7 @@ Beispiel: Eine Zahlung schickt bei jedem Versuch denselben Schluessel mit und wi
 Pruefung: Ein Test laesst den ersten Versuch nach der Annahme abbrechen und findet eine Zahlung.
 
 **6. Plan den Ausfall als Ausgang des Use Case.**
-Beispiel: „Paketdienst nicht erreichbar“ steht neben „angemeldet“ und „Adresse ungueltig“.
+Beispiel: „Paketdienst nicht erreichbar“ steht neben „Sendung angemeldet“ und „Adresse ungueltig“.
 Pruefung: Test wie fuer jeden Ausgang, Story nach Regel 8 in [use-cases](use-cases.md).
 
 ## Abruf nach Zeitplan

@@ -68,8 +68,8 @@ Beispiel: „osterreich“ findet „Österreich“, „strasse“ findet „Haf
 Pruefung: Ein Test der Suche mit Akzent und `ß`. Einmal im Browser nur mit der Tastatur waehlen, leeren und abbrechen.
 
 **6. Such auf dem Server, wenn die Werte nicht auf eine Seite passen, und lad beim Scrollen nach.** Gesucht wird nach
-einer kurzen Pause im Tippen. Eine spaete Antwort ersetzt keine neuere. Zur Obergrenze siehe Regel 9 in
-[database](database.md).
+einer kurzen Pause im Tippen. Eine spaete Antwort ersetzt keine neuere, siehe Regel 13 in [ui-data](ui-data.md). Zur
+Obergrenze siehe Regel 9 in [database](database.md).
 Der gewaehlte Wert behaelt seinen Namen, auch wenn er nicht unter den Treffern ist.
 Beispiel: Gewaehlt ist „Kim Beispiel“, du suchst „Muster“. Im Feld steht weiter der Name, nicht die Kennung.
 Bilder: sucht, Treffer, keine Treffer, Fehler mit „Erneut versuchen“.
@@ -144,7 +144,8 @@ Beispiel: In Deutschland steht „50667 Koeln“, in den USA steht der Ort vor d
 Pruefung: Review. Der Browser fuellt das Formular mit einem Klick richtig aus.
 
 **15. Status: Zeig Wort, Farbe und Symbol und biete nur an, was gerade erlaubt ist.** Was erlaubt ist, sagt das Backend,
-siehe Regel 8 in [ui-components](ui-components.md).
+siehe Regel 8 in [ui-components](ui-components.md). Eine Auswahl laesst weg, was nicht erlaubt ist, ein Knopf bleibt
+gesperrt stehen.
 Beispiel: „Versandt“ steht gruen mit einem Lastwagen da. Eine versandte Bestellung bietet „Offen“ nicht mehr an.
 Loest ein Wechsel einen Vorgang aus, ist er ein Knopf und keine Auswahl, siehe Regel 3 in [use-cases](use-cases.md).
 Beispiel: „Stornieren“.

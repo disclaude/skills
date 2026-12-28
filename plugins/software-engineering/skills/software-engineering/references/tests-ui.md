@@ -12,7 +12,8 @@ Pruefung: Review. Zu jedem Browsertest steht fest, welcher Hauptweg er ist oder 
 
 **2. Schreib einen Bausteintest nur, wo ein Baustein selbst etwas entscheidet oder sich merkt.** Er prueft einen
 einzelnen Baustein, im Web in einem nachgebauten Browser ohne Layout. Der Baustein bekommt seine Daten direkt und meldet
-ueber `onAction`, ohne Backend und ohne Mock. Das Werkzeug nennt der Skill des Frameworks.
+ueber `onAction`, ohne Backend und ohne Mock. Das Werkzeug nennt der Skill des Frameworks. Dazu kommen das Vorlesen
+(Regel 21 in [ui-look](ui-look.md)) und der gesperrte Knopf (Regel 9 in [ui-building](ui-building.md)).
 Beispiel: Der Nutzer bearbeitet eine Bestellung, da kommt ein neuer Stand vom Server. Der Test gibt dem Formular den
 neuen Stand und sieht die Eingabe noch stehen. Gemeldete Aktionen sammelt er in einer Liste.
 In einer nativen App ohne nachgebaute Oberflaeche liegt die Entscheidung in einem reinen Wert, und der Test prueft den.
@@ -43,9 +44,9 @@ der Test sich ausdenkt.
 Pruefung: Review. Eine Antwort, die weder im Vertrag steht noch durch dieses Schema laeuft, und eine Zusicherung auf
 Reihenfolge oder Argumente der Aufrufe sind Befunde.
 
-**4. Pruef im Web einen Container gegen einen HTTP-Server von Hand nur in sieben Faellen.** Vier davon liefert ein
-echtes Backend nicht auf Zuruf, die letzten drei pruefen allein das Verhalten der Oberflaeche. Abfragen, Abruf und
-Schemas sind echt.
+**4. Pruef im Web einen Container gegen einen HTTP-Server von Hand nur in acht Faellen.** Fuenf davon liefert ein
+echtes Backend nicht auf Zuruf. Anderer Datensatz, Verlassen und abgelaufene Sitzung pruefen allein das Verhalten der
+Oberflaeche. Abfragen, Abruf und Schemas sind echt.
 
 | Fall | Beispiel |
 |---|---|
@@ -56,9 +57,10 @@ Schemas sind echt.
 | anderer Datensatz | Du tippst bei 4711 und oeffnest 4712. Dort steht dein Text nicht. |
 | Verlassen | Du gehst mit getipptem Text zurueck. Die Seite fragt nach. |
 | Sitzung abgelaufen | Du tippst und speicherst, der Server antwortet mit 401. Nach der Anmeldung ist dein Text gespeichert. |
+| neue Version | Eine Antwort nennt 1.10.0, die naechste 1.9.0. Der Hinweis kommt und geht. |
 
 Jeder andere Test durch den Container laeuft gegen das echte Backend.
-Pruefung: Review. Zu jedem Test mit diesem Server steht fest, welcher der sieben Faelle er ist.
+Pruefung: Review. Zu jedem Test mit diesem Server steht fest, welcher der acht Faelle er ist.
 
 **5. Pruef in einer nativen App das Modell, das dort den Query-Cache ersetzt, mit einem Ersatz an der Netzgrenze.**
 Zugriff auf die Schnittstelle und Modell sind echt. Den Hauptweg prueft trotzdem ein Test durch die App, siehe Regel 1.

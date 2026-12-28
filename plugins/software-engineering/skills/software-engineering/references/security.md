@@ -9,7 +9,8 @@ ausdruecklich.
 Pruefung: Ein Test geht alle Routen durch und wird bei einer ohne Angabe rot.
 
 **2. Gib jeder Eingabe eine Obergrenze fuer Groesse, Laenge und Anzahl.**
-Beispiel: Anfrage hoechstens 1 MB, Kommentar 2.000 Zeichen, 100 Positionen je Bestellung.
+Beispiel: Anfrage hoechstens 1 MB, beim Hochladen eines Fotos 10 MB, Kommentar 2.000 Zeichen, 100 Positionen je
+Bestellung.
 Pruefung: Ein Test je Grenze mit einem Wert darueber.
 
 **3. Schreib Geheimnisse nie im Klartext ins Repo, auch nicht fuer Tests.**
@@ -47,8 +48,8 @@ die Funktion privat ist, und der Server lehnt private Aufrufe ohne Nachweis dies
 Beispiel: `/private/orders` ist nur nach der Anmeldung erreichbar. Die Seite holt ihre Daten von
 `/functions/list-orders`, und dort fragt niemand nach. Heisst sie `/functions/private_list-orders`, laesst sich
 `/functions/private*` mitsperren.
-Pruefung: Ein Test ruft jede private Funktion ohne Anmeldung auf und bekommt 403. Der Bau scheitert an einer Funktion,
-die nicht sagt, ob sie privat ist.
+Pruefung: Ein Test ruft jede private Funktion ohne den Nachweis des vorgeschalteten Dienstes auf und bekommt 403. Der
+Bau scheitert an einer Funktion, die nicht sagt, ob sie privat ist.
 
 **8. Gib jeder Web-Seite eine Content Security Policy.**
 Beispiel: Sie erlaubt nur eigene Skripte und Stile. Eine Karte von einem fremden Dienst bekommt einen eigenen Eintrag.

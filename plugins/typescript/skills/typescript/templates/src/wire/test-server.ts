@@ -4,7 +4,12 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { text } from 'node:stream/consumers';
 
 export type Asked = { readonly route: string; readonly body: unknown };
-export type Reply = { readonly status: number; readonly body?: unknown };
+export type Reply = {
+    readonly status: number;
+    readonly body?: unknown;
+    /** The version of the backend, sent as app-version. */
+    readonly version?: string;
+};
 /** Written by hand in the test. It keeps a state and answers by it, as the real one does. */
 export type Backend = (asked: Asked) => Reply;
 
@@ -38,6 +43,9 @@ export const startServer = async (backend: Backend) => {
         const answer = JSON.stringify(reply.body);
         if (fault === 'late') {
             await once(ended, route);
+        }
+        if (reply.version !== undefined) {
+            response.setHeader('app-version', reply.version);
         }
         response.writeHead(reply.status, { 'content-type': 'application/json' }).end(answer);
     };

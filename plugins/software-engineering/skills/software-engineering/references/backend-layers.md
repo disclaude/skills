@@ -25,8 +25,9 @@ public CancelResult cancel(final CustomerId customer, final OrderId id) {
 public CancelResult execute(final OrderId id, final Actor actor) {
     return transactions.run(actor, () -> {
         final var order = orders.lock(id);
-        if (!CancellationRules.isCancellable(order)) {
-            return new CancelResult.AlreadyShipped();
+        final var refusal = CancellationRules.refusal(order);
+        if (refusal.isPresent()) {
+            return refusal.get();
         }
         orders.save(order.cancelledBy(actor));
         return new CancelResult.Cancelled();
@@ -49,7 +50,8 @@ Beispiel: Er gibt `AlreadyShipped` zurueck, keinen Statuscode.
 Pruefung: Architekturtest auf die Importe.
 
 **3. Schreib Fachregeln als reine Funktionen ohne Datenbank.**
-Beispiel: `CancellationRules.isCancellable(order)` bekommt die geladene Bestellung.
+Beispiel: `CancellationRules.refusal(order)` bekommt die geladene Bestellung und gibt `AlreadyShipped`,
+`AlreadyCancelled` oder nichts zurueck. Bei nichts ist auch `canCancel` wahr.
 Pruefung: Architekturtest auf die Importe.
 
 **4. Bau einen Vorgang einmal und gib den Ausloeser als Eingabe mit.**

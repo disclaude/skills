@@ -6,7 +6,7 @@ Formulare und Aktionen stehen in [ui-forms](ui-forms.md).
 
 | Zustand | Ort | Beispiel |
 |---|---|---|
-| Daten vom Server | Query-Cache | Liste der Bestellungen |
+| Daten vom Server | Query-Cache, der Zwischenspeicher der Bibliothek fuer Abfragen | Liste der Bestellungen |
 | Was Neuladen, Teilen und Zurueckgehen ueberlebt | Adresse | Filter, Seite |
 | Entwurf eines Formulars | Formular, bis gespeichert ist | neue Lieferadresse |
 | Alles Uebrige | Komponente, die es braucht | „Menue offen“ |
@@ -77,7 +77,8 @@ Fehlergrenze findet der Linter erzwungene Zugriffe.
 abgemeldet oder darf er die Daten nicht mehr sehen, verschwindet der Stand sofort.
 Beispiel: „Keine Verbindung, Stand von 14:02“. Nach 401 oder 403 steht nichts mehr da.
 403 gilt fuer den Bereich, 401 fuer die ganze Seite: Eine Antwort genuegt, und alle Bereiche nehmen ihren Stand weg.
-Stehen bleibt nur, was der Nutzer selbst getippt hat, siehe Regel 21 in [ui-forms](ui-forms.md).
+Nach 401 bleibt nur stehen, was der Nutzer selbst getippt hat, nach 403 auf ein Lesen nichts, siehe Regel 21 in
+[ui-forms](ui-forms.md).
 Pruefung: Review am Bild „veraltet“ und am Umgang mit 401 und 403.
 
 **12. Lass den Inhalt beim Neuladen im Hintergrund stehen, ohne Platzhalter.** Beim Seitenwechsel kommt ein sichtbarer
@@ -113,6 +114,8 @@ einer Stelle, durch die jeder Abruf geht. Das Backend gibt frueher auf, siehe Re
 [transactions](transactions.md), damit sein Text ankommt.
 Beispiel: Der Server antwortet nicht. Nach acht Sekunden steht „Die Bestellungen lassen sich gerade nicht laden“ da.
 Ohne Netz steht es sofort da, statt dass die Seite stumm wartet.
+Ausnahme: Beim Hochladen einer Datei zaehlt die Zeit ohne Fortschritt, nicht die ganze Dauer.
+Beispiel: Ein Foto mit 10 MB laedt mobil eine Minute und kommt an. Stockt es acht Sekunden, steht dort der Fehler.
 Pruefung: Ein Test stellt die Uhr ueber das Zeitlimit, einer meldet das Netz ab. Der Linter findet Abrufe ohne
 Zeitlimit.
 

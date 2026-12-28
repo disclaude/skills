@@ -88,6 +88,7 @@ Das Backend gibt klar vor dem Client auf, sonst liest niemand den Text zu 503. D
 Regel 14 in [ui-data](ui-data.md). Das Warten im Backend dauert deshalb zusammen hoechstens sechs, zwei bleiben fuer den
 Weg durch das Netz.
 Beispiel: Drei Sekunden fuer eine freie Verbindung und drei fuer die Sperre, oder sechs fuer die ganze Anfrage.
+Nimmt die Anfrage eine Datei an, zaehlen die sechs erst, wenn die Datei angekommen ist.
 Pruefung: Ein Test haelt die Sperre laenger als die Frist und bekommt 503. Das Review rechnet die Fristen zusammen.
 
 **8. Lass einen Vorgang, den ein anderer aufruft, sich dessen offener Transaktion anschliessen.**

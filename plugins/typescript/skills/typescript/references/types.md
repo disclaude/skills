@@ -103,14 +103,34 @@ Pruefung: Der Compiler meldet eine Waehrung, die in `DECIMALS` fehlt.
 **5. Gib erwartete Ausgaenge als Union zurueck und wirf nur Unerwartetes.** Am Typ steht nicht, was eine Funktion wirft.
 
 ```ts
-export const cancelOrder = async (db: D1Database, order: StoredOrder): Promise<CancelResult> => {
-    if (!isCancellable(order)) {
-        return { kind: 'already-shipped' };
+export const cancelOrder = async (
+    db: D1Database,
+    order: StoredOrder,
+    actor: Actor,
+): Promise<CancelResult> => {
+    const refused = refusal(order);
+    if (refused !== undefined) {
+        return refused;
     }
-    const saved = await saveCancelled(db, order);
-    return { kind: saved ? 'cancelled' : 'already-shipped' };
+    const saved = await saveCancelled(
+        db,
+        order,
+        actor,
+    );
+    if (saved) {
+        return { kind: 'cancelled' };
+    }
+    // Another request was faster, so the new state decides.
+    const current = await findOrder(db, order.id);
+    return current === undefined ? { kind: 'not-found' } : cancelOrder(
+        db,
+        current,
+        actor,
+    );
 };
 ```
+
+`refusal` ist die Fachregel: `already-shipped`, `already-cancelled` oder `undefined`, wenn nichts dagegen spricht.
 
 Der Eingang macht mit einem `switch` ueber `result.kind` Status und Text daraus. Ein neuer Ausgang ohne Status
 uebersetzt nicht.

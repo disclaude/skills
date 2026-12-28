@@ -59,7 +59,7 @@ du ab:
 | Aus der Spec | Im Code | Beispiel |
 |---|---|---|
 | Anforderung | ein Vorgang | „Kunden koennen Bestellungen stornieren“ → `cancelOrder` |
-| Bedingung in der Anforderung | eine Fachregel oder die Berechtigung im Zugang | „vor dem Versand“ → `isCancellable` |
+| Bedingung in der Anforderung | eine Fachregel oder die Berechtigung im Zugang | „vor dem Versand“ → `CancellationRules.refusal` |
 | Szenario | ein Ausgang mit einem Test, bei Oberflaeche je Zustand eine Story | „schon versandt“ → `AlreadyShipped` |
 
 ## Abgrenzung

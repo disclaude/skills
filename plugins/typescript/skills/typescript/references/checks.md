@@ -181,7 +181,7 @@ export default defineConfig(async () => ({
 
 Die Befehle heissen dann `vitest run --project component` und `vitest run --project worker`.
 
-**4. Nimm fuer die sieben Faelle aus `tests-ui` 4 den Server aus
+**4. Nimm fuer die acht Faelle aus `tests-ui` 4 den Server aus
 [`test-server.ts`](../templates/src/wire/test-server.ts).** Im Test schreibst du nur das Backend dazu. Es haelt seinen
 Stand und antwortet je nach Version, mit denselben Texten und Codes wie das echte. Es kennt mindestens zwei Datensaetze.
 Ohne Vertragsdatei baut es jede Antwort mit dem Schema, durch das auch der Worker antwortet, etwa
@@ -220,6 +220,7 @@ Version, `refuse` baut die Fehlerantwort:
 | kein Netz | `disturb(route, 'offline')` | nein |
 | anderer Datensatz, Verlassen | ohne Stoerung | ja |
 | Sitzung abgelaufen | ohne Stoerung. `shop` merkt sich, wer angemeldet ist, und antwortet ohne Sitzung ueberall mit 401. | ja |
+| neue Version | ohne Stoerung. `shop` gibt neben `status` und `body` erst `version: '1.10.0'` zurueck, dann `'1.9.0'`. | ja |
 
 - Warte bei `late` erst mit `await expect.poll(() => server.waiting(route)).toBe(1)`, bis die Anfrage da ist.
 - Soll ein altes Lesen nach dem neuen ankommen, ruf danach `server.calm(route)` auf: Neue Anfragen gehen durch, die alte

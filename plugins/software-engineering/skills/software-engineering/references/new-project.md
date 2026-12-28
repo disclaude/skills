@@ -49,8 +49,8 @@ sagt Regel 5 in [tests](tests.md).
 Beispiel: Ein Eingang importiert zur Probe ein Repository, `./dev check` wird rot.
 Pruefung: Einmal gegen jede Grenze verstossen und den Lauf rot sehen.
 
-**8. Richte Tokens, Grundbausteine und Katalog vor dem ersten Bildschirm ein.** Was hineingehoert, steht in
-[ui-look](ui-look.md).
+**8. Richte Tokens und Katalog vor dem ersten Bildschirm ein.** Was hineingehoert, steht in [ui-look](ui-look.md).
+Grundbausteine entstehen mit dem ersten Baustein, siehe Regel 9 in [ui-building](ui-building.md).
 Beispiel: Die Seite „Bestellungen“ entsteht im Katalog, bevor sie echte Daten laedt.
 Pruefung: Review. Der erste Pull Request mit einer Seite enthaelt ihre Bilder im Katalog.
 

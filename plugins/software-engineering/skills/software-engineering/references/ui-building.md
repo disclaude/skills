@@ -64,12 +64,12 @@ function Actions(props: { readonly state: OpenState; readonly onCancel: () => vo
 }
 ```
 
-`canCancel` kommt fertig vom Backend, siehe Regel 8 in [ui-components](ui-components.md). Ist es `false`, bleibt
-„Stornieren“ sichtbar und gesperrt. Fehlte der Knopf, suchte der Nutzer ihn. Im Katalog hat das ein eigenes Bild,
-`locked` in `states.ts`.
+`canCancel` kommt fertig vom Backend, siehe Regel 8 in [ui-components](ui-components.md). Ist es `false`, bleibt der
+Knopf gesperrt stehen, im Katalog als `locked`.
 `PlainLink` ist ein echter Link, der den Router nicht kennt. Er und `Button` sind Grundbausteine, siehe Regel 9.
-`Closed` bekommt die uebrigen Faelle und schreibt „Storniert“ oder „Unbekannt“. `content` traegt die Kennung, damit die
-Seite sie zur Aktion der Zeile ergaenzen kann. Der Baustein zeigt und meldet sie nicht.
+`Closed` bekommt die uebrigen Faelle und schreibt „Storniert“ oder „Unbekannt“. Bei „Unbekannt“ zeigt die Zeile keinen
+Knopf, die Detailseite sperrt ihn. `content` traegt die Kennung, damit die Seite sie zur Aktion der Zeile ergaenzen
+kann. Der Baustein zeigt und meldet sie nicht.
 
 **1. Gib einem fertigen Baustein `content` und lass ihn ueber ein einziges `onAction` mit einer Union melden.** Teile
 haben einzelne Callbacks nach der Absicht.

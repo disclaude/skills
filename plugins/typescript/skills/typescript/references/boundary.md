@@ -57,12 +57,13 @@ Feldern an, und `Response.json` verschickt sie alle.
 ```ts
 /** Parsing drops what the answer does not name, such as customer. */
 export const toAnswer = (order: StoredOrder, status = 200): Response => {
-    const answer = { ...order, note: order.note ?? null, canCancel: isCancellable(order) };
+    const canCancel = refusal(order) === undefined;
+    const answer = { ...order, note: order.note ?? null, canCancel };
     return Response.json(answerSchema.parse(answer), { status });
 };
 ```
 
-`isCancellable` ist dieselbe Fachregel wie im Vorgang. Die Oberflaeche bekommt nur ihr Ergebnis (`interface` 10).
+`refusal` ist dieselbe Fachregel wie im Vorgang. Die Oberflaeche bekommt nur ihr Ergebnis (`interface` 10).
 
 Pruefung: Der Integrationstest vergleicht die ganze Antwort, nicht einzelne Felder.
 

@@ -4,9 +4,9 @@
 
 **1. Nimm Farben, Schriftgroessen, Abstaende, Radien und Ebenen aus Tokens.** Einmaliges Layout darf feste Werte haben.
 Beispiel: `var(--space-3)` statt `12px`. Eine Spaltenbreite von `320px` ist erlaubt.
-Pruefung: Im Web findet ein Test ueber alle CSS-Dateien feste Farbwerte, in einer nativen App der Linter. Feste
-Abstaende und Schriftgroessen findet im Web das Review. In einer nativen App zaehlt sie ein Test, die Zahl darf nur
-sinken.
+Pruefung: Im Web findet ein Test ueber alle CSS-Dateien feste Farbwerte und `@media` mit Breite, in einer nativen App
+der Linter die Farbwerte. Feste Abstaende und Schriftgroessen findet im Web das Review. In einer nativen App zaehlt sie
+ein Test, die Zahl darf nur sinken.
 
 **2. Nenn Farben und Ebenen nach ihrem Zweck und leg Hell und Dunkel von Anfang an fest.** Das gilt in jedem neuen
 Projekt, auch bei internen Werkzeugen, weil Nachruesten teurer ist. Abstaende und Schriftgroessen duerfen eine Skala
@@ -53,6 +53,7 @@ Der Katalog zeigt Bausteine und Seiten ohne Backend, im Web etwa mit Storybook. 
 export type OrderListStateKey =
     | 'loading'
     | 'empty'
+    | 'noMatches'
     | 'error'
     | 'filled'
     | 'turning'
@@ -62,6 +63,7 @@ export type OrderListStateKey =
 export const orderListStates: Readonly<Record<OrderListStateKey, OrderListState>> = {
     loading: { kind: 'loading' },
     empty: { kind: 'empty', filtered: false },
+    noMatches: { kind: 'empty', filtered: true },
     error: { kind: 'error', message: 'Die Bestellungen lassen sich gerade nicht laden.' },
     filled: { kind: 'filled', rows: threeRows, isTurning: false },
     turning: { kind: 'filled', rows: threeRows, isTurning: true },
@@ -70,9 +72,9 @@ export const orderListStates: Readonly<Record<OrderListStateKey, OrderListState>
 };
 ```
 
-**9. Zeig jeden Baustein und jede Seite einmal je Zustand: laedt, leer, Fehler, gefuellt.** Dazu „veraltet“ und
-„blaettert“, wo es das gibt. Was nichts laedt, braucht die Bilder fuer Laden und Fehler nicht.
-Beispiel: Die Seite „Bestellungen“ hat sechs Bilder. Die Zustaende ihrer Aktionen kommen dazu, etwa `rejected`, siehe
+**9. Zeig jeden Baustein und jede Seite einmal je Zustand: laedt, leer, Fehler, gefuellt.** Dazu „keine
+Treffer“, „veraltet“ und „blaettert“, wo es das gibt. Was nichts laedt, braucht die Bilder fuer Laden und Fehler nicht.
+Beispiel: Die Seite „Bestellungen“ hat sieben Bilder. Die Zustaende ihrer Aktionen kommen dazu, etwa `rejected`, siehe
 Regeln 7 und 8 in [use-cases](use-cases.md).
 Pruefung: Regel 12.
 

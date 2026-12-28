@@ -69,7 +69,7 @@ Werkzeug ist Vitest mit `happy-dom`, siehe [`vitest.config.ts`](../templates/vit
 
 ## Tests durch den Container
 
-Den Server und seine Stoerungen beschreibt `checks` „Tests“ 4 im Skill `typescript`. Er dient nur den sieben Faellen
+Den Server und seine Stoerungen beschreibt `checks` „Tests“ 4 im Skill `typescript`. Er dient nur den acht Faellen
 aus `tests-ui` 4, jeder andere Test durch den Container laeuft gegen das echte Backend.
 
 - Zeichne die echte Route mit `createShopRouter(createMemoryHistory({ initialEntries: [path] }))`. Die Hilfe dafuer
@@ -103,6 +103,7 @@ Am Ende der Datei haengt der Compiler die Bilder an die Zustaende:
 ({
     loading: Loading,
     empty: Empty,
+    noMatches: NoMatches,
     error: Failed,
     filled: Filled,
     turning: Turning,

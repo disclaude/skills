@@ -12,7 +12,7 @@ Monaten, MIT. Selbst gebaut waeren es rund 300 Zeilen mit Tabellen.“
 Der Pull Request haelt die Wahl in drei Saetzen fest, ein Framework braucht eine Decision.
 Pruefung: Review. Eine neue Zeile in der Datei der Abhaengigkeiten ohne genannte Wahl des Users ist ein Befund.
 
-**3. Halt Frameworks am Rand, Fachregeln kennen keins.**
+**3. Halt Frameworks am Rand, Fachregeln kennen keins.** Siehe Regel 3 in [backend-layers](backend-layers.md).
 Beispiel: `CancellationRules` importiert weder Webserver noch Datenbank noch Dependency Injection.
 Pruefung: Architekturtest auf die Importe der Fachregeln.
 
@@ -28,7 +28,7 @@ Die CI installiert nur, was in der Lock-Datei steht, und scheitert, wenn sie nic
 | Java mit Maven | keine | Exakte Versionen in `pom.xml` und die Regel `banDynamicVersions` ersetzen sie nur zum Teil. |
 
 Maven haelt keine Pruefsummen im Repo fest. Tauscht jemand ein Paket unter derselben Version aus, faellt das nicht auf.
-Neue Versionen uebernimmt der Bot fruehestens drei Tage nach dem Erscheinen, Sicherheitsupdates sofort.
+Neue Versionen uebernimmt der Bot fruehestens drei Tage nach dem Erscheinen. Fuer Sicherheitsupdates gilt Regel 5.
 Ausnahme: Actions in der CI, dort gilt Regel 8 im Skill `ci`, falls vorhanden.
 Pruefung: Ein Test oder Linter bricht bei einem Bereich. Die CI scheitert, wenn die Lock-Datei fehlt oder nicht passt.
 

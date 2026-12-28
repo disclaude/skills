@@ -10,11 +10,17 @@ Pruefung: Review. Je Ausgang des Use Case gibt es einen solchen Test.
 **2. Schreib im Backend keinen Unit-Test, ohne ihn vorher einzeln mit dem User zu besprechen.** Das gilt auch fuer
 verzweigte Fachregeln. Pruefende Tests nach Regel 5 brauchen keine Absprache.
 Beispiel: Die Rabattstaffel pruefst du ueber `POST /orders`, je Grenzwert eine Bestellung.
-Ausserhalb des Backends pruefst du reine Funktionen nur in vier Faellen: die Uebersetzung in `model.ts`, gemeinsame
-Helfer zum Lesen an der Grenze, der Helfer fuer neue Kennungen (siehe SQLite in [database](database.md)) und, in einer
-App ohne Netz, verzweigte Fachregeln in ihrem Kern. Die Uebersetzung bekommt immer einen Test, gegen dieselben
-Beispieldaten wie der Katalog. Der Helfer fuer Kennungen braucht auch im Worker keine Absprache. Fuer Bausteine gilt
-Regel 2 in [tests-ui](tests-ui.md).
+Ausserhalb des Backends pruefst du reine Funktionen nur, wo eine Regel es verlangt:
+
+- die Uebersetzung in `model.ts`, immer und gegen dieselben Beispieldaten wie der Katalog
+- Lesen, Schreiben und Suchen eines fachlichen Felds, siehe [ui-fields](ui-fields.md)
+- die Anzeige von Betraegen, siehe Regel 6 in [ground-rules](ground-rules.md)
+- den Vergleich der Version, siehe Regel 16 in [ui-data](ui-data.md)
+- gemeinsame Helfer zum Lesen an der Grenze und den Helfer fuer neue Kennungen, siehe SQLite in [database](database.md)
+- in einer App ohne Netz verzweigte Fachregeln in ihrem Kern
+
+Der Helfer fuer Kennungen braucht auch in einem Cloudflare Worker keine Absprache. Fuer Bausteine gilt Regel 2 in
+[tests-ui](tests-ui.md).
 Beispiel: `toOrderRow` macht aus einer stornierten Bestellung genau den Inhalt, den `states.ts` fuer „storniert“ nennt.
 Ein Schema bekommt keinen eigenen Test. Antworten laufen im Test der Uebersetzung hindurch, Eingaben prueft der
 Integrationstest.
@@ -44,8 +50,8 @@ schliesst sie erst ab, wenn die Datenbank das Stornieren als wartend meldet. Ohn
 Bestellung danach storniert.
 Haelt der Test die Sperre selbst, sperrt er nicht staerker als noetig. Sonst wartet schon ein anderer Schritt des
 Vorgangs, und der Test bleibt ohne die Sperre im Code gruen.
-Beispiel: Der Vorgang sperrt den Raum und fuegt eine Buchung ein. Die Sperre im Test haelt nur das Sperren auf, nicht
-auch das Einfuegen.
+Beispiel: Der Vorgang sperrt das Fahrzeug und fuegt ein Lieferfenster ein. Die Sperre im Test haelt nur das
+Sperren auf, nicht auch das Einfuegen.
 Pruefung: Einmal gegen die Regel verstossen, etwa die Sperre entfernen, und den Test rot sehen.
 
 **6. Lass vor dem Merge alle Tests laufen, auch die langsamen.** Ein voller Lauf auf dem Endstand genuegt.
@@ -62,12 +68,12 @@ Pruefung: Linter oder ein Test ueber die Abhaengigkeiten verbietet Mock-Biblioth
 
 | Ebene | Was dort hingehoert | Beispiel |
 |---|---|---|
-| Reine Funktion | Uebersetzung und Helfer der Grenze im Frontend, im Backend nur nach Absprache (Regel 2) | `toOrderRow(order, now)` |
+| Reine Funktion | was Regel 2 aufzaehlt, im Backend nur nach Absprache | `toOrderRow(order, now)` |
 | Baustein | was ein Baustein selbst entscheidet oder sich merkt | Eingabe bleibt bei neuem Serverstand |
-| Container | spaete Antwort, 503, verlorene Antwort, kein Netz, anderer Datensatz, Verlassen | auf den Konflikt folgt ein 503 |
+| Container | spaete Antwort, 503, verlorene Antwort, kein Netz, anderer Datensatz, Verlassen, Sitzung abgelaufen, neue Version | auf den Konflikt folgt ein 503 |
 | Integration | alles Fachliche, durch die Schnittstelle mit echter Datenbank, parallel | Sortieren nach jeder Spalte |
 | Gebaute Seite | Links, Sprachen und Titel der Seiten, die der Bau erzeugt | ein Link ohne Ziel |
-| Browser | ein Test je Hauptweg, dazu Layout, Fokus, verdeckter Tab | anmelden und stornieren |
+| Browser | ein Test je Hauptweg, dazu Layout, Fokus nach einem Seitenwechsel, verdeckter Tab | anmelden und stornieren |
 
 Baustein, Container und Browser regelt [tests-ui](tests-ui.md), auch fuer native Apps.
 Pruefung: Review. Ein Browsertest zu etwas, das eine Ebene tiefer geprueft ist, ist ein Befund.

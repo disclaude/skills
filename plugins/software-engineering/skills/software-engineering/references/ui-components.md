@@ -46,15 +46,15 @@ keine zehn Callbacks durch. Zu den Namen siehe Regel 6 in [use-cases](use-cases.
 [ui-building](ui-building.md).
 Beispiel: Die Zeile meldet `{ type: 'cancel' }`. Die Seite ergaenzt die Kennung und meldet
 `onAction({ type: 'cancelOrder', id })`. Was danach geschieht, weiss nur der Container.
-Pruefung: Review der Props. Der Compiler zeigt dem Container jede neue Aktion, wenn er alle Faelle behandelt.
+Pruefung: wie Regel 1 in [ui-building](ui-building.md).
 
 **3. Schneide Ordner nach Fachgebiet und nenn sie wie im Backend.** Siehe Regel 2 in [use-cases](use-cases.md) und
 Regel 1 in [naming](naming.md).
 Beispiel: `order/` auf beiden Seiten, kein gemeinsamer Ordner `views/`.
 Pruefung: Review.
 
-**4. Pruef ab etwa 400 Zeilen oder 12 Feldern in `content`, ob eine Komponente zwei Dinge tut.** Das ist ein Hinweis,
-keine harte Grenze.
+**4. Pruef ab etwa 12 Feldern in `content`, ob eine Komponente zwei Dinge tut.** Zur Laenge der Datei siehe Regel 4 in
+[naming](naming.md).
 Beispiel: Der `content` der Bestellansicht hat 14 Felder fuer Kopf, Positionen und Rechnung. Jeder Abschnitt wird ein
 eigener Baustein mit seinem `content`.
 Pruefung: Review.
@@ -96,8 +96,8 @@ Nennt die Bibliothek fuer Abfragen die Zeit des letzten Lesens, ist das die aktu
 „Stand von 14:02“, und die Zeit erneuert sich mit jedem Lesen.
 Beispiel: Der Container uebergibt den Zeitpunkt der Antwort als `now`. Er liest selbst keine Uhr.
 Nur fuer die Kennung eines neuen Datensatzes liest er sie, siehe Regel 10 in [ui-forms](ui-forms.md).
-Pruefung: Linter verbietet `new Date()`, `Date.now()` und `toLocaleString` ausserhalb dieser Datei. Nennt die
-Bibliothek keine Zeit, ist der Container ausgenommen.
+Pruefung: Linter verbietet `new Date()`, `Date.now()` und `toLocaleString` ausserhalb dieser Datei. Die Kennung bekommt
+eine begruendete Ausnahme an der Zeile. Nennt die Bibliothek keine Zeit, ist der Container ausgenommen.
 
 **10. Mach bei einem unbekannten Wert nur diesen Eintrag neutral, nie die ganze Seite kaputt.** Was der Client
 ueberspringt, anzeigt oder ablehnt, steht in den Regeln 2 bis 4 in [interface](interface.md).

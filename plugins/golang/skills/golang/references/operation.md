@@ -416,6 +416,8 @@ r.Post("/orders/{id}/cancel", a.customer(a.cancelOrder))
 `public` ruft nur auf. Beide geben Fehler und Panic an `refuse` und begrenzen die Anfrage mit `context.WithTimeout` auf
 sechs Sekunden: Der Browser gibt nach acht auf und saehe sonst den Text zu 503 nicht. `WriteTimeout` ist laenger, sonst
 kommt die Antwort nicht mehr hinaus.
+Nimmt eine Route eine Datei an, beginnen die sechs Sekunden erst nach dem Lesen des Inhalts (`transactions` 7), und
+`http.NewResponseController(w)` schiebt fuer sie die Fristen aus `ReadTimeout` und `WriteTimeout` hinaus.
 Was `healthy` und `complete` pruefen, steht in `operations` 13, `sameSite` in [security](security.md).
 Den Kopf `App-Version` (`interface` 14) setzt eine eigene Middleware vor `sameSite` mit
 `w.Header().Set("App-Version", version)`, bevor sie weiterreicht. So tragen ihn auch 403, 404 und 500.
@@ -443,6 +445,7 @@ var refusals = []struct {
 	},
 	{order.ErrNotAllowed, http.StatusForbidden, "", "Diese Bestellung gehört nicht zu deinem Konto.", ""},
 	{order.ErrAlreadyShipped, http.StatusConflict, "", "Die Bestellung ist schon versandt.", ""},
+	{order.ErrAlreadyCancelled, http.StatusConflict, "", "Die Bestellung ist schon storniert.", ""},
 	{order.ErrChangedMeanwhile, http.StatusConflict, "", "Die Bestellung wurde inzwischen geändert.", "version_conflict"},
 	{context.DeadlineExceeded, http.StatusServiceUnavailable, "", "Das hat zu lange gedauert. Bitte versuch es noch einmal.", ""},
 }

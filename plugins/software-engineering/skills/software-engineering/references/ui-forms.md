@@ -76,10 +76,10 @@ Der Fokus bleibt dabei stehen, siehe Regel 18 in [ui-look](ui-look.md).
 Pruefung: Bild „sendet“ im Katalog, Knopf und Felder sind gesperrt.
 
 **10. Gib einem neuen Datensatz seine Kennung im Browser, eine fuer alle Versuche.** Ein Zeitlimit sagt nicht, ob das
-Anlegen ankam. Die Kennung ist eine UUIDv7 aus dem Helfer, den auch der Worker nutzt, siehe SQLite in
+Anlegen ankam. Die Kennung ist eine UUIDv7 aus dem Helfer, den auch ein Cloudflare Worker nutzt, siehe SQLite in
 [database](database.md). Was das Backend damit tut, steht in Regel 10 in [transactions](transactions.md).
-Beispiel: Das Formular ruft beim Oeffnen einmal `newId(now)` auf. Die Bestellung kommt an, die Antwort nicht. „Erneut
-versuchen“ schickt dieselbe Kennung, und es bleibt bei einer Bestellung. Die naechste bekommt eine neue.
+Beispiel: Der Container ruft beim Oeffnen des Formulars einmal `newId(now)` auf. Die Bestellung kommt an, die Antwort
+nicht. „Erneut versuchen“ schickt dieselbe Kennung, und es bleibt bei einer Bestellung. Die naechste bekommt eine neue.
 Pruefung: Ein Test durch den Container verliert die erste Antwort und sendet noch einmal. Der Server im Test haelt wie
 das Backend fest, was angelegt ist, und hat danach eine Bestellung.
 

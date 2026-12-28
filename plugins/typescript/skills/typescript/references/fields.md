@@ -40,7 +40,9 @@ steht der Vortag da.
 Pruefung: Ein Test von `time.ts` mit `TZ=America/New_York`.
 
 **6. Schick Dateien mit `XMLHttpRequest`, wenn der Fortschritt zu sehen sein soll.** Sein `upload` meldet ihn. `fetch`
-und damit `call` melden ihn nicht. Zeitlimit und Lesen der Antwort gelten hier genauso, der Aufruf steht in `wire/`.
+und damit `call` melden ihn nicht. Der Aufruf steht in `wire/`, die Antwort liest du genauso.
+Das Zeitlimit zaehlt nur die Zeit ohne Fortschritt (`ui-data` 14): Jedes `progress` an `upload` startet die acht
+Sekunden neu, danach bricht `abort()` ab. `timeout` an der Anfrage zaehlt die ganze Dauer, setz es nicht.
 Pruefung: Review.
 
 Bibliotheken fuer Telefonnummern und Bilder der Flaggen legt dieser Skill nicht fest. Nenn dem User Kandidaten, siehe
