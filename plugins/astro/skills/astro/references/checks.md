@@ -160,6 +160,7 @@ nichts davon. [`pictures.ts`](../templates/catalog/pictures.ts) sucht jede View 
 - Es gibt keine Sammlungen. Eine View, die selbst laedt, faellt hier auf.
 
 `ui-look` 20 und 22 prueft `npm run check:catalog`, siehe „Bilder im Katalog“ unter `checks` im Skill `typescript`. Neu
-ist hier nur das Paket `axe-core`. Flaggen braucht der Katalog auch in `catalog/public/flags/`, er liest `public/` nicht.
+ist hier nur das Paket `axe-core`. Flaggen braucht der Katalog auch in `catalog/public/flags/`, denn `public/`
+liest er nicht.
 
 Besteht ein Projekt vor allem aus Inseln, nimm fuer sie das Storybook aus `solid`.

@@ -20,6 +20,9 @@ Die CLI kommt ohne Node auf dem Host aus: Ihr
 | `java-maven` | Eine Datenbank kommt wie bei `go` ueber Compose dazu. `target/` bleibt im Checkout. |
 | `node` | pnpm: Version in `packageManager`, dazu ein zweites Volume fuer den Store. |
 
+Brauchen nur teure Tests einen Browser oder einen C-Compiler, bekommt das Dockerfile zwei Stufen: `ci` ohne sie und
+darauf `full`. Der Devcontainer nennt dann `target: full` unter `build`, die CI baut `ci`, siehe Regel 6 im Skill `ci`.
+
 Der Skill enthaelt nur Vorlagen, die sich an lebenden Projekten messen lassen. Fuer eine andere Sprache nimm das
 offizielle Image der Sprache und das Dockerfile aus `go` als Muster.
 

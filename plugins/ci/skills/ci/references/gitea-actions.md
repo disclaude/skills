@@ -99,14 +99,15 @@ jobs:
       - name: Compare the image with the devcontainer
         run: grep -qF '"acme/shop-dev:3.2.0"' .devcontainer/devcontainer.json
 
-      # "dev" names the versions of the tools.
+      # "dev" names the versions of the tools. The image stays in every key: ./dev check runs the race
+      # detector here, so with cgo, and Go does not notice a changed C library.
       - uses: actions/cache/restore@v6
         with:
           path: .cache
-          key: go-3.2.0-${{ hashFiles('go.sum', 'dev') }}-${{ github.run_id }}
+          key: cgo-3.2.0-${{ hashFiles('go.sum', 'dev') }}-${{ github.run_id }}
           restore-keys: |
-            go-3.2.0-${{ hashFiles('go.sum', 'dev') }}-
-            go-3.2.0-
+            cgo-3.2.0-${{ hashFiles('go.sum', 'dev') }}-
+            cgo-3.2.0-
 
       - name: Check and build
         run: |
@@ -118,7 +119,7 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: .cache
-          key: go-3.2.0-${{ hashFiles('go.sum', 'dev') }}-${{ github.run_id }}
+          key: cgo-3.2.0-${{ hashFiles('go.sum', 'dev') }}-${{ github.run_id }}
 
       - uses: actions/upload-artifact@v7
         with:

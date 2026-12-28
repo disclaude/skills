@@ -13,6 +13,12 @@ Wie fertige Software zu dem kommt, der sie benutzt. Je Programm gibt es genau ei
 Beispiel: Ein Job testet und baut das Image `acme/shop`. Erst wenn er gruen ist, laedt ein zweiter genau dieses Image
 hoch.
 Wie lange das dauern darf, steht in Regel 14 im Skill `ci`.
+Ausnahme bei knappen Minuten oder wenn der warme Lauf ueber fuenf Minuten dauert: Der Lauf auf dem Default-Branch darf
+die Tests ueberspringen, wenn genau dieser Stand (Git-Tree) schon in einem gruenen Lauf war. Jeder Zweifel heisst
+testen: Die Abfrage scheitert, bleibt leer oder dauert zu lange. Gebaut wird einmal, dort.
+Beispiel: Der Branch ist auf dem Stand von `main` und wird als ein Commit gemergt. Der Tree ist derselbe, `main` baut
+und veroeffentlicht nur.
+Preis: Geprueft ist dann der Quellcode, nicht genau dieses Image.
 Pruefung: Der Job zum Veroeffentlichen haengt von Build und Test ab und vergleicht die Kennung des Images mit der aus
 dem Build.
 

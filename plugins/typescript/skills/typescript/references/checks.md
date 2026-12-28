@@ -134,7 +134,8 @@ ESLint fuehrt die Restliste aus `ground-rules` selbst:
 ## Tests
 
 `check` ruft jede Art von Test auf. Startet der Container keinen Browser, bekommen die Browsertests `test:browser` und
-einen eigenen Pruefbefehl `check:browser`. Dass die CI beide startet, prueft das Review.
+einen eigenen Pruefbefehl `check:browser`. Dass die CI beide startet, prueft das Review. Wann `check:browser` und
+`check:catalog` nicht bei jedem Lauf dabei sind, sagt `tests` 6 in `software-engineering`.
 [`package.test.ts`](../templates/checks/package.test.ts) meldet einen Befehl `test…`, den kein `check…` aufruft, und
 Testdateien, fuer die es keinen Befehl gibt:
 

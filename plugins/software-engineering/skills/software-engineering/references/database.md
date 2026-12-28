@@ -130,8 +130,9 @@ Pruefung: Ein Test findet die sechs Felder auf der obersten Ebene der Antwort.
 
 Die Regeln 4 bis 11 gelten. Anders ist:
 
-- Es gibt keine Schemas, fremde Tabellen findet hier nur das Review. Es gibt auch keine eingebaute UUIDv7. Der Schluessel kommt aus der Anwendung, im Worker aus einem kleinen
-  Helfer mit eigenem Test. Die Zeit bekommt er als Parameter.
+- Es gibt keine Schemas, fremde Tabellen findet hier nur das Review.
+- Es gibt keine eingebaute UUIDv7. Der Schluessel kommt aus der Anwendung, im Worker aus einem kleinen Helfer mit
+  eigenem Test. Die Zeit bekommt er als Parameter.
   Beispiel: `const id = newId(now)` in `repository.ts`.
 - Den Kopf aus Regel 3 setzt das Repository, denn ein schreibender Trigger kostet zusaetzliche Zeilen.
 - Auch das Protokoll aus Regel 6 schreibt das Repository, denn ein Trigger erfaehrt in SQLite nicht, wer loescht. Je

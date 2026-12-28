@@ -59,6 +59,8 @@ Ergebnis, obwohl sich die Datenbank geaendert hat. Ohne `-shuffle=on` laufen die
 Datei, und eine Abhaengigkeit zwischen ihnen faellt nicht auf.
 Beispiel: Die CI ruft nur `go test -race -count=1 -shuffle=on ./...` auf, keinen zweiten Schritt ohne `-race`. Bei einem
 Fehler nennt die Ausgabe die Zahl, mit der `-shuffle=<Zahl>` dieselbe Reihenfolge wiederholt.
+Nach der Ausnahme in `tests` 6 in `software-engineering` steht `-race` nur im eigenen Pruefbefehl. Der Lauf auf dem
+Branch testet dann ohne, mit `CGO_ENABLED=0`, denn `-race` braucht cgo und einen C-Compiler, die uebrigen Tests nicht.
 
 **4. Nimm `require` fuer Voraussetzungen, `assert` fuer die Pruefung.** `require` bricht mit `t.FailNow` ab, das gilt
 nur in der Goroutine des Tests. In anderen nimm `assert`.

@@ -89,7 +89,8 @@ jobs:
           echo "image=$image" >> "$GITHUB_OUTPUT"
           echo "hash=$(echo "$image" | sha256sum | cut -c1-12)" >> "$GITHUB_OUTPUT"
 
-      # "dev" names the versions of the tools.
+      # "dev" names the versions of the tools. The last key names no image, which is right only without
+      # cgo: Go does not notice a changed C library.
       - uses: actions/cache/restore@v6
         with:
           path: .cache
@@ -97,13 +98,14 @@ jobs:
           restore-keys: |
             go-${{ steps.dev.outputs.hash }}-${{ hashFiles('go.sum', 'dev') }}-
             go-${{ steps.dev.outputs.hash }}-
+            go-
 
       - name: Check and build
         run: |
           mkdir -p .cache
           docker run --rm --user "$(id -u):$(id -g)" --volume "$PWD:/src" --workdir /src \
             --env CI=true --env HOME=/tmp --env GOMODCACHE=/src/.cache/mod --env GOCACHE=/src/.cache/build \
-            --env GOLANGCI_LINT_CACHE=/src/.cache/lint \
+            --env GOLANGCI_LINT_CACHE=/src/.cache/lint --env CGO_ENABLED=0 \
             "${{ steps.dev.outputs.image }}" sh -c './dev check && ./dev build'
 
       - if: github.ref == 'refs/heads/main'
@@ -160,7 +162,103 @@ on:
   workflow_dispatch:
 ```
 
-Bei mehreren Artefakten hat jedes seinen Workflow mit einer Positivliste:
+### Eigene Stufe fuer die CI
+
+Zu Regel 6 in [`SKILL.md`](../SKILL.md). Der Schritt ersetzt „Read the image of the devcontainer“. Der Job braucht
+`packages: write`:
+
+```yaml
+      - name: Pull the image of the devcontainer, or build it when its tag is missing
+        id: dev
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          hash=$(git ls-files --stage .devcontainer | sha256sum | cut -c1-12)
+          image="ghcr.io/acme/shop-dev:ci-$hash"
+          echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          if ! docker pull --quiet "$image"; then
+            docker build --target ci --tag "$image" .devcontainer
+            docker push "$image" || echo "::warning::The image was built, but not stored."
+          fi
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          echo "hash=$hash" >> "$GITHUB_OUTPUT"
+```
+
+- Ein gescheitertes Hochladen warnt nur, denn das Token eines Laufs von Dependabot darf nicht schreiben.
+- Liest das Dockerfile Dateien ausserhalb von `.devcontainer/`, gehoeren sie mit in den Hash.
+- Je Aenderung am Dockerfile bleibt ein Tag liegen. Raeum alte weg.
+
+### Tests nur, wenn der Stand noch nicht geprueft ist
+
+Zu Regel 1 im Kapitel Auslieferung von `software-engineering`, nur unter der Bedingung dort. Der Job braucht
+`actions: read`:
+
+```yaml
+      - name: Ask whether a green run already had this tree
+        id: guard
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tree=$(git rev-parse 'HEAD^{tree}') || tree=
+          passed=$(timeout 60 gh api \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/shop.yml/runs?status=success&per_page=100" \
+            --jq '.workflow_runs[] | select(.event != "pull_request") | .head_commit.tree_id') || passed=
+          if [ -n "$tree" ] && grep -qxF "$tree" <<< "$passed"; then
+            echo "tested=true" >> "$GITHUB_OUTPUT"
+          fi
+```
+
+`./dev check` steht dann in einem eigenen Schritt mit `if: steps.guard.outputs.tested != 'true'`, `./dev build` laeuft
+immer.
+
+- Scheitert die Abfrage, bleibt sie leer oder dauert sie laenger als eine Minute, wird getestet.
+- Laeufe zu `pull_request` zaehlen nicht: Sie pruefen den Merge, nennen aber den Commit des Branches.
+- Ein gruener Lauf auf `main` zaehlt auch, wenn er die Tests uebersprungen hat, denn vor ihm war derselbe Tree gruen.
+- Der Workflow gehoert selbst zum Tree. Wer ihn aendert, testet neu.
+- Ueberspringt `main` die Tests, waermt er den Cache nur noch fuer den Bau.
+
+### Teure Tests einmal im Monat
+
+Zu Regel 6 im Kapitel Tests von `software-engineering`, nur unter der Bedingung dort. Die Datei heisst
+`.github/workflows/shop-slow.yml`:
+
+```yaml
+name: shop-slow
+
+on:
+  schedule:
+    - cron: '37 4 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  slow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      # Built in the run: the stage with the browser is needed once a month only.
+      - name: Build the full image
+        run: docker build --target full --tag shop-dev-full .devcontainer
+
+      - name: Run what the branch run leaves out
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" --volume "$PWD:/src" --workdir /src \
+            --env CI=true --env HOME=/tmp shop-dev-full ./dev check-slow
+```
+
+- `schedule` laeuft nur auf dem Default-Branch. In oeffentlichen Repos schaltet GitHub ihn nach 60 Tagen ohne Aktivitaet
+  ab.
+- Die Mail zu einem roten Lauf bekommt, wer den Workflow angelegt oder `cron` zuletzt geaendert hat. Sieh nach, dass sie
+  jemand liest.
+
+### Mehrere Artefakte
+
+Jedes hat seinen Workflow mit einer Positivliste:
 
 ```yaml
 on:

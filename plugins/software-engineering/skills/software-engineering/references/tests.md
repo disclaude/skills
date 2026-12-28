@@ -56,7 +56,19 @@ Pruefung: Einmal gegen die Regel verstossen, etwa die Sperre entfernen, und den 
 
 **6. Lass vor dem Merge alle Tests laufen, auch die langsamen.** Ein voller Lauf auf dem Endstand genuegt.
 Beispiel: Nach dem letzten Commit des Pull Requests laeuft der Pruefbefehl einmal ganz.
-Pruefung: Review. Kein Test ist fuer die CI ausgeschlossen.
+Ausnahme bei knappen Minuten oder wenn der warme Lauf ueber fuenf Minuten dauert: Teure Tests duerfen aus dem Lauf auf
+dem Branch in einen eigenen Pruefbefehl, etwa Race-Detector, Browser oder Fenster einer App. Dann gilt beides:
+
+- **Vor dem Merge** jedes fertigen Features laeuft er auf dem Endstand. Der Pull Request nennt Ergebnis und Commit.
+  Passt der Commit nicht zum letzten Stand, wird nicht gemergt.
+- **Einmal im Monat** laeuft er als eigener Workflow auf dem Default-Branch. Rot heisst: Der ausgelieferte Stand hat
+  einen Fehler. Jemand sieht ihn am selben Tag an.
+
+Beispiel: „`check-slow` gruen auf 6a43207“. Danach kommt noch ein Commit, also laeuft er noch einmal.
+Preis: Zwischen den Laeufen bemerkt die CI solche Fehler nicht, und den Merge ohne den vollen Lauf sperrt nichts
+Technisches.
+Pruefung: Review. Jeder Test laeuft in der CI, ein verschobener im Lauf des Monats. Der genannte Commit ist der letzte
+des Pull Requests.
 
 **7. Mock nicht.** Nimm keine Mock-Bibliothek, kein `verify` und ohne Absprache keinen Ersatz fuer eigenen Code. Was du
 ersetzen darfst, steht in den Regeln 13 und 14 und, fuer die Oberflaeche, in Regel 3 in [tests-ui](tests-ui.md).
@@ -96,6 +108,7 @@ Pruefung: Review. Kein Test steht in der CI in zwei Schritten.
 **12. Lass den Pruefbefehl jede Art von Test aufrufen, auch die im Browser.** Kann er das nicht, etwa weil der Browser
 ein eigenes Image braucht, hat sie einen eigenen Pruefbefehl. README und CI nennen ihn als Pflicht vor dem Merge.
 Beispiel: `check` laeuft ohne Browser, `check:browser` startet die Browsertests. Die CI ruft beide auf.
+Nach der Ausnahme in Regel 6 ruft sie den teuren nur im Lauf des Monats auf. Vor dem Merge startet ihn, wer mergen will.
 Pruefung: Ein Test sucht Testbefehle, die in keinem Pruefbefehl stehen.
 
 ## Ersatz im Test

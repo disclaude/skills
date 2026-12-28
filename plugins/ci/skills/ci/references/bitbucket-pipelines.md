@@ -37,7 +37,8 @@ Pruefung: Eine geaenderte Lock-Datei ergibt im naechsten Lauf einen neuen Cache.
 - Ein Cache wird nur gespeichert, wenn die Pipeline gruen ist und es zum Schluessel noch keinen gibt. Fuer Module ist
   das gut. Kompiliertes bleibt auf dem ersten Stand, bis der Schluessel wechselt oder die Woche um ist.
 - Die Regeln 10 und 11 aus [`SKILL.md`](../SKILL.md) lassen sich deshalb nur zum Teil umsetzen: Eine Nummer des Laufs
-  und einen Ersatzschluessel gibt es nicht, und eine Trennung nach Branches nennt die Doku nicht.
+  und einen Ersatzschluessel gibt es nicht, und eine Trennung nach Branches nennt die Doku nicht. Nach einer neuen
+  Version des Images ist der Lauf hier also immer kalt.
 - Ueber 1 GB, gepackt, wird nichts gespeichert.
 - `node` sichert `node_modules`. `npm ci` loescht den Ordner zuerst, der Cache bringt dann nichts. Sicher den Ordner aus
   `npm_config_cache`.

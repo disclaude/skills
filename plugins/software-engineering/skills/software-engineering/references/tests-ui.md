@@ -8,6 +8,7 @@ es nicht.
 Beispiel: Das Sortieren nach sechs Spalten prueft die Schnittstelle. Der Browser klickt eine Spalte an.
 In einer nativen App steht die laufende App an der Stelle des Browsers.
 Beispiel: Ein Test startet die App, meldet sich an und storniert eine Bestellung.
+Diese Tests sind teuer. Wann sie aus dem Lauf auf dem Branch duerfen, sagt Regel 6 in [tests](tests.md).
 Pruefung: Review. Zu jedem Browsertest steht fest, welcher Hauptweg er ist oder was nur der Browser sieht.
 
 **2. Schreib einen Bausteintest nur, wo ein Baustein selbst etwas entscheidet oder sich merkt.** Er prueft einen

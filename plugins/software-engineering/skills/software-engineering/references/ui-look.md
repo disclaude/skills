@@ -152,7 +152,8 @@ Beispiel: Dem Papierkorb fehlt der Name. Der Lauf nennt das Bild, die Regel `but
 Was axe nur fuer unsicher haelt, bricht den Build nicht. Eine Ausnahme gilt fuer eine Regel an einem Bild und nennt den
 Grund. axe findet nur einen Teil der Fehler: Tastatur, Fokus, Vorlesen und die Breite aus Regel 22 prueft es nicht.
 In einer nativen App nimmst du die Pruefung der Plattform.
-Pruefung: Die CI. Ein Knopf ohne Namen macht den Lauf einmal zur Probe rot.
+Pruefung: Die CI, nach der Ausnahme in Regel 6 in [tests](tests.md) der eigene Pruefbefehl. Ein Knopf ohne Namen macht
+den Lauf einmal zur Probe rot.
 
 **21. Lass vorlesen, was ohne Seitenwechsel erscheint und den Fokus nicht bekommt.** Wer nichts sieht, erfaehrt es sonst
 nie.
