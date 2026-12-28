@@ -99,6 +99,8 @@ Am Ende der Datei haengt der Compiler die Bilder an die Zustaende:
 Ein Baustein ohne Aktionen bekommt auch im Bild nur `content`. Ein `onAction={noop}` lehnt der Compiler dort ab.
 Ein Grundbaustein hat in `states.ts` seine Props, etwa `link: { href: '/orders/4711', children: 'Bestellung 4711' }`.
 Das Bild zeichnet `<PlainLink {...states.link} onFollow={noop} />`.
+Den Kommentar ueber einem Baustein in `shared/` (`ui-building` 10) zeigt Storybook in dieser Fassung nicht, dafuer
+braeuchte es `@storybook/addon-docs`. Er steht nur im Code.
 
 In `tsconfig.json` steht `".storybook/*"`. Mit `".storybook"` prueft der Compiler dort nur, was eine Story importiert,
 und schweigt zum Rest.

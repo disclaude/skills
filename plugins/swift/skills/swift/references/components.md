@@ -200,7 +200,7 @@ nur sinken, und eine neue Datei beginnt bei null. Eine Vorlage fuer diesen Test 
 eigenes Zutun springt er auf das naechste Bedienelement, etwa die Zeile darunter.
 
 ```swift
-// The named place for the focus: it goes here when the pressed button is gone, and when the page opens.
+/// The title of a page, which can take the focus. Does not decide when, the page does. For other headings use `Text`.
 struct PageTitle: View {
     let text: String
     // Each new value calls the focus here.
@@ -254,6 +254,7 @@ Grundbausteine aus `ui-building` 9. Fuer den Knopf ist es ein `ButtonStyle`, er 
 zeigt daran die Sperre. Eine eigene View entsteht nur, wo SwiftUI nichts mitbringt. Sie bekommt einfache Werte und ein
 `@ViewBuilder`, keinen Typ aus `ShopContent`.
 Beispiel: `PageTitle` aus Regel 10 bekommt `text` und `calls`.
+Der Kommentar aus `ui-building` 10 steht als `///` ueber der View. Der Katalog zeigt ihn nicht, er steht nur im Code.
 Fuer den Katalog braucht sie trotzdem ein `enum` mit Beispielen. Es liegt in `ShopContent/Shared`.
 Pruefung: Review. Ein Knopf mit eigenen Farben ausserhalb dieses Stils ist ein Befund.
 

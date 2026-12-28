@@ -29,6 +29,7 @@ Pruefung: Review.
 **5. Kommentier nur das Warum, in hoechstens 2 Zeilen und ohne Planungsverweise.**
 Beispiel: „Der Paketdienst zaehlt Tage ab 1“ bleibt. „Laedt die Bestellung“ ueber `loadOrder` und „siehe D104“
 fallen weg. Kennungen aus dem Skill `traceability` bleiben, etwa `[impl->req~order.cancel-before-shipping~1]`.
+Einzige Ausnahme ist der Zweck eines Bausteins in `shared/`, siehe Regel 10 in [ui-building](ui-building.md).
 Pruefung: Review.
 
 **6. Schreib ab drei Parametern oder Argumenten je einen pro Zeile, die schliessende Klammer allein.** Bis zwei

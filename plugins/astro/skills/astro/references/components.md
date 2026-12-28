@@ -83,6 +83,7 @@ Pruefung: Linter, einzige Ausnahme ist `JsonLd.astro`.
 
 ```astro
 ---
+/** A link that looks like a button. Changes nothing. For actions use `Button`. */
 type Props = { readonly href: string; readonly label: string };
 
 const { href, label } = Astro.props;

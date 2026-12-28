@@ -20,11 +20,12 @@ const [first] = pictures;
             <label><input type="radio" name="width" id="phone" /> Telefon, 390</label>
             <label><input type="radio" name="width" id="narrow" /> Schmal, 320</label>
             <ul>
-                {pictures.map(({ path }) => (
+                {pictures.map(({ path, purpose }) => (
                     <li>
                         <a href={`/${path}/`} target="picture">{path}</a>{' '}
                         <a href={`/${path}/?theme=light`} target="picture">hell</a>{' '}
                         <a href={`/${path}/?theme=dark`} target="picture">dunkel</a>
+                        {purpose !== undefined && <p>{purpose}</p>}
                     </li>
                 ))}
             </ul>

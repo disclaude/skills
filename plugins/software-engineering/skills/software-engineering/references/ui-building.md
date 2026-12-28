@@ -130,6 +130,7 @@ kennt kein Fachgebiet, seine Bedeutung ist ueberall dieselbe. Er entsteht, sobal
 
 ```tsx
 // shared/button/Button.tsx
+/** Starts an action. Does not decide whether it is allowed, the caller does. For a way to a page use `PlainLink`. */
 export function Button(props: ButtonProps) {
     const press = (): void => {
         if (!props.isLocked) {
@@ -153,3 +154,15 @@ Gegenbeispiel: Eine Auswahl fuer den Lieferstatus kennt ein Fachgebiet. Sie ist 
 Regel 8.
 Pruefung: Review. Ein Fachwort in einem Grundbaustein ist ein Befund, ebenso ein `<button>` in einem Baustein, wenn es
 `Button` gibt. Ein Bausteintest klickt den gesperrten Knopf an: Der Fokus bleibt, gemeldet wird nichts.
+
+**10. Schreib ueber jeden Baustein in `shared/` einen kurzen Kommentar: wofuer er da ist, was er nicht tut und welcher
+stattdessen passt.** Ein Baustein eines Fachgebiets bekommt keinen. Der Kommentar steht direkt ueber der Komponente. Was
+der Katalog davon zeigt, sagt der Skill des Frameworks. Schreib den Satz fuer den Katalog nicht ein zweites Mal.
+Beispiel: Ueber `PlainLink` steht
+
+```tsx
+/** A link in a view. Does not navigate itself, the container does. For actions use `Button`. */
+```
+
+Gegenbeispiel: `OrderRow` liegt in `order/` und hat keinen.
+Pruefung: Review. Ein Baustein in `shared/` ohne diesen Kommentar ist ein Befund, ebenso einer im Fachgebiet mit ihm.

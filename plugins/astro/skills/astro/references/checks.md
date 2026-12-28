@@ -154,6 +154,9 @@ nichts davon. [`pictures.ts`](../templates/catalog/pictures.ts) sucht jede View 
   `satisfies Record<OrderFormState['kind'] | 'failed', OrderFormContent>`.
 - Ein Grundbaustein (`ui-building` 9) hat in `states.ts` seine Props, `children` wird der Inhalt im Tag. Eine Insel
   bekommt ihn nur so: Astro reicht eine Prop `children` nicht weiter.
+- Den Kommentar ueber einem Baustein in `shared/` (`ui-building` 10) zeigt die Liste der Bilder. In `.astro` ist er die
+  erste Zeile nach `---`, in `.tsx` steht er direkt ueber `export function`. Fehlt er, scheitert der Bau. Nur `JsonLd`
+  hat kein Bild, dort prueft ihn das Review.
 - Jeder Baustein bekommt `content` und `locale`, keiner ein `onAction`. Inseln stehen als reines HTML da und melden
   nichts.
 - Jedes Bild hat eine Adresse, etwa `/order/order-form/rejected/?theme=dark`.
