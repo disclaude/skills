@@ -18,6 +18,7 @@
             <name>org.jooq.meta.postgres.PostgresDatabase</name>
             <schemata>
                 <schema><inputSchema>sales</inputSchema></schema>
+                <schema><inputSchema>catalog</inputSchema></schema>
                 <schema><inputSchema>stock</inputSchema></schema>
             </schemata>
         </database>

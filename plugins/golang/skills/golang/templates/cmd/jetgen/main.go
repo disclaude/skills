@@ -33,7 +33,7 @@ func generate(ctx context.Context, directory string) (err error) {
 	}
 	db := stdlib.OpenDB(*config)
 	defer func() { err = errors.Join(err, db.Close()) }()
-	for _, schema := range []string{"sales", "stock"} {
+	for _, schema := range []string{"sales", "catalog", "stock"} {
 		if err := generator.GenerateDB(
 			db,
 			schema,

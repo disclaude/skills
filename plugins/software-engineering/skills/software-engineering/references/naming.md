@@ -1,8 +1,8 @@
 # Benennung und Ordnung
 
 **1. Nenn einen Begriff aus der Spec in Code, Datenbank und Oberflaeche gleich, im Code englisch uebersetzt.**
-Beispiel: „Reklamation“ heisst `Complaint`, `sales.complaint` und im Ordner der Oberflaeche `complaint/`, nie
-daneben `Claim`.
+Beispiel: „Reklamation“ heisst `Complaint`, `service.complaint` und im Ordner der Oberflaeche `complaint/`, nie
+daneben `Claim`. Nur das Schema heisst anders, siehe Regel 1 in [database](database.md).
 Die Uebersetzung steht einmal je Begriff in `glossary.md` neben den Specs, mit dem Skill `spec` also in
 `.docs/specs/glossary.md`:
 

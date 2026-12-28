@@ -6,7 +6,7 @@
 cmd/shop/            Start, Konfiguration
 internal/api/        Eingang: routes.go, orders.go, answer.go
 internal/order/      access.go (Zugang) · orders.go (Vorgang) · order.go (Typ, Fachregel) · repository.go
-internal/stock/      anderes Fachgebiet, gleich aufgebaut
+internal/product/    anderes Fachgebiet, gleich aufgebaut, ebenso internal/stock/
 internal/header/     Versioned, der Kopf einer Zeile
 internal/postgres/   Verbindung, Transaktion, migrations/
 gen/                 von Jet erzeugt
@@ -273,7 +273,7 @@ bei einer mehr die Kennung, nach der die naechste Seite beginnt. Mitarbeiter bek
 
 ## Lesen aus einem anderen Fachgebiet
 
-Die Liste der Bestellungen zeigt Produktnamen aus `stock`. Dafuer hat `stock` eine Lesefunktion:
+Die Liste der Bestellungen zeigt Produktnamen. Dafuer hat `product` eine Lesefunktion:
 
 ```go
 // internal/postgres/postgres.go
@@ -283,15 +283,15 @@ type Reader = qrm.Queryable
 ```
 
 ```go
-// internal/stock/stock.go
+// internal/product/products.go
 
-// ProductNames is for other areas; their access has checked who may see the answer.
-func (s *Stock) ProductNames(
+// Names is for other areas; their access has checked who may see the answer.
+func (p *Products) Names(
 	ctx context.Context,
 	db postgres.Reader,
-	ids []ProductID,
-) (map[ProductID]string, error) {
-	return s.rows.productNames(
+	ids []ID,
+) (map[ID]string, error) {
+	return p.rows.names(
 		ctx,
 		db,
 		ids,

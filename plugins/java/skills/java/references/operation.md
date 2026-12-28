@@ -7,14 +7,14 @@ shop/                Application (Start), Settings, Versioned (Kopf einer Zeile)
 shop/api/            Eingang: HttpServer (Routen), OrderEndpoints, Answers, Json
 shop/order/          CustomerOrderAccess (Zugang) · CancelOrderUsecase (Vorgang) · CancelResult (Ausgaenge)
                      CancellationRules (Fachregel) · Order (Typ) · OrderRepository · OrderModule (Zusammenbau)
-shop/stock/          anderes Fachgebiet, gleich aufgebaut
+shop/product/        anderes Fachgebiet, gleich aufgebaut, ebenso shop/stock/
 shop/database/       Verbindung, Transaktion
 shop/generated/      von jOOQ erzeugt
 ```
 
 Unterpakete wie `usecase/`, `database/` oder `api/` im Fachgebiet gibt es nicht: Sie zwingen alles auf `public`, und der
 Compiler haelt niemanden mehr vom Vorgang fern. Wird ein Fachgebiet zu gross, teil es fachlich, etwa `complaint` aus
-`order` heraus.
+`order` heraus. Es bekommt dabei ein eigenes Schema, hier `service` (`database` 1 in `software-engineering`).
 
 ## Ausgaenge und Fachregel
 
@@ -223,7 +223,7 @@ Person gibt es nicht.
 
 ## Lesen aus einem anderen Fachgebiet
 
-Die Liste der Bestellungen zeigt Produktnamen aus `stock`. Dafuer hat `stock` eine Klasse mit der Endung `Lookup`:
+Die Liste der Bestellungen zeigt Produktnamen. Dafuer hat `product` eine Klasse mit der Endung `Lookup`:
 
 ```java
 /** For other areas; their access has checked who may see the answer. */
@@ -241,7 +241,8 @@ public final class ProductNameLookup {
 }
 ```
 
-- Sie ist `public`, ihr Konstruktor nicht. `StockModule` gibt sie an `OrderModule` weiter wie `ReleaseStockUsecase`.
+- Sie ist `public`, ihr Konstruktor nicht. `ProductModule` gibt sie an `OrderModule` weiter wie `StockModule`
+  den `ReleaseStockUsecase`.
 - Dass kein Eingang sie aufruft, prueft ArchUnit an der Endung.
 - In einem Vorgang liest sie von selbst in der offenen Transaktion, denn `Database.read()` nimmt sie.
 
@@ -293,6 +294,7 @@ public record OrderModule(CustomerOrderAccess customers) {
     public static OrderModule create(
             final Database database,
             final Transactions transactions,
+            final ProductModule products,
             final StockModule stock
     ) {
 ```

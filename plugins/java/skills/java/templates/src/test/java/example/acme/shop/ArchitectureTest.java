@@ -29,8 +29,15 @@ final class ArchitectureTest {
     private static final String GENERATED = ROOT + ".generated..";
     // A switch over an enum compiles into a class of its own, such as OrderRepository$1.
     private static final String REPOSITORIES = ".*Repository(\\$.*)?";
-    // Each area and the schema that only its own repositories read.
-    private static final Map<String, String> SCHEMAS = Map.of("order", "sales", "stock", "stock");
+    // Each area and the one schema that only its own repositories read.
+    private static final Map<String, String> SCHEMAS = Map.of(
+            "order",
+            "sales",
+            "product",
+            "catalog",
+            "stock",
+            "stock"
+    );
     private static final JavaClasses MAIN = new ClassFileImporter()
             .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
             .importPackages(ROOT)

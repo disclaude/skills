@@ -67,7 +67,8 @@ Zusatz zum Skill `software-engineering`. Lies zuerst dort die Regeln zur Aufgabe
 
 Lauffaehiger Code unter [`templates/`](templates/). Kopier ihn in ein neues Projekt an denselben Pfad und ersetz
 `example.acme` samt `artifactId` `shop`, `acme/shop`, `shop_`, `shop.actor`, den Datenbankbenutzer `shop` in
-`TestDatabase` und die Schemas `sales` und `stock`. Die Versionen in `pom.xml` hebst du dabei auf den neuesten Stand.
+`TestDatabase` und die Schemas `sales`, `catalog` und `stock`. Die Versionen in `pom.xml` hebst du dabei auf den
+neuesten Stand.
 
 `Application`, `HttpServer`, `Answers` und `Settings` sind der Anfang: So wie sie sind, startet das Programm, migriert
 und beantwortet `/healthz`. Fachgebiete, Routen, Ausgaenge und Einstellungen kommen dort dazu, siehe

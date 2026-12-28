@@ -81,7 +81,8 @@ Pruefung: Architekturtest. Generierte Zeilentypen kommen ausserhalb der Reposito
 Beispiel: `order` ruft `reserveStock` aus `stock` auf, nie `StockRepository`. `stock` kennt `order` nicht.
 Eine Lesefunktion gibt eigene Typen heraus. Fuer Listen nimmt sie viele Kennungen auf einmal, nie ein Aufruf je Zeile.
 Die Berechtigung klaert weiter der Zugang des aufrufenden Fachgebiets, ein Eingang ruft sie nie auf.
-Beispiel: Die Liste der Bestellungen holt die Produktnamen mit `productNames(ids)` aus `stock`.
+Beispiel: Die Liste der Bestellungen holt die Produktnamen mit `productNames(ids)` aus `product`. `complaint` fragt
+`order`, ob die Bestellung geliefert ist, und liest `sales` nie selbst.
 Ein Join ueber Tabellen eines anderen Fachgebiets ist verboten. Ein Fremdschluessel dorthin bleibt Pflicht, siehe
 Regel 4 in [database](database.md).
 Pruefung: Architekturtest auf Kreise und auf fremde Repositories. Einen Join auf fremde Tabellen findet er, wo

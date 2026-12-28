@@ -221,7 +221,7 @@
                             <url>${env.JOOQ_DATABASE_URL}</url>
                             <cleanDisabled>false</cleanDisabled>
                             <defaultSchema>migration</defaultSchema>
-                            <schemas>migration,audit,sales,stock</schemas>
+                            <schemas>migration,audit,sales,catalog,stock</schemas>
                             <locations>
                                 <location>filesystem:src/main/resources/database/migration</location>
                             </locations>

@@ -82,10 +82,10 @@ export const findOrder = async (db: D1Database, id: OrderId): Promise<StoredOrde
 Pruefung: Review. Ein Typargument an `first` oder `all` ist ein Befund.
 
 Viele Kennungen bindest du als einen JSON-Text. D1 erlaubt hoechstens 100 gebundene Werte je Abfrage, der Text zaehlt
-als einer. So liest `stock` Produktnamen fuer eine Liste von Bestellungen, `order` ruft nur `lookup.ts` auf:
+als einer. So liest `product` Namen fuer eine Liste von Bestellungen, `order` ruft nur `lookup.ts` auf:
 
 ```ts
-// stock/repository.ts
+// product/repository.ts
 const NAMES = 'SELECT id, name FROM product WHERE id IN (SELECT value FROM json_each(?1))';
 
 export const findNames = async (
@@ -98,7 +98,7 @@ export const findNames = async (
 ```
 
 ```ts
-// stock/lookup.ts
+// product/lookup.ts
 /** For other areas; their access has checked who may see the answer. */
 export const productNames = (
     db: D1Database,

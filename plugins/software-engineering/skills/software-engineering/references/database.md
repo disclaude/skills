@@ -20,9 +20,21 @@ CREATE TABLE sales.order_item (
 CREATE INDEX order_item_order_idx ON sales.order_item (order_id);
 ```
 
-**1. Leg je Fachgebiet ein Schema an und nenn Tabellen immer mit Schema.**
+**1. Gib jedem Fachgebiet genau ein eigenes Schema, auch fuer eine einzige Tabelle, und nenn Tabellen immer mit
+Schema.** So erkennt der Architekturtest schon am Schema, wer fremde Tabellen liest, siehe Regel 8 in
+[backend-layers](backend-layers.md). Schema und Tabelle heissen verschieden.
+
+| Fachgebiet | Schema | Darin |
+|---|---|---|
+| Bestellung, `order` | `sales` | `sales.customer_order`, `sales.order_item` |
+| Reklamation, `complaint` | `service` | `service.complaint` |
+| Produkt, `product` | `catalog` | `catalog.product` |
+| Lager, `stock` | `stock` | nur Bestand und Reservierungen |
+
 Beispiel: `sales.order_item`, auch in Abfragen und Migrationen.
-Pruefung: Ein Test liest den Katalog und findet keine Fachtabelle in `public`.
+Preis: Auch ein kleines Fachgebiet braucht eine Zeile mehr in Migration und Architekturtest.
+Pruefung: Ein Test liest den Katalog und findet keine Fachtabelle in `public`. Dass kein Schema zwei Fachgebieten
+gehoert, prueft das Review.
 
 **2. Nimm UUIDv7 als Schluessel und lass die Datenbank ihn erzeugen.**
 Beispiel: `DEFAULT uuidv7()`. Die Anwendung liest ihn mit `RETURNING` zurueck.
@@ -61,7 +73,7 @@ Bestellung mit zwei Positionen und findet drei Eintraege. Einer stellt die Uhr e
 findet keinen mehr.
 
 **7. Fuehr Historie nur, wo jemand sie braucht, und dann unveraenderlich.**
-Beispiel: `sales.price_history` lehnt `UPDATE` und `DELETE` per Trigger ab. Die Merkliste hat keine.
+Beispiel: `catalog.price_history` lehnt `UPDATE` und `DELETE` per Trigger ab. Die Merkliste hat keine.
 Ausnahme: Ist eine Loeschfrist abgelaufen, loescht der Loeschjob auch die Historie, ueber einen eigenen,
 protokollierten Weg, etwa eine Datenbankrolle, die nur er nutzt. Die Anwendung kann es nie.
 Pruefung: Ein Test vergleicht die Spalten der Verlaufstabelle mit denen der Tabelle. Ein zweiter loescht als
@@ -118,7 +130,7 @@ Pruefung: Ein Test findet die sechs Felder auf der obersten Ebene der Antwort.
 
 Die Regeln 4 bis 11 gelten. Anders ist:
 
-- Es gibt keine Schemas und keine eingebaute UUIDv7. Der Schluessel kommt aus der Anwendung, im Worker aus einem kleinen
+- Es gibt keine Schemas, fremde Tabellen findet hier nur das Review. Es gibt auch keine eingebaute UUIDv7. Der Schluessel kommt aus der Anwendung, im Worker aus einem kleinen
   Helfer mit eigenem Test. Die Zeit bekommt er als Parameter.
   Beispiel: `const id = newId(now)` in `repository.ts`.
 - Den Kopf aus Regel 3 setzt das Repository, denn ein schreibender Trigger kostet zusaetzliche Zeilen.
