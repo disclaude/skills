@@ -43,13 +43,18 @@ linters:
         - {pattern: '^fmt\.Print(f|ln)?$', msg: "log/slog or a given io.Writer"}
         - {pattern: '^http\.(Get|Head|Post|PostForm|DefaultClient)$', msg: "no timeout; take a *http.Client"}
         - {pattern: '^time\.Sleep$', msg: "wait for an event, set the clock in a test"}
+        - {pattern: '^time\.(Now|Since|Until)$', msg: "take the time from the given clock"}
         - {pattern: '^(postgres\.)?(DB|Tx)\.(Exec|Query)Context$', msg: "Jet builds the statement"}
   exclusions:
     rules:
       - {path: '_test\.go', linters: [forbidigo], text: Jet builds}
+      - {path: '_test\.go|^cmd/', linters: [forbidigo], text: given clock}
 formatters:
   enable: [gofmt, goimports]
 ```
+
+`time.Since` und `time.Until` lesen die Uhr ebenfalls. Mit der uebergebenen Uhr heisst es `now().Sub(began)`. `cmd/` ist
+ausgenommen, weil der Start dort `time.Now` uebergibt. Tests sind es, weil sie echte Dauern und Obergrenzen messen.
 
 Bekommt ein fremder Dienst einen Client, nimm dessen Paket in `http` aus und verbiete die Bibliothek des Anbieters
 ueberall sonst. Oeffnet ein eigenes Paket SQLite, nimm es in `database` aus.

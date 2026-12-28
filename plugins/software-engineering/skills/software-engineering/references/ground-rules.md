@@ -12,6 +12,8 @@ Pruefung: Review, in TypeScript der Linter mit `no-param-reassign` und der Compi
 
 **3. Mach Datentypen unveraenderlich, eine Aenderung ist eine Kopie.**
 Beispiel: Java `record`, TypeScript `readonly`, Swift `struct` mit `let`.
+Ein Objekt, dessen Aufgabe der Zustand ist, darf sich aendern, aber nur selbst. Von aussen ist es nur lesbar.
+Beispiel: `OrdersModel` in Swift mit `private(set)`.
 Pruefung: Der Compiler, sobald der Typ so gebaut ist. In TypeScript verlangt der Linter `readonly` an jedem Feld.
 
 **4. Gib Listen unveraenderlich nach aussen, veraenderlich sind sie nur lokal beim Aufbau.**
@@ -20,11 +22,14 @@ Pruefung: Review der Rueckgabetypen, in TypeScript der Linter.
 
 **5. Schreib fehlende Werte in den Typ, gib nie `null` zurueck.**
 Beispiel: Java `Optional<Order>`, Go `(Order, bool)`, TypeScript `Order | undefined`.
+`null` ist nur an der Grenze erlaubt, in JSON und Datenbank. Der Code uebersetzt es dort sofort.
+Beispiel: `"field": null` in der Fehlerantwort, siehe Regel 6 in [interface](interface.md).
 Pruefung: Der Compiler in Swift und in TypeScript mit `strict`, sonst Review.
 
 **6. Lass Ungueltiges sich nicht bauen: Pruefe beim Erzeugen und gib Fachwerten eigene Typen.**
 Beispiel: `Email.parse(input)` liefert eine `Email` oder einen Fehler. Danach prueft niemand mehr.
-Pruefung: Ein Test je ungueltiger Eingabe.
+Pruefung: Im Backend ein Test je ungueltiger Eingabe durch die Schnittstelle, kein Unit-Test fuer `Email.parse`, siehe
+Regeln 1 und 2 in [tests](tests.md). Ausserhalb des Backends gilt Regel 2 dort.
 
 **7. Bilde Zustaende als Union oder Enum ab und behandle jeden Fall.**
 Beispiel: `loading`, `error` und `ready` statt `isLoading` und `isError`.
@@ -37,7 +42,8 @@ ergaenzen: Jede Stelle folgt von selbst oder wird rot.
 
 **8. Halte keinen globalen veraenderlichen Zustand, gib Abhaengigkeiten von aussen hinein.**
 Beispiel: Uhr und Datenbank kommen ueber den Konstruktor, kein `now()` mitten im Code.
-Pruefung: Review.
+Pruefung: Linter oder Architekturtest sperrt das direkte Lesen der Uhr, ausser dort, wo sie uebergeben wird. Der Rest
+ist Review.
 
 **9. Behandle Sonderfaelle zuerst und verschachtele wenig.**
 Beispiel: `if (order.isShipped()) { return …; }` steht am Anfang der Methode.
