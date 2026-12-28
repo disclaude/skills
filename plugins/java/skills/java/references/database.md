@@ -36,6 +36,9 @@ Nimm [`Database`](../templates/src/main/java/example/acme/shop/database/Database
 - Starte in `run` keinen Thread und kein `CompletableFuture`: Dort ist keine Transaktion offen, `write()` wirft.
 - Ein innerer Vorgang schliesst sich an, dann zaehlt der `actor` des aeusseren. `transaction(…)` von jOOQ selbst wuerde
   in der offenen Transaktion einen Savepoint setzen. Ruf es nur in `Database` auf.
+- Braucht ein Vorgang mittendrin einen fremden Dienst (`transactions` 1), ruft er `run` zweimal auf und den Dienst
+  dazwischen. Ruf ihn nie aus einem anderen Vorgang auf: Beide `run` schloessen sich dort still an.
+- Mehrere Zeilen sperrst du mit `.orderBy(PRODUCT.ID).forUpdate()`, nie in einer Schleife (`transactions` 3).
 - `shop.actor` lesen die Trigger aus `templates/header.sql` und `templates/deletion.sql` in `software-engineering`.
   Wohin die Dateien kommen und was ohne Kopf entfaellt, steht unter Vorlagen in [SKILL](../SKILL.md).
 

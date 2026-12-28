@@ -26,8 +26,18 @@ public ChangeAddressResult execute(
 nur eine Funktion, die alles darin zusammen ausfuehrt.
 Beispiel: `transactions.run(actor, …)`. Der Ausloeser `actor` geht an den Trigger aus Regel 3 in
 [database](database.md). Ein Repository oeffnet nie selbst eine Transaktion.
+Ausnahme: Braucht ein Vorgang mittendrin die Antwort eines fremden Dienstes, sind es zwei Transaktionen mit dem Aufruf
+dazwischen. Die erste speichert den Stand als offen, die zweite das Ergebnis, wenn er dann noch offen ist.
+Beispiel: Die Zahlung steht als `pending` in der Datenbank. Ihre Kennung ist der Schluessel fuer den Zahlungsdienst,
+siehe Regel 5 in [external-services](external-services.md). Nach der Antwort steht sie auf `paid` oder `declined`.
+Bricht es dazwischen ab, fragt ein Job bei alten offenen Zahlungen mit dem Schluessel nach. Kennt der Dienst ihn nicht,
+schickt der Job die Zahlung mit demselben Schluessel noch einmal. „Zahlung laeuft“ ist ein eigener Zustand der
+Oberflaeche, siehe Regel 7 in [use-cases](use-cases.md).
+Ein solcher Vorgang laeuft nie in einem anderen (Regel 8), sonst stuende der Aufruf doch in einer offenen Transaktion.
+Ist die Antwort unwichtig, etwa bei einer Mail, bleibt es bei einer Transaktion und der Ausgangstabelle aus Regel 4.
 Pruefung: Architekturtest: Nur Vorgaenge rufen `run` auf. Ein Test bricht mittendrin ab und findet nichts
-gespeichert.
+gespeichert. Bei zwei Transaktionen bricht einer nach dem Aufruf ab: Der Job traegt das Ergebnis nach, und es gibt eine
+Zahlung.
 
 **2. Verlang die gelesene Version und lehn eine veraltete ab, wenn der Vorgang etwas ueberschreibt, das der Nutzer
 gesehen haben muss.** Das betrifft nur Zeilen, die mehr als eine Person aendern darf, siehe Regel 3 in
@@ -41,7 +51,11 @@ Pruefung: Ein Test speichert zweimal mit derselben Version.
 **3. Sperr in fester Reihenfolge, das Ganze zuerst.**
 Beispiel: Erst die Bestellung, dann ihre Positionen. Wer nur eine Position aendert, sperrt trotzdem zuerst die
 Bestellung.
-Pruefung: Review. Die Reihenfolge steht einmal je Fachgebiet am Repository.
+Mehrere gleichartige Zeilen sperrst du nach Kennung sortiert, ueber Fachgebiete zuerst die des aufrufenden.
+Beispiel: Zwei Bestellungen wollen Tasse und Teller, eine in umgekehrter Reihenfolge. Beide sperren zuerst die Tasse.
+Ohne Sortierung wartet jede auf die andere, und PostgreSQL bricht eine ab.
+Pruefung: Review. Die Reihenfolge steht einmal je Fachgebiet am Repository. Ein Test haelt den Teller gesperrt, startet
+die Bestellung, die mit ihm beginnt, dann die andere. Ohne Sortierung ist er rot.
 
 **4. Ruf in einer offenen Transaktion nichts ueber das Netz auf.** Lade Dateien vorher hoch und schreib Mails in
 eine Ausgangstabelle.
@@ -55,7 +69,11 @@ Bei Zeitraeumen nimm `EXCLUDE` und sperr vorher das Ganze, sonst koennen gleichz
 enden.
 Beispiel: Lieferfenster eines Fahrzeugs ueberschneiden sich nie. Der Vorgang sperrt das Fahrzeug, dann greift
 `EXCLUDE USING gist (vehicle_id WITH =, tstzrange(starts_at, ends_at) WITH &&)`, mit der Erweiterung `btree_gist`.
-Pruefung: Ein Test fuer Gleichzeitigkeit, siehe Regel 5 in [tests](tests.md).
+„Hoechstens N“ kann kein Index. Sperr das Ganze und zaehl danach in einer eigenen Abfrage. Zaehlt dieselbe Abfrage, die
+sperrt, sieht sie nach dem Warten noch den alten Stand.
+Beispiel: Ein Kunde hat hoechstens fuenf offene Bestellungen. Der Vorgang sperrt den Kunden, zaehlt und fuegt ein.
+Pruefung: Ein Test fuer Gleichzeitigkeit, siehe Regel 5 in [tests](tests.md). Bei „hoechstens N“ kommen zwei
+Bestellungen gleichzeitig zu vier offenen dazu, ohne Sperre sind es danach sechs.
 
 **6. Raeum verwaiste Dateien mit einem Job auf.** Sie entstehen, wenn das Speichern nach dem Hochladen
 scheitert.
@@ -117,6 +135,11 @@ Pruefung: Der Test mit zwei gleichzeitigen Versuchen wird ohne `IMMEDIATE` rot.
   Bedingung im Schreibbefehl sichert die Aenderung ab.
   Beispiel: `UPDATE … SET status = 'cancelled' WHERE id = ? AND status = ?` mit dem gelesenen Status. Aendert es keine
   Zeile, war eine andere Anfrage schneller. Verlangt Regel 2 die Version, heisst die Bedingung `row_version = ?`.
+- Die Ausnahme aus Regel 1 sind hier zwei `batch` mit dem Aufruf dazwischen.
+- „Hoechstens N“ aus Regel 5 zaehlt der Schreibbefehl selbst. Aendert er keine Zeile, ist die Grenze erreicht.
+  Beispiel: `INSERT INTO customer_order … SELECT … WHERE (SELECT count(*) FROM customer_order WHERE …) < 5`
+  Im `batch` steht er zuletzt, denn er aendert die Zahl. Die Mail davor traegt dieselbe Bedingung, und ihr
+  Fremdschluessel ist `DEFERRABLE INITIALLY DEFERRED`, weil es die Bestellung da noch nicht gibt.
 - Mehrere Schreibbefehle gehoeren gemeinsam in einen `batch`. Null Zeilen brechen ihn nicht ab, deshalb tragen alle
   Befehle darin dieselbe Bedingung.
 - Der Befehl, der die Version hebt, steht zuletzt. Steht er vorn, treffen die Befehle dahinter nichts mehr, und die

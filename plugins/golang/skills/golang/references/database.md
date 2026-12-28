@@ -48,6 +48,9 @@ func (d *DB) Write(
   siehe Vorlagen in [SKILL](../SKILL.md). Sie lehnen Schreiben ohne Ausloeser ab, so faellt auch ein
   `INSERT … RETURNING` ueber `DB` auf.
 - Lies in `change` nur ueber `tx`. Ueber `db` siehst du den eigenen Stand nicht und brauchst eine zweite Verbindung.
+- Braucht ein Vorgang mittendrin einen fremden Dienst (`transactions` 1), ruft er `Write` zweimal auf und den Dienst
+  dazwischen. Ruf ihn nie im `change` eines anderen Vorgangs auf.
+- Mehrere Zeilen sperrst du mit `ORDER_BY(products.ID).FOR(jet.UPDATE())`, nie in einer Schleife (`transactions` 3).
 - Oeffne den Pool mit `pgxpool` und gib ihn mit `stdlib.OpenDBFromPool` an Jet. Grenzen stehen am `pgxpool`, nicht mit
   `SetMaxOpenConns`.
 
