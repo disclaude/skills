@@ -67,7 +67,8 @@ zeigt das Formular ohne Aenderung von selbst den neuen Serverstand.
     }, saved => {
         setDraft(own => own !== undefined && own.version < saved ? undefined : own);
     });
-    const isSending = (): boolean => props.content.save.kind === 'sending';
+    const isLocked = (): boolean =>
+        props.content.save.kind === 'sending' || props.content.isSignedOut;
     const shown = (): Draft => {
         const { address, version } = props.content;
         return draft() ?? { address, begun: address, version };
@@ -85,7 +86,8 @@ zeigt das Formular ohne Aenderung von selbst den neuen Serverstand.
     };
 ```
 
-- Das Feld zeigt `value={shown().address.street}`, `onInput` ruft `edit`, das Absenden meldet Text und Version.
+- Das Feld zeigt `value={textOf('street')}`, `onInput` ruft `edit`, das Absenden meldet Text und Version. `textOf` ist
+  `shown().address.street`, nur nach 401 nicht immer, siehe Regel 10 in [queries](queries.md).
 - Wer den Text zuruecknimmt, hat keinen Entwurf mehr. Verglichen wird mit `begun`, nicht mit dem neuen Serverstand.
 - `saved` traegt die neue Version und beendet den Entwurf fuer immer. Ein Effekt ist hier richtig, weil er nur loescht.
 - „Neuen Stand uebernehmen“ ist `setDraft(undefined)` und meldet `{ type: 'discard' }`. „Meine Eingabe behalten“ setzt
@@ -93,7 +95,7 @@ zeigt das Formular ohne Aenderung von selbst den neuen Serverstand.
 - `content.isUnread` zeigt neben der Eingabe, dass der neue Stand noch fehlt (`ui-forms` 13). „Erneut versuchen“ setzt
   den Fokus auf die Ueberschrift und meldet `{ type: 'readAgain' }` mit Text und Version wie das Absenden.
 - Sperr waehrend des Sendens die Felder mit `readonly` und die Knoepfe mit `aria-disabled`, und pruef im Handler
-  `isSending`. `<fieldset disabled>` und `disabled` nehmen dem Knopf den Fokus.
+  `isLocked`. `<fieldset disabled>` und `disabled` nehmen dem Knopf den Fokus.
 - Nimm nicht `createSignal(() => props.content.address)`. Ein solches Signal springt bei jedem neuen Stand zurueck und
   loescht die Eingabe.
 

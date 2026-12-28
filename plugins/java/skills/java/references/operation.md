@@ -64,12 +64,18 @@ public record Order(
     public OrderId id() {
         return new OrderId(versioned.id());
     }
+
+    /** Asks the rule of the use case, for the button in the browser. */
+    public boolean canCancel() {
+        return CancellationRules.refusal(this).isEmpty();
+    }
 ```
 
 ```java
 record OrderAnswer(
         @JsonUnwrapped Versioned versioned,
         String status,
+        boolean canCancel,
         Optional<String> reference
 ) {
 ```

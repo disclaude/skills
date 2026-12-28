@@ -76,6 +76,8 @@ Fehlergrenze findet der Linter erzwungene Zugriffe.
 **11. Lass den letzten Stand mit Uhrzeit stehen, wenn ein spaeteres Lesen scheitert.** Ausnahme: Ist der Nutzer
 abgemeldet oder darf er die Daten nicht mehr sehen, verschwindet der Stand sofort.
 Beispiel: „Keine Verbindung, Stand von 14:02“. Nach 401 oder 403 steht nichts mehr da.
+403 gilt fuer den Bereich, 401 fuer die ganze Seite: Eine Antwort genuegt, und alle Bereiche nehmen ihren Stand weg.
+Stehen bleibt nur, was der Nutzer selbst getippt hat, siehe Regel 21 in [ui-forms](ui-forms.md).
 Pruefung: Review am Bild „veraltet“ und am Umgang mit 401 und 403.
 
 **12. Lass den Inhalt beim Neuladen im Hintergrund stehen, ohne Platzhalter.** Beim Seitenwechsel kommt ein sichtbarer
@@ -113,3 +115,28 @@ Beispiel: Der Server antwortet nicht. Nach acht Sekunden steht „Die Bestellung
 Ohne Netz steht es sofort da, statt dass die Seite stumm wartet.
 Pruefung: Ein Test stellt die Uhr ueber das Zeitlimit, einer meldet das Netz ab. Der Linter findet Abrufe ohne
 Zeitlimit.
+
+## Aktuell bleiben
+
+**15. Lies neu, wenn der Nutzer in den Tab zurueckkehrt und wenn das Netz wiederkommt.** Nach Zeitplan liest nur, was
+sich ohne Zutun des Nutzers aendert, und nie im verdeckten Tab.
+Beispiel: Du stornierst im zweiten Tab. Zurueck im ersten steht die Bestellung als „Storniert“ da.
+Gegenbeispiel: Die eigenen Lieferadressen aendert nur der Kunde. Sie brauchen keinen Zeitplan.
+„Zahlung laeuft“ aus Regel 1 in [transactions](transactions.md) fragt alle drei Sekunden nach, bis die Zahlung
+entschieden ist, hoechstens vierzigmal. Danach steht dort „Das dauert laenger als sonst“ mit „Noch einmal nachsehen“.
+Gezaehlt wird das Nachfragen, nicht die Zeit. So verbraucht ein verdeckter Tab nichts davon.
+In einer nativen App steht die sichtbare Szene an der Stelle des Tabs.
+Pruefung: Ein Test verdeckt die Seite, stellt die Uhr vor und zaehlt keine Abfrage. Sichtbar kommt sofort eine. Einer
+laesst die Zahlung offen und zaehlt vierzig.
+
+**16. Sag dem Nutzer, wenn das Backend neuer ist als die Seite, und lade nie von selbst neu.** Jede Antwort nennt die
+Version des Backends, siehe Regel 14 in [interface](interface.md). Die Seite kennt ihre eigene aus dem Bau.
+Beispiel: Die Seite ist 1.9.0, eine Antwort nennt 1.10.0. Oben steht „Neue Version verfuegbar“ mit „Neu laden“. Mit
+getipptem Text fragt der Browser vorher nach, siehe Regel 18 in [ui-forms](ui-forms.md).
+Verglichen wird nach Zahlen, nicht als Text. Nach einem Rueckweg ist das Backend aelter, dann steht dort nichts.
+Die HTML-Datei bekommt `Cache-Control: no-cache`. Sonst laedt der Browser die alte Seite noch einmal, und der Hinweis
+bleibt.
+In einer nativen App entfaellt die Regel, sie hat eigene Versionen. Dort gilt die Mindestversion aus Regel 13 in
+[interface](interface.md).
+Pruefung: Ein Test vergleicht 1.10.0 mit 1.9.0 in beide Richtungen. Einer antwortet erst mit einer neueren, dann mit
+einer aelteren Version und sieht den Hinweis kommen und gehen.

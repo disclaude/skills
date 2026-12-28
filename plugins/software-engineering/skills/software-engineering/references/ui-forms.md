@@ -152,3 +152,35 @@ Pruefung: Ein Bausteintest sieht beide Meldungen.
 die Geste „Zurueck“ nicht abfragen laesst.** Regel 19 entfaellt dort: Das Modell weiss selbst, ob es einen Entwurf gibt.
 Beispiel: Das Blatt „Lieferadresse“ geht mit getipptem Text nur ueber „Abbrechen“ zu, und das fragt nach.
 Pruefung: Review. Das Blatt mit Entwurf nach unten ziehen, es bleibt offen.
+
+## Abgelaufene Sitzung
+
+**21. Behalt den getippten Text, wenn die Sitzung ablaeuft, und zeig daneben nichts mehr vom Server.** Das gilt bei 401
+auf das Speichern und auf jedes Lesen dazwischen.
+
+| Nach 401 | |
+|---|---|
+| geaenderte Felder | stehen mit ihrem Text da, gesperrt |
+| Felder, die noch dem Serverstand gleichen | sind leer, bis die Sitzung wieder da ist |
+| Konflikt, Meldungen, alle anderen Bereiche | verschwinden |
+| Anmeldung | oeffnet sich als Dialog darueber |
+
+Der Entwurf merkt sich weiter Text und Version vom Anfang, er zeigt sie nur nicht. Ein geaendertes Feld zeigt den ganzen
+Text, auch das, was der Nutzer davon stehen liess. Ohne geaendertes Feld verschwindet das Formular mit.
+
+| Es meldet sich an | Folge |
+|---|---|
+| dieselbe Person | Die Seite liest neu. Ein angefangenes Speichern geht mit demselben Text, derselben Version und derselben Kennung noch einmal hinaus. |
+| jemand anderes | Der Text ist weg, die Seite laedt neu, ohne zu fragen. Gesendet wird nichts. |
+
+Beispiel: Du schreibst „Hafenstrasse 2“, die Sitzung laeuft ab, du drueckst „Speichern“. „Koeln“ im Feld „Ort“
+verschwindet, deine Strasse bleibt. Nach der Anmeldung ist sie gespeichert, und „Koeln“ steht wieder da. Hat inzwischen
+ein Kollege gespeichert, ist es ein Konflikt nach Regel 11.
+Die Seite merkt sich dafuer, wer angemeldet war, und fragt nach der Anmeldung zuerst danach. Wer den Text nicht mehr
+will, verwirft ihn im Dialog, das wirkt wie die zweite Zeile. Fuehrt die Anmeldung auf eine fremde Seite, oeffnet sie
+sich in einem neuen Tab, sonst ginge der Text verloren.
+Eine Aktion ohne Text wiederholt der Nutzer selbst, etwa „Stornieren“. 403 ist keine abgelaufene Sitzung: Beim Speichern
+bleibt es eine Ablehnung nach Regel 8, beim Lesen verschwindet alles, auch der Text.
+Pruefung: Tests durch den Container. Einer laesst die Sitzung ablaufen und speichert: Vom Serverstand steht nichts mehr
+im Dokument, nach der Anmeldung steht der Text auf dem Server. Bei einem meldet sich jemand anderes an: Der Text ist
+weg, der Server unveraendert. Einer laesst nur ein Lesen mit 401 scheitern.

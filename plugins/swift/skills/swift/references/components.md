@@ -120,7 +120,7 @@ Pruefung: Review.
 ```swift
     private var street: Binding<String> {
         Binding(
-            get: { form.shown.street },
+            get: { form.visible.street },
             set: { onAction(.edit(Address(street: $0, city: form.shown.city))) }
         )
     }

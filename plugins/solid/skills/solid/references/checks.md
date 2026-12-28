@@ -52,8 +52,8 @@ Werkzeug ist Vitest mit `happy-dom`, siehe [`vitest.config.ts`](../templates/vit
 
 ## Tests durch den Container
 
-Den Server und seine Stoerungen beschreibt `checks` „Tests“ 4 im Skill `typescript`. Er dient nur den sechs Faellen aus
-`tests-ui` 4, jeder andere Test durch den Container laeuft gegen das echte Backend.
+Den Server und seine Stoerungen beschreibt `checks` „Tests“ 4 im Skill `typescript`. Er dient nur den sieben Faellen
+aus `tests-ui` 4, jeder andere Test durch den Container laeuft gegen das echte Backend.
 
 - Zeichne den Container in einem Router mit `createMemoryHistory({ initialEntries: [path] })`. Die Hilfe dafuer liegt in
   `src/routes/-test-page.tsx`, dort behandelt sie der Linter als Container.

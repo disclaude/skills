@@ -51,7 +51,7 @@ Ein bestehendes Repo bleibt bei seiner UI-Bibliothek, etwa Mantine. Misch keine 
 | Thema | Datei | Lesen bei |
 |---|---|---|
 | **Bausteine** | [`references/components.md`](references/components.md) | Komponente, Zustand, Liste, Formular, Effekt, Dialog, Link, Fokus |
-| **Daten** | [`references/queries.md`](references/queries.md) | Container, Abfrage, Speichern, Route, Fehlergrenze |
+| **Daten** | [`references/queries.md`](references/queries.md) | Container, Abfrage, Speichern, Route, Fehlergrenze, 401, Neuladen, neue Version |
 | **Pruefung** | [`references/checks.md`](references/checks.md) | neuem Projekt, ESLint, Bausteintest, Katalog, langsamer Seite |
 | **Server** | [`references/server.md`](references/server.md) | TanStack Start, `createServerFn`, Cloudflare Access |
 | **Fallen** | [`references/pitfalls.md`](references/pitfalls.md) | jeder Aenderung an React-Code |
@@ -65,7 +65,8 @@ Projekt ohne Worker.
 |---|---|
 | [`tsconfig.json`](templates/tsconfig.json) | JSX fuer React, prueft auch `.storybook/` |
 | [`vite.config.ts`](templates/vite.config.ts) | Routen aus Dateien, belegter Port bricht ab |
-| [`src/query-client.ts`](templates/src/query-client.ts) | meldet sich auch ohne Netz, ohne Wiederholungen |
+| [`src/query-client.ts`](templates/src/query-client.ts) | meldet sich auch ohne Netz, ohne Wiederholungen, raeumt nach 401 auf |
+| [`src/session/queries.ts`](templates/src/session/queries.ts) | wer angemeldet ist, Speichern nach neuer Anmeldung |
 | [`src/focus-title.ts`](templates/src/focus-title.ts) | Fokus auf die Ueberschrift, nach einem Seitenwechsel von selbst |
 | [`src/shared/plain-link/PlainLink.tsx`](templates/src/shared/plain-link/PlainLink.tsx) | echter Link ohne Router |
 | [`vitest.config.ts`](templates/vitest.config.ts) | Bausteintests in `happy-dom` |

@@ -26,8 +26,8 @@ Pruefung: Linter, `queryKey` ausserhalb von `queries.ts` ist rot.
         if (data === undefined) {
             return orders.isError ? { kind: 'error', message: FAILED } : { kind: 'loading' };
         }
-        if (data.kind === 'denied') {
-            return { kind: 'error', message: DENIED };
+        if (data.kind !== 'read') {
+            return { kind: 'error', message: data.kind === 'denied' ? DENIED : SIGNED_OUT };
         }
         const readAt = new Date(dataUpdatedAt);
         return toOrdersPage(
@@ -46,8 +46,8 @@ Pruefung: Linter, `queryKey` ausserhalb von `queries.ts` ist rot.
   Container als Zustand, den `setInterval` erneuert.
 - `isRefetchError` heisst: Der letzte Stand steht noch da.
 - Ein laufendes Neulesen haelt hier nichts auf. In Solid haengt daran alles, was mit den Daten zusammen berechnet wird.
-- 401 und 403 sind eine Antwort, kein Fehler: `queryFn` gibt `{ kind: 'denied' }` zurueck. Nur so verschwindet der alte
-  Stand.
+- 401 und 403 sind eine Antwort, kein Fehler: `queryFn` gibt `{ kind: 'signed-out' }` und `{ kind: 'denied' }` zurueck.
+  Nur so verschwindet der alte Stand.
 
 `shown` ist die Seite, die beim Blaettern stehen bleibt. Der Container merkt sich ihre Nummer, nicht ihre Daten:
 
@@ -74,7 +74,8 @@ Neulesen nach einem Konflikt teilen es sich, `run` ist `saveAddress` oder `readA
 `typescript`.
 
 ```tsx
-        mutationFn: ({ run, body }: Attempt) => run(props.id, body),
+        mutationFn: ({ run, body }: Attempt) =>
+            sendAsPerson(queryClient, () => run(props.id, body)),
         onSuccess: answer => {
             switch (answer.kind) {
                 case 'saved':
@@ -105,6 +106,7 @@ Neulesen nach einem Konflikt teilen es sich, `run` ist `saveAddress` oder `readA
 
 - `show` ruft `setQueryData`, `readAnew` ruft `invalidateQueries({ queryKey: ordersKey })`, `keep` beides. Ergibt das
   Neulesen `denied`, setzt `readAnew` den Fokus auf die Ueberschrift.
+- `sendAsPerson` faengt 401 ab, siehe Regel 11. `signed-out` kommt deshalb nie in `onSuccess` an.
 - Bei `denied` liest niemand neu.
 - Konflikt und `isUnread` liegen in eigenem Zustand, nicht in `save.data`: Das ist beim naechsten Versuch leer, und die
   Meldung waere weg (`ui-forms` 12).
@@ -163,7 +165,7 @@ nicht `window.confirm`.
 ```tsx
     const [isEdited, setIsEdited] = useState(false);
     // Without a form, after 403, there is nothing left to lose.
-    const hasEdit = isEdited && stored.data?.kind === 'read';
+    const hasEdit = isEdited && stored.data?.kind !== 'denied';
     const leaving = useBlocker({
         shouldBlockFn: () => hasEdit,
         enableBeforeUnload: hasEdit,
@@ -206,6 +208,7 @@ Pruefung: Zwei Tests nach `ui-data` 13. Ohne `newest` ist das spaete Speichern r
 - `networkMode: 'always'` schaltet das neue Lesen bei wiederkehrendem Netz ab, `refetchOnReconnect` holt es zurueck.
 - Drei Wiederholungen dauern sieben Sekunden, dazu kommt je Versuch das Zeitlimit. „Erneut versuchen“ steht auf der
   Seite.
+- Seine beiden Caches rufen `signOut` auf, sobald eine Antwort 401 meldet, siehe Regel 11.
 
 Pruefung: Ein Test mit `onlineManager.setOnline(false)`, einer mit einem Server, der nie antwortet, siehe
 [checks](checks.md).
@@ -219,3 +222,75 @@ Aenderung, in Solid nur einmal, und ergaebe je Lauf eine andere: Nach einer verl
 Bestellungen. `nextId` ruft `newId` auf, siehe `saving` 4 im Skill `typescript`. Nach dem Erfolg folgt
 `setId(nextId())`.
 Pruefung: Test nach `ui-forms` 10, der danach eine zweite Bestellung anlegt.
+
+**11. Behalt bei 401 nur den Entwurf und raeum den Cache (`ui-forms` 21).** Beides steht in
+[`session/queries.ts`](../templates/src/session/queries.ts). `signOut` ersetzt jede Antwort im Cache durch `signed-out`
+und bricht laufende Abfragen ab. `sendAsPerson` laesst das Speichern auf dieselbe Person warten und sendet dann noch
+einmal.
+
+```tsx
+    const content = stored.data?.kind === 'read'
+        ? toAddressForm(stored.data.value, { save: toState(), conflict, isUnread })
+        // The text typed so far waits for its owner. Without any, nothing is left to show.
+        : hasEdit && stored.data?.kind === 'signed-out' ? SIGNED_OUT_FORM : undefined;
+```
+
+`SIGNED_OUT_FORM` steht in `model.ts`: leere Adresse, kein Konflikt, `isSignedOut: true`. Der Katalog zeigt es als
+eigenes Bild. Das Formular bleibt dieselbe Instanz, ist gesperrt und zeigt nur Getipptes:
+
+```tsx
+    // Signed out, only typed text may show. What still equals the server's stays hidden.
+    const textOf = (field: keyof Address): string =>
+        content.isSignedOut && shown.address[field] === shown.begun[field]
+            ? ''
+            : shown.address[field];
+```
+
+Um alle Routen liegt `SessionArea`. Sie liest `sessionQuery`, merkt sich die erste Person und zeigt bei `signed-out` den
+Dialog zur Anmeldung. Danach liest sie zuerst nur `sessionQuery` neu. Erst bei derselben Person folgt
+`invalidateQueries()` fuer alles andere, sonst stuenden fremde Daten neben dem Text.
+
+```tsx
+    if (now !== undefined && person !== undefined && now !== person) {
+        return <Reload />;
+    }
+```
+
+- `Reload` ruft in einem Effekt `window.location.reload()` auf. Die Seite ist dann schon weg und mit ihr die Sperre aus
+  `useBlocker`, also fragt der Browser nicht nach.
+- Nur Formulare nutzen `sendAsPerson`. Beim Stornieren ruft der `MutationCache` `signOut` auf, wiederholt wird nichts.
+
+Pruefung: Tests nach `ui-forms` 21. Ohne den Vergleich in `untilBack` speichert der Test mit der zweiten Person den Text
+der ersten. Dass niemand nachfragt, zeigt nur ein Browser.
+
+**12. Lass Query beim Zurueckkehren neu lesen und setz `refetchInterval` nur nach `ui-data` 15.**
+`refetchOnWindowFocus` ist an und folgt `visibilitychange`, aber nur bei veralteten Daten. Setz deshalb kein
+`staleTime`. `refetchInterval` ruht im verdeckten Tab, solange `refetchIntervalInBackground` fehlt.
+
+```ts
+const EVERY_MS = 3_000;
+const MOST_LOOKS = 40;
+
+/** Counts looks, not time: a hidden tab does not look, so it does not use them up. */
+export const looksAgain = (state: QueryState<Answer<Payment>>): boolean =>
+    state.data?.kind === 'read' && state.data.value.state === 'pending'
+    && state.dataUpdateCount + state.errorUpdateCount < MOST_LOOKS;
+```
+
+- An `paymentQuery` steht `refetchInterval: ({ state }) => looksAgain(state) && EVERY_MS`.
+- Ob „Noch einmal nachsehen“ dran ist, sagt `looksAgain` mit `queryClient.getQueryState(…)`.
+
+Pruefung: Ein Test setzt `document.visibilityState`, loest `visibilitychange` aus und zaehlt die Anfragen am Server.
+
+**13. Zeig den Hinweis auf eine neue Version in einem eigenen Bereich neben den Routen (`ui-data` 16).**
+
+```tsx
+export function VersionArea(props: { readonly page: string }) {
+    const [backend, setBackend] = useState(props.page);
+    useEffect(() => onVersion(setBackend), []);
+```
+
+Er zeigt „Neue Version verfügbar“, wenn `isNewer(backend, props.page)` aus `wire/app-version.ts` im Skill `typescript`
+gilt. Die eigene Version kommt aus dem Bau: `VITE_APP_VERSION=1.9.0 vite build`, gelesen mit
+`String(import.meta.env['VITE_APP_VERSION'])`. Fehlt sie, etwa beim Entwickeln, erscheint kein Hinweis.
+Pruefung: Test mit einem Server, der erst eine neuere und dann eine aeltere Version nennt.

@@ -49,6 +49,7 @@ Heb Astro und seine Pakete gemeinsam mit `npx @astrojs/upgrade` und schreib die 
 | Container laedt | Die Datei in `src/pages/`. Nur sie liest ueber `queries.ts` Sammlungen und startet Inseln. |
 | Baustein meldet Aktion und Klick auf einen Link | Nur in der Insel. Eine `.astro`-Datei enthaelt gewoehnliche Links, der Browser folgt ihnen selbst. |
 | Vier Zustaende beim Laden | Nur in der Insel. Beim Bau ist alles da, oder der Bau scheitert. |
+| Abgelaufene Sitzung und neue Version (`ui-forms` 21, `ui-data` 16) | Entfaellt. Niemand ist angemeldet, und jeder Klick auf einen Link laedt die neue Seite. |
 | Test durch den Container mit einem HTTP-Server | Entfaellt bei einer Insel, die nur sendet. Die verlorene Antwort prueft der Browsertest gegen den echten Worker, siehe [checks](references/checks.md). |
 
 ## Details

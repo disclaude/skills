@@ -1,7 +1,7 @@
 # Speichern
 
-So setzt TypeScript `ui-data` 13 sowie `ui-forms` 4, 10, 13 und 14 aus `software-engineering` um. Die Helfer kennen kein
-Framework. Wie der Container sie nutzt, zeigt der Skill `react` oder `solid`.
+So setzt TypeScript `ui-data` 13 sowie `ui-forms` 4, 10, 13, 14 und 21 aus `software-engineering` um. Die Helfer kennen
+kein Framework. Wie der Container sie nutzt, zeigt der Skill `react` oder `solid`.
 
 **1. Lass eine spaete Antwort nie einen neueren Stand ersetzen.** `newest` steht in
 [`version.ts`](../templates/src/wire/version.ts), Query ruft es ueber `structuralSharing` auf.
@@ -13,7 +13,7 @@ export const newest = (known: unknown, next: unknown): unknown =>
 ```
 
 Die Version liest es unter `value`, denn der Cache haelt `{ kind: 'read', value }`. Eine Antwort ohne Version, etwa
-`denied`, gilt immer.
+`denied` oder `signed-out`, gilt immer.
 Pruefung: [`version.test.ts`](../templates/src/wire/version.test.ts), dazu je ein Test fuer spaetes Speichern und
 spaetes Lesen.
 
@@ -41,7 +41,8 @@ export type ConflictAnswer =
     | { readonly kind: 'saved'; readonly address: DeliveryAddress }
     | { readonly kind: 'conflict'; readonly current: DeliveryAddress }
     | { readonly kind: 'conflict-unread' }
-    | { readonly kind: 'denied' };
+    | { readonly kind: 'denied' }
+    | { readonly kind: 'signed-out' };
 ```
 
 ```ts
@@ -67,7 +68,7 @@ export const readAfterConflict = async (
 
 ```ts
         case 401:
-            return { kind: 'denied' };
+            return { kind: 'signed-out' };
         case 400:
         case 403:
         case 409: {
@@ -78,9 +79,10 @@ export const readAfterConflict = async (
         }
 ```
 
-`loadAddress` gibt `{ kind: 'read', value }` zurueck, bei 401 und 403 `{ kind: 'denied' }`, bei jedem anderen Fehler
-wirft es. `refusalSchema` liest neben `errors` auch `code: absent(z.string())`. Jedes andere 409 ist eine Ablehnung mit
-Text, 403 beim Speichern auch: Wer nicht speichern darf, darf vielleicht noch lesen.
+`loadAddress` gibt `{ kind: 'read', value }` zurueck, bei 401 `{ kind: 'signed-out' }`, bei 403 `{ kind: 'denied' }`,
+bei jedem anderen Fehler wirft es. Auch jede andere Abfrage und Aktion trennt 401 so ab. `refusalSchema` liest neben
+`errors` auch `code: absent(z.string())`. Jedes andere 409 ist eine Ablehnung mit Text, 403 beim Speichern auch: Wer
+nicht speichern darf, darf vielleicht noch lesen.
 
 | Antwort | Container |
 |---|---|
@@ -88,6 +90,7 @@ Text, 403 beim Speichern auch: Wer nicht speichern darf, darf vielleicht noch le
 | `conflict` | Er zeigt `current` neben der Eingabe. |
 | `conflict-unread` | Die Eingabe behaelt ihre alte Version. „Erneut versuchen“ ruft `readAfterConflict` mit dem Text auf, der jetzt im Feld steht. |
 | `denied` | Der alte Stand verschwindet, auch das Formular (`ui-data` 11). |
+| `signed-out` | Der Text bleibt, alles vom Server verschwindet (`ui-forms` 21). Nach der Anmeldung derselben Person sendet er noch einmal. |
 | `rejected` | Text und Formular bleiben, der Grund steht daneben. Er liest neu, und erst ein verbotenes Lesen nimmt den Stand weg. |
 
 Nimm fuer „Erneut versuchen“ nie den frueher gesendeten Text.
@@ -99,8 +102,7 @@ nur zur Rueckfrage, es geht nichts verloren.
 Pruefung: Tests durch den Container mit dem Server aus [checks](checks.md). Einer stoert nach dem Konflikt das Lesen mit
 `unavailable` und liest danach erneut. Einer verliert die Antwort auf Text mit Leerzeichen und speichert noch einmal:
 Auf dem Server steht Version 8, nicht 9, und beim Verlassen fragt niemand. Einer tippt vor „Erneut versuchen“ weiter und
-sieht den Konflikt. Gegen das echte Backend verbietet einer nur das Speichern, einer auch das Lesen,
-einer meldet den Nutzer ab.
+sieht den Konflikt. Gegen das echte Backend verbietet einer nur das Speichern, einer auch das Lesen.
 
 **4. Erzeug die Kennung eines neuen Datensatzes einmal beim Oeffnen des Formulars.** Hier liest der Container die Uhr,
 mit Begruendung an der Zeile:

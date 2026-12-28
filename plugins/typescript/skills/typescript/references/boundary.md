@@ -56,9 +56,13 @@ Feldern an, und `Response.json` verschickt sie alle.
 
 ```ts
 /** Parsing drops what the answer does not name, such as customer. */
-export const toAnswer = (order: StoredOrder, status = 200): Response =>
-    Response.json(answerSchema.parse({ ...order, note: order.note ?? null }), { status });
+export const toAnswer = (order: StoredOrder, status = 200): Response => {
+    const answer = { ...order, note: order.note ?? null, canCancel: isCancellable(order) };
+    return Response.json(answerSchema.parse(answer), { status });
+};
 ```
+
+`isCancellable` ist dieselbe Fachregel wie im Vorgang. Die Oberflaeche bekommt nur ihr Ergebnis (`interface` 10).
 
 Pruefung: Der Integrationstest vergleicht die ganze Antwort, nicht einzelne Felder.
 
@@ -158,6 +162,8 @@ Pruefung: Review. `z.coerce` an einem Suchparameter ist ein Befund.
 **7. Ruf den Server nur ueber `call` aus [`call.ts`](../templates/src/wire/call.ts) auf.** Es bricht nach acht Sekunden
 ab, auch mitten im Lesen der Antwort. `fetch` allein wartet, solange die Verbindung steht. Es nimmt `setTimeout` statt
 `AbortSignal.timeout`, damit ein Test die Uhr stellen kann.
+Es meldet auch die Version aus jeder Antwort an [`app-version.ts`](../templates/src/wire/app-version.ts) weiter.
+`isNewer` vergleicht dort nach Zahlen (`ui-data` 16), als Text waere 1.10.0 aelter als 1.9.0.
 Pruefung: Linter, `fetch(…)` ausserhalb von `call.ts` ist rot.
 
 **8. Leg einen Datensatz mit Kennung aus dem Browser in einem `batch` ohne `ON CONFLICT` an.** Eine vergebene Kennung
@@ -229,6 +235,18 @@ export const failuresSchema = z.object({
 ```
 
 Das Schema liegt in einer eigenen Datei. `read.ts` und `version.ts` importieren `zod`, und schon einer davon bringt die
-22 KB zurueck. `call.ts` und `new-id.ts` importieren nichts. Statt `.nullable()` und `.optional()` am Wert schreibst du
-`z.nullable(…)` und `z.optional(…)`.
+22 KB zurueck. `call.ts` und `new-id.ts` importieren kein Paket. Statt `.nullable()` und `.optional()` am Wert schreibst
+du `z.nullable(…)` und `z.optional(…)`.
 Pruefung: Review der Importe des Skripts.
+
+**10. Setz im Worker `App-Version` in `fetch`, hinter allen Routen (`interface` 14).** So traegt sie auch 404 und 500.
+
+```ts
+const answer = await route(request, env);
+answer.headers.set('app-version', env.APP_VERSION);
+return answer;
+```
+
+Eine Antwort aus einem weitergereichten `fetch` laesst sich nicht aendern, bau sie vorher mit `new Response(…)` neu. Die
+HTML-Datei liefert Cloudflare von selbst mit `max-age=0, must-revalidate`, das wirkt wie `no-cache`.
+Pruefung: Ein Test im Worker liest den Kopf an einer gueltigen und an einer unbekannten Adresse.

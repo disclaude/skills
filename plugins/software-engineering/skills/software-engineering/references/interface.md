@@ -63,7 +63,7 @@ Pruefung: Ein Test loest einen Fehler aus. Die Antwort enthaelt die Kennung und 
 | 200 | Normalfall, die Antwort enthaelt den neuen Stand | Bestellung gelesen oder storniert |
 | 201 | angelegt, die Antwort enthaelt das Angelegte | Bestellung aufgegeben, auch beim zweiten Versuch mit derselben Kennung |
 | 400 | unlesbar oder ungueltig | kaputte Kennung im Pfad oder im Inhalt, Menge null |
-| 401 | nicht angemeldet | Sitzung abgelaufen |
+| 401 | nicht angemeldet | Sitzung abgelaufen, die Seite behaelt nur getippten Text, siehe Regel 21 in [ui-forms](ui-forms.md) |
 | 403 | angemeldet, aber nicht erlaubt | Funktion fuer Mitarbeiter, Bestellung eines anderen Kunden |
 | 403 | aendernde Anfrage von einer anderen Seite | siehe Regel 12 in [security](security.md) |
 | 404 | gibt es nicht | Bestellung geloescht |
@@ -121,3 +121,10 @@ Mit einer App gibt es Version 3 erst, wenn das Backend eine Mindestversion verla
 Anfang an mit. Eine aeltere bekommt 400 mit „Bitte aktualisiere die App.“ und zeigt den Text wie jeden Fehler.
 Pruefung: Die Tests aus Regel 1, sonst Review. Eine Aenderung an nur einer Seite ist ein Befund, ausser bei diesen
 Schritten. Solange beide Felder gelten, hat das Backend einen Test je Feld.
+
+**14. Nenn in jeder Antwort die Version des Backends.** So merkt eine offene Seite, dass es eine neuere gibt, siehe
+Regel 16 in [ui-data](ui-data.md). Es ist die Version aus Regel 5 in [operations](operations.md).
+Beispiel: `App-Version: 1.9.0`, auch bei 401, 404 und 500.
+Seite und Backend tragen dieselbe Version, weil sie zusammen ausgeliefert werden. Kommen sie getrennt, nennt das Backend
+die neueste Version der Seite.
+Pruefung: Ein Test ruft eine gueltige und eine unbekannte Adresse auf und liest beide Male den Kopf.

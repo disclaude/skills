@@ -1,6 +1,7 @@
 # Daten
 
-> Jeder Swift-Block baut so mit Xcode 27.0 auf einem Mac. Unter Linux ist er nicht gebaut.
+> Jeder Swift-Block baut so mit Xcode 27.0 auf einem Mac. Unter Linux ist er nicht gebaut. Ausnahme ist, was zur
+> abgelaufenen Sitzung und in Regel 15 dazukam: `AddressForm` ist damit unter Linux getestet, der Rest nirgends gebaut.
 
 **1. Halt die Serverdaten eines Bereichs in genau einem `@Observable`-Modell.** Es ersetzt den Query-Cache: Es liest,
 haelt den letzten Stand, erneuert ihn und meldet jede Aenderung an die View.
@@ -115,7 +116,7 @@ lassen sie sie los.
 ```swift
     private func fail(_ failure: ShopFailure) {
         switch failure {
-        case .denied:
+        case .denied, .signedOut:
             kept.removeAll { _, _ in true }
             reading = .denied
         case .noConnection, .unreadable, .refused, .versionConflict:
@@ -151,6 +152,8 @@ struct OrdersArea: View {
     }
 }
 ```
+
+Wie das Lesen ruht, solange die Szene nicht zu sehen ist, steht in Regel 15.
 
 `.task` bricht ab, wenn die View verschwindet, und beginnt neu, wenn sie wiederkommt. Das gilt beim Wechsel des Tabs
 ueberall, beim Weiterblaettern im `NavigationStack` nur auf iPhone und iPad. Auf dem Mac laeuft die verdeckte Seite
@@ -207,6 +210,7 @@ genauen Typ. Ohne die Angabe am `do` kann er bei mehreren Aufrufen zu `any Error
 ```swift
 public enum ShopFailure: Error, Equatable, Sendable {
     case denied
+    case signedOut
     case noConnection
     case refused([FieldError])
     case versionConflict
@@ -222,7 +226,8 @@ auch bei 503:
         switch response {
         case .noConnection: throw .noConnection
         case .answered(200..<300, let body): return body
-        case .answered(401, _), .answered(403, _): throw .denied
+        case .answered(401, _): throw .signedOut
+        case .answered(403, _): throw .denied
         case .answered(_, let body):
             guard let answer = try? decoder.decode(ErrorAnswer.self, from: body) else { throw .unreadable }
             throw answer.code == "version_conflict" ? .versionConflict : .refused(answer.errors)
@@ -297,13 +302,23 @@ public struct AddressForm: Equatable, Sendable {
     public private(set) var save = SaveState.editing
     public private(set) var conflict: AddressConflict?
     public private(set) var isAskingToDiscard = false
+    public private(set) var isSignedOut = false
 
     public var shown: Address { draft?.address ?? stored.address }
+    // What the fields show. Signed out, only typed text may: what still equals the server's stays hidden.
+    public var visible: Address {
+        guard isSignedOut else { return shown }
+        let begun = draft?.begun.address ?? stored.address
+        return Address(
+            street: shown.street == begun.street ? "" : shown.street,
+            city: shown.city == begun.city ? "" : shown.city
+        )
+    }
     public var version: Int { draft?.begun.version ?? stored.version }
     public var isEdited: Bool { draft != nil }
     public var isBusy: Bool {
         if case .reading = conflict { return true }
-        return save == .sending
+        return save == .sending || isSignedOut
     }
 
     public init(stored: VersionedAddress) {
@@ -367,6 +382,17 @@ public struct AddressForm: Equatable, Sendable {
         save = .editing
     }
 
+    // The draft keeps its text and version, so that it can be sent once the same person is back.
+    public mutating func signedOut() {
+        isSignedOut = true
+        conflict = nil
+        save = .editing
+    }
+
+    public mutating func signedIn() {
+        isSignedOut = false
+    }
+
     private mutating func dropDraft() {
         draft = nil
         conflict = nil
@@ -390,10 +416,13 @@ public struct AddressForm: Equatable, Sendable {
 - Ein anderer Datensatz bekommt ein neues Modell: `let id: OrderId`, kein `var`. Der Container liegt in
   `.sheet(item:)`, das baut ihn je Kennung neu.
 
-Pruefung: Tests des Werts: Neulesen mitten in der Eingabe, zurueckgenommener Text, eigene Aktion mit und ohne fremde
-Aenderung davor, spaete Antwort, eigener Text im Konflikt, beide Auswege. Tests des Modells: ein 503 nach dem Konflikt,
-ein 503 beim Lesen danach und ein 409 nach einer verlorenen Antwort, bei dem das Lesen den eigenen Text liefert. Einer
-tippt bei 4711 und oeffnet 4712, im Modell und durch die App.
+- Bei `.signedOut` ruft das Modell `signedOut()` und merkt sich, ob es gerade speicherte (Regel 14). Ohne Entwurf
+  schliesst es das Blatt.
+
+Pruefung: Tests des Werts: Abmelden mit Entwurf, Neulesen mitten in der Eingabe, zurueckgenommener Text, eigene Aktion
+mit und ohne fremde Aenderung davor, spaete Antwort, eigener Text im Konflikt, beide Auswege. Tests des Modells: ein 503
+nach dem Konflikt, ein 503 beim Lesen danach und ein 409 nach einer verlorenen Antwort, bei dem das Lesen den eigenen
+Text liefert. Einer tippt bei 4711 und oeffnet 4712, im Modell und durch die App.
 
 **11. Stell die Aussenwelt hinter ein Protokoll in `ShopModel` und erfuell es im App-Ziel.** Das betrifft Netz,
 Keychain, Dateien und Benachrichtigungen. `OrdersClient` baut Pfad und Anfrage selbst und ist kein Protokoll.
@@ -477,3 +506,35 @@ fuer das ganze Paket vorzugeben. Teurer Text wird in einer `nonisolated` Funktio
 in `Task.detached`: Der uebernimmt den Abbruch nicht. `@unchecked Sendable` braucht einen Grund im Kommentar,
 geteilter Zustand ausserhalb eines Actors liegt in einem `Mutex`.
 Pruefung: Der Compiler im Sprachmodus 6, sonst Review.
+
+**14. Halt in einem `SessionModel` fest, wer angemeldet ist, und zeig bei `.signedOut` die Anmeldung (`ui-forms` 21).**
+Jedes Modell meldet ihm `.signedOut`, und alle anderen verwerfen ihren Stand wie in Regel 3. Nur `AddressForm` behaelt
+den Entwurf.
+
+| Es meldet sich an | Das `SessionModel` |
+|---|---|
+| dieselbe Person | laesst alle Modelle neu lesen. Das Formular ruft `signedIn()` und sendet ein angefangenes Speichern noch einmal. |
+| jemand anderes | baut alle Modelle neu. Das ersetzt das Neuladen der Seite, der Entwurf ist weg. |
+
+Die Anmeldung liegt ueber dem Blatt mit dem Formular, also haengt ihr `.sheet` an dessen Inhalt, nicht an der Seite
+darunter.
+Pruefung: Tests des Modells mit dem Ersatz am Netz: 401 auf das Speichern, dann dieselbe und dann eine andere Person.
+
+**15. Lies nur, solange die Szene sichtbar ist, und lies neu, wenn sie es wieder wird (`ui-data` 15).** `.background`
+heisst in `scenePhase`, dass die Szene nicht zu sehen ist. Der Container haengt das Lesen daran:
+
+```swift
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some View {
+        OrdersPage(content: model.content) { model.act($0) }
+            .task(id: scenePhase == .background) {
+                guard scenePhase != .background else { return }
+                await model.follow()
+            }
+    }
+```
+
+`follow()` liest sofort und danach alle fuenf Minuten, weil Bestellungen sich ohne Zutun des Nutzers aendern. Ob das
+Netz wieder da ist, meldet `NWPathMonitor` im App-Ziel hinter einem Protokoll nach Regel 11, das Modell liest dann neu.
+Pruefung: Review auf dem Geraet: App in den Hintergrund und zurueck, die Liste liest neu.

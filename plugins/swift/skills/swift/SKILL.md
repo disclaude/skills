@@ -9,9 +9,9 @@ description: 'Was in Swift und SwiftUI anders geht als in `software-engineering`
 > Alle Bloecke und Vorlagen sind mit Xcode 27.0 auf einem Mac uebersetzt und getestet. Die
 > Gegenproben schlugen an, die zu den Importen nur mit dem Schalter aus „Module“. Nicht geprueft sind der Bau unter
 > Linux, VoiceOver, gewoehnliche Knoepfe mit eingeschalteter Tastatursteuerung, Diktat, Tests durch die App auf dem Mac
-> und ein wirklich getrenntes Netz. Seitdem kamen die Sperre nach `canCancel` und Regel 11 in
-> [components](references/components.md) dazu. Anzeige-Typ und Beispiele dafuer sind unter Linux getestet, die Views auf
-> keinem Mac gebaut.
+> und ein wirklich getrenntes Netz. Seitdem kamen die Sperre nach `canCancel`, Regel 11 in
+> [components](references/components.md) und die Regeln 14 und 15 in [data](references/data.md) dazu. Anzeige-Typ,
+> Beispiele und `AddressForm` dafuer sind unter Linux getestet, Views und Modelle auf keinem Mac gebaut.
 
 Zusatz zum Skill `software-engineering`. Lies zuerst dort die Regeln zur Aufgabe, dann hier, was Swift anders macht.
 Ohne `software-engineering` ist dieser Skill unvollstaendig.
@@ -75,7 +75,7 @@ einen fehlenden Eintrag im Paket nur mit `--explicit-target-dependency-import-ch
 | Thema | Datei | Lesen bei |
 |---|---|---|
 | **Bausteine** | [`references/components.md`](references/components.md) | View, Anzeige-Typ, Aktion, Liste, Formularfeld, Rueckfrage, Knopf |
-| **Daten** | [`references/data.md`](references/data.md) | Modell, Container, Route, Codable, Nebenlaeufigkeit, Formular |
+| **Daten** | [`references/data.md`](references/data.md) | Modell, Container, Route, Codable, Nebenlaeufigkeit, Formular, 401, Neulesen |
 | **Pruefung** | [`references/checks.md`](references/checks.md) | neuem Projekt, Formatter, Linter, Test, Katalog, Bilder |
 | **Fallen** | [`references/pitfalls.md`](references/pitfalls.md) | jeder Aenderung an Swift-Code |
 

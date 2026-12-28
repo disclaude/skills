@@ -27,6 +27,8 @@
   In einem Formular, das nur sendet, nimm `defaultValue`: Das Feld behaelt den Text, und `FormData` liest ihn beim
   Absenden. Einem neuen Serverstand folgt es nicht. Wer einen vorhandenen Datensatz bearbeitet, bleibt bei `value` mit
   `onInput`.
+- Ein Kind als Funktion in `<Match>` oder `<Show>`, `{shown => <AddressForm …/>}`, kann neu entstehen, obwohl `when`
+  gesetzt bleibt. Getippter Text darin ist dann weg, siehe Regel 10 in [queries](queries.md).
 - `keyed={false}` bindet den Zustand einer Zeile an den Platz. Nach dem Umsortieren ist die falsche Zeile aufgeklappt.
 
 ## Doppelt

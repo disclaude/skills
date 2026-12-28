@@ -50,7 +50,7 @@ Das Unterscheidungsfeld heisst `kind` bei Zustaenden und Ergebnissen, `type` bei
 |---|---|---|
 | **Typen** | [`references/types.md`](references/types.md) | Union, Zustand, Ergebnis, Kennung, Beispieldaten |
 | **Grenze** | [`references/boundary.md`](references/boundary.md) | Antwort, Eingabe, Adresse, D1, neuer Datensatz, kleines Skript |
-| **Speichern** | [`references/saving.md`](references/saving.md) | Formular, Version, Konflikt, neue Kennung, spaete Antwort |
+| **Speichern** | [`references/saving.md`](references/saving.md) | Formular, Version, Konflikt, neue Kennung, spaete Antwort, abgelaufene Sitzung |
 | **Sicherheit** | [`references/security.md`](references/security.md) | im Worker: Anmeldung, Sitzung, Passwort, Anfrage von anderer Seite, Datei oder Adresse vom Nutzer |
 | **Pruefung** | [`references/checks.md`](references/checks.md) | neuem Projekt, neuer Regel, neuem Ordner, Aussehen, Test, Bestand |
 | **Fallen** | [`references/pitfalls.md`](references/pitfalls.md) | jeder Aenderung an TypeScript-Code |
@@ -72,6 +72,7 @@ Lauffaehiger Code unter [`templates/`](templates/). Kopier ihn in ein neues Proj
 | [`src/wire/read.ts`](templates/src/wire/read.ts) mit [Test](templates/src/wire/read.test.ts) | tolerantes Lesen |
 | [`src/wire/version.ts`](templates/src/wire/version.ts) mit [Test](templates/src/wire/version.test.ts) | Kopf einer Zeile (`Versioned`), Vergleich der Versionen |
 | [`src/wire/call.ts`](templates/src/wire/call.ts) | Aufruf des Servers mit Zeitlimit |
+| [`src/wire/app-version.ts`](templates/src/wire/app-version.ts) mit [Test](templates/src/wire/app-version.test.ts) | Version des Backends aus jeder Antwort, Vergleich mit der Seite |
 | [`src/wire/new-id.ts`](templates/src/wire/new-id.ts) mit [Test](templates/src/wire/new-id.test.ts) | UUIDv7 im Worker und im Browser |
 | [`src/wire/test-server.ts`](templates/src/wire/test-server.ts) | HTTP-Server fuer Tests durch den Container |
 | [`checks/package.test.ts`](templates/checks/package.test.ts) | Versionen exakt, keine Bibliothek fuer Mocks oder globalen Zustand, jede Art von Test hat einen Befehl und steht im Pruefbefehl |

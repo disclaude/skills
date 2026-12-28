@@ -54,7 +54,7 @@ und probier danach jeden Dialog mit der Tastatur im Browser. Die Doku zur instal
 | Thema | Datei | Lesen bei |
 |---|---|---|
 | **Bausteine** | [`references/components.md`](references/components.md) | Komponente, Props, Zustand, Liste, Formular, Dialog, Link, Fokus |
-| **Daten** | [`references/queries.md`](references/queries.md) | Container, Abfrage, Speichern, Schluessel |
+| **Daten** | [`references/queries.md`](references/queries.md) | Container, Abfrage, Speichern, Schluessel, 401, Neuladen, neue Version |
 | **Pruefung** | [`references/checks.md`](references/checks.md) | neuem Projekt, ESLint, Bausteintest, Katalog |
 | **Fallen** | [`references/pitfalls.md`](references/pitfalls.md) | jeder Aenderung an Solid-Code, „aktualisiert sich nicht“ |
 
@@ -67,7 +67,8 @@ Projekt ohne Worker.
 |---|---|
 | [`tsconfig.json`](templates/tsconfig.json) | JSX von `@solidjs/web`, prueft auch `.storybook/` |
 | [`vite.config.ts`](templates/vite.config.ts) | belegter Port bricht ab |
-| [`src/query-client.ts`](templates/src/query-client.ts) | meldet sich auch ohne Netz, ohne Wiederholungen |
+| [`src/query-client.ts`](templates/src/query-client.ts) | meldet sich auch ohne Netz, ohne Wiederholungen, raeumt nach 401 auf |
+| [`src/session/queries.ts`](templates/src/session/queries.ts) | wer angemeldet ist, Speichern nach neuer Anmeldung |
 | [`src/focus-title.ts`](templates/src/focus-title.ts) | Fokus auf die Ueberschrift, nach einem Seitenwechsel von selbst |
 | [`src/shared/plain-link/PlainLink.tsx`](templates/src/shared/plain-link/PlainLink.tsx) | echter Link ohne Router |
 | [`vitest.config.ts`](templates/vitest.config.ts) | Bausteintests in `happy-dom` |

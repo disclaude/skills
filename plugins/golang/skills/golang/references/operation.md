@@ -383,7 +383,18 @@ Die Antwort bettet `Versioned` ohne Tag ein, so stehen die sechs Felder im JSON 
 ```go
 type orderAnswer struct {
 	header.Versioned
-	Status order.Status `json:"status"`
+	Status    order.Status `json:"status"`
+	CanCancel bool         `json:"canCancel"`
+}
+```
+
+`canCancel` fragt dieselbe Fachregel wie der Vorgang (`interface` 10), `orderAnswerOf` ruft dafuer `Order.CanCancel`:
+
+```go
+// CanCancel reports whether cancelling would be refused, for the button in the browser.
+func (o Order) CanCancel() bool {
+	_, err := o.cancelled()
+	return err == nil
 }
 ```
 
@@ -406,6 +417,8 @@ r.Post("/orders/{id}/cancel", a.customer(a.cancelOrder))
 sechs Sekunden: Der Browser gibt nach acht auf und saehe sonst den Text zu 503 nicht. `WriteTimeout` ist laenger, sonst
 kommt die Antwort nicht mehr hinaus.
 Was `healthy` und `complete` pruefen, steht in `operations` 13, `sameSite` in [security](security.md).
+Den Kopf `App-Version` (`interface` 14) setzt eine eigene Middleware vor `sameSite` mit
+`w.Header().Set("App-Version", version)`, bevor sie weiterreicht. So tragen ihn auch 403, 404 und 500.
 
 Meldet sich ein fremder Dienst (`external-services` 12), bekommt seine Route einen dritten Adapter wie `a.signed(…)`.
 Er liest den Inhalt mit `io.ReadAll(http.MaxBytesReader(…))` und vergleicht die Signatur mit `hmac.Equal`, bevor jemand

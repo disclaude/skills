@@ -43,9 +43,9 @@ der Test sich ausdenkt.
 Pruefung: Review. Eine Antwort, die weder im Vertrag steht noch durch dieses Schema laeuft, und eine Zusicherung auf
 Reihenfolge oder Argumente der Aufrufe sind Befunde.
 
-**4. Pruef im Web einen Container gegen einen HTTP-Server von Hand nur in sechs Faellen.** Vier davon liefert ein echtes
-Backend nicht auf Zuruf, die letzten zwei pruefen allein das Verhalten der Oberflaeche. Abfragen, Abruf und Schemas
-sind echt.
+**4. Pruef im Web einen Container gegen einen HTTP-Server von Hand nur in sieben Faellen.** Vier davon liefert ein
+echtes Backend nicht auf Zuruf, die letzten drei pruefen allein das Verhalten der Oberflaeche. Abfragen, Abruf und
+Schemas sind echt.
 
 | Fall | Beispiel |
 |---|---|
@@ -55,9 +55,10 @@ sind echt.
 | kein Netz | Die Seite sagt sofort, dass sie nicht laden kann. |
 | anderer Datensatz | Du tippst bei 4711 und oeffnest 4712. Dort steht dein Text nicht. |
 | Verlassen | Du gehst mit getipptem Text zurueck. Die Seite fragt nach. |
+| Sitzung abgelaufen | Du tippst und speicherst, der Server antwortet mit 401. Nach der Anmeldung ist dein Text gespeichert. |
 
 Jeder andere Test durch den Container laeuft gegen das echte Backend.
-Pruefung: Review. Zu jedem Test mit diesem Server steht fest, welcher der sechs Faelle er ist.
+Pruefung: Review. Zu jedem Test mit diesem Server steht fest, welcher der sieben Faelle er ist.
 
 **5. Pruef in einer nativen App das Modell, das dort den Query-Cache ersetzt, mit einem Ersatz an der Netzgrenze.**
 Zugriff auf die Schnittstelle und Modell sind echt. Den Hauptweg prueft trotzdem ein Test durch die App, siehe Regel 1.

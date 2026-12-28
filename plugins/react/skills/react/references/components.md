@@ -52,7 +52,7 @@ berechnet. So zeigt das Formular ohne Aenderung von selbst den neuen Serverstand
     if (save.kind === 'saved' && draft !== undefined && draft.version < save.version) {
         setDraft(undefined);
     }
-    const isSending = save.kind === 'sending';
+    const isLocked = save.kind === 'sending' || content.isSignedOut;
     const shown = draft ?? { address, begun: address, version };
     const isBehind = conflict !== undefined && shown.version < conflict.version;
 
@@ -64,7 +64,8 @@ berechnet. So zeigt das Formular ohne Aenderung von selbst den neuen Serverstand
     };
 ```
 
-- Das Feld zeigt `value={shown.address.street}`, `onChange` ruft `edit`, das Absenden meldet Text und Version.
+- Das Feld zeigt `value={textOf('street')}`, `onChange` ruft `edit`, das Absenden meldet Text und Version. `textOf` ist
+  `shown.address.street`, nur nach 401 nicht immer, siehe Regel 11 in [queries](queries.md).
 - Wer den Text zuruecknimmt, hat keinen Entwurf mehr. Verglichen wird mit `begun`, nicht mit dem neuen Serverstand.
 - `saved` traegt die neue Version und beendet den Entwurf fuer immer. React erlaubt `setDraft` beim Zeichnen, wenn eine
   Bedingung davor steht.
@@ -73,7 +74,7 @@ berechnet. So zeigt das Formular ohne Aenderung von selbst den neuen Serverstand
 - `content.isUnread` zeigt neben der Eingabe, dass der neue Stand noch fehlt (`ui-forms` 13). „Erneut versuchen“ setzt
   den Fokus auf die Ueberschrift und meldet `{ type: 'readAgain' }` mit Text und Version wie das Absenden.
 - Sperr waehrend des Sendens die Felder mit `readOnly` und die Knoepfe mit `aria-disabled`, und pruef im Handler
-  `isSending`. `<fieldset disabled>` und `disabled` nehmen dem Knopf den Fokus.
+  `isLocked`. `<fieldset disabled>` und `disabled` nehmen dem Knopf den Fokus.
 - Nimm nicht `useState(props.content.address)`. Es liest nur beim ersten Lauf, das Formular zeigt nie einen neuen Stand.
 - Zieh den Stand auch nicht mit einem Effekt nach. Er ueberschreibt, was der Nutzer gerade tippt.
 
