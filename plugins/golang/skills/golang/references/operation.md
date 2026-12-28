@@ -463,3 +463,5 @@ func answerJSON(
   Tabelle.
 - Verpack mit `%w` und dem, was du vorhattest. Vergleich mit `errors.Is`, nie mit `==`.
 - Pruefst du mehrere Felder, sammle mit `errors.Join`. `refuse` macht aus jedem bekannten Fehler einen Eintrag.
+- In einer Liste traegt der Fehler seinen Pfad selbst, etwa `fmt.Sprintf("items[%d].quantity", i)`, in einem Typ mit
+  `path` und `Unwrap`. `refuse` liest ihn mit `errors.AsType` und nimmt ihn statt `field` aus der Tabelle.

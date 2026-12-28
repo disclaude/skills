@@ -74,6 +74,27 @@ nennen darf. Eine neue ist `orderIdSchema.parse(newId(now))`. Hat der Bestand an
 nur das Anlegen prueft `z.uuidv7()`.
 Pruefung: Der Compiler, gegen `as` der Linter mit `no-unsafe-type-assertion`.
 
+Geld ist `z.object({ amount: z.int(), currency: z.enum([…]) })`. Die Anzeige nimmt die Nachkommastellen aus einer
+eigenen Liste, nicht aus `Intl`. Das nennt fuer HUF 0 statt 2 und zeigte aus 19,99 HUF das Hundertfache:
+
+```ts
+// money.ts
+// From ISO 4217. Intl differs for some currencies, for HUF it says 0.
+const DECIMALS: Readonly<Record<Money['currency'], number>> = { EUR: 2, HUF: 2, JPY: 0, KWD: 3 };
+
+export const money = ({ amount, currency }: Money): string => {
+    const digits = DECIMALS[currency];
+    return new Intl.NumberFormat('de-DE', {
+        style: 'currency',
+        currency,
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+    }).format(amount / 10 ** digits);
+};
+```
+
+Pruefung: Der Compiler meldet eine Waehrung, die in `DECIMALS` fehlt.
+
 **5. Gib erwartete Ausgaenge als Union zurueck und wirf nur Unerwartetes.** Am Typ steht nicht, was eine Funktion wirft.
 
 ```ts

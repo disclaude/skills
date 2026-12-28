@@ -29,7 +29,7 @@ Pruefung: Ein Test liest dieselbe Liste mit fremdem Eintrag und erwartet den Feh
 ## Fehler
 
 ```json
-{"errors": [{"field": "quantity", "message": "Die Menge muss groesser als null sein."}]}
+{"errors": [{"field": "items[1].quantity", "message": "Die Menge muss groesser als null sein."}]}
 ```
 
 **5. Melde im Fachcode benannte Fehler und mach an genau einer Stelle Status und Antwort daraus.**
@@ -37,7 +37,9 @@ Beispiel: Eine Tabelle im Eingang bildet `AlreadyShipped` auf 409 ab. Kein Handl
 Pruefung: Ein Test geht alle benannten Fehler durch und findet zu jedem einen Status.
 
 **6. Gib jeder Fehlerantwort dieselbe Form: eine Liste aus Feld und fertigem Text, nie leer.** Der Client zeigt
-den Text unveraendert. Gehoert der Fehler zu keinem Feld, ist `field` `null`.
+den Text unveraendert. `field` ist der Pfad im Inhalt der Anfrage, Listen zaehlen ab 0. Gehoert der Fehler zu keinem
+Feld, ist es `null`.
+Beispiel: `items[1].quantity` ist die Menge der zweiten Position.
 Beispiel: Auch 404 liefert einen Eintrag: „Diese Bestellung gibt es nicht.“
 Pruefung: Ein Test je Status auf Form und mindestens einen Eintrag.
 
@@ -58,6 +60,7 @@ Pruefung: Ein Test loest einen Fehler aus. Die Antwort enthaelt die Kennung und 
 
 | Status | Wann | Beispiel |
 |---|---|---|
+| 200 | Normalfall, die Antwort enthaelt den neuen Stand | Bestellung gelesen oder storniert |
 | 201 | angelegt, die Antwort enthaelt das Angelegte | Bestellung aufgegeben, auch beim zweiten Versuch mit derselben Kennung |
 | 400 | unlesbar oder ungueltig | kaputte Kennung im Pfad oder im Inhalt, Menge null |
 | 401 | nicht angemeldet | Sitzung abgelaufen |
@@ -68,9 +71,13 @@ Pruefung: Ein Test loest einen Fehler aus. Die Antwort enthaelt die Kennung und 
 | 413 | Anfrage zu gross | Inhalt ueber der Obergrenze von 1 MB |
 | 429 | zu viele Anfragen, mit `Retry-After` | zu viele Fehlversuche bei der Anmeldung |
 | 503 | Zeitueberschreitung im Backend | „Das hat zu lange gedauert. Bitte versuch es noch einmal.“ |
+| 503 | Ausfall eines fremden Dienstes, ohne den es nicht weitergeht | „Der Paketdienst antwortet gerade nicht. Bitte versuch es spaeter noch einmal.“ |
 
 Ein fremder Datensatz ergibt 403, nicht 404: Die Kennungen lassen sich nicht erraten. Beim Anlegen mit einer vergebenen
 Kennung ist es immer 409, ob der Datensatz fremd ist oder nicht, siehe Regel 9 in [security](security.md).
+„Zahlung laeuft“ aus Regel 1 in [transactions](transactions.md) ist kein Fehler: 200, beim Anlegen 201, mit
+`"state": "pending"` im Inhalt. Das gilt auch, wenn der Zahlungsdienst nicht antwortet, denn die Zahlung kann trotzdem
+angekommen sein.
 Pruefung: Ein Test je Ausgang des Use Case, fuer die uebrigen Status je einer fuer die ganze Anwendung.
 
 ## Fachliche Aussagen
@@ -97,4 +104,19 @@ Regeln 10 bis 12 gelten dann zwischen Kern und Oberflaeche. Ein Architekturtest 
 kennt einen neuen Wert, bevor das Backend ihn ausliefert. Aeltere Clients fangen die Regeln 2 und 3 auf.
 Beispiel: Das Backend bekommt den Status `returned`. Derselbe Pull Request ergaenzt Schema und Beschriftung in der
 Oberflaeche.
-Pruefung: Die Tests aus Regel 1, sonst Review. Eine Aenderung an nur einer Seite ist ein Befund.
+Entfernen, Umbenennen und ein neues Pflichtfeld in der Anfrage gehen nur in Schritten. Ein offener Tab laeuft nach dem
+Deploy mit altem Code weiter, eine App monatelang. Und ein neuer Client muss auch am vorigen Backend laufen, siehe
+Regel 5 in [delivery](delivery.md), das unbekannte Felder ablehnt:
+
+| Version | Backend | Client |
+|---|---|---|
+| 1 | kennt altes und neues Feld, liefert beide, verlangt keins von beiden allein | nutzt das alte |
+| 2 | wie 1 | nutzt nur das neue |
+| 3, fruehestens | kennt nur noch das neue und verlangt es, wenn es Pflicht ist | wie 2 |
+
+Beispiel: `note` wird zu `comment`. Schickte schon der Client aus Version 1 `comment`, bekaeme er nach dem Rueckweg 400.
+Auch ein neues freiwilliges Feld schickt der Client deshalb erst eine Version, nachdem das Backend es annimmt.
+Mit einer App gibt es Version 3 erst, wenn das Backend eine Mindestversion verlangt. Die App schickt ihre Version von
+Anfang an mit. Eine aeltere bekommt 400 mit „Bitte aktualisiere die App.“ und zeigt den Text wie jeden Fehler.
+Pruefung: Die Tests aus Regel 1, sonst Review. Eine Aenderung an nur einer Seite ist ein Befund, ausser bei diesen
+Schritten. Solange beide Felder gelten, hat das Backend einen Test je Feld.

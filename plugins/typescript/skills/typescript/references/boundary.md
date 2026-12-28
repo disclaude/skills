@@ -40,6 +40,11 @@ Pruefung: Ein Schema bekommt keinen eigenen Test. Eine Antwort laeuft im Test vo
 Eingabe prueft der Integrationstest des Workers. Nur `tolerantList`, `openEnum` und `absent` haben einmal einen,
 [`read.test.ts`](../templates/src/wire/read.test.ts).
 
+Den Pfad fuer `field` in der Fehlerantwort baut Zod: `z.core.toDotPath(issue.path)` ergibt `items[1].quantity`. Ist
+`issue.path` leer, ist `field` `null`.
+`z.strictObject` lehnt auch ein Feld ab, das erst der neue Client schickt. Nimm es eine Version vorher an, siehe
+`interface` 13.
+
 **2. Mach aus `null` an der Grenze `undefined` und erst in der Antwort wieder `null`.** `JSON.stringify` laesst
 `undefined` weg, das Feld fehlt dann ganz.
 Beispiel: `absent(z.string())` liest `null` und ein fehlendes Feld. Hinaus geht `note: order.note ?? null`.

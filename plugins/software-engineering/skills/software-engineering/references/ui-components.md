@@ -67,6 +67,8 @@ Pruefung: Architekturtest oder Linter. Eine View importiert keinen API-Typ. Den 
 **6. Schreib Texte aus Daten fertig in den Anzeige-Typ, feste Woerter stehen beim Baustein.** Rohwerte gehen nicht an
 die View.
 Beispiel: `at: 'vor 5 Minuten'` kommt aus `model.ts`, „Noch keine Bestellungen“ steht im Baustein.
+Betraege schreibt eine Funktion, nur sie kennt die Nachkommastellen, siehe Regel 6 in [ground-rules](ground-rules.md).
+Beispiel: `money({ amount: 1999, currency: 'EUR' })` ergibt „19,99 €“.
 Das Wort zu einem erlaubten Wert steht einmal bei der Liste der Werte, siehe Regel 7 in [ground-rules](ground-rules.md).
 Der Baustein liest es dort.
 Beispiel: „Storniert“ steht in der Zeile und im Filter. Beide nehmen es aus der Beschriftung neben `ORDER_STATUSES`.

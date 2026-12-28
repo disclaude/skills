@@ -313,6 +313,7 @@ Reihenfolge der Abhaengigkeiten auf und gibt dem `HttpServer` die Zugaenge.
 
 Einen Inhalt liest `Json.read(context, ChangeReferenceRequest.class)`. Jedes Feld der Anfrage ist `Optional`, der
 Endpunkt macht Fachtypen daraus, sammelt alle Fehler und wirft einmal `InvalidInput`.
+In einer Liste nennt der Fehler die Zeile: `"items[" + i + "].quantity"`.
 
 In [`HttpServer`](../templates/src/main/java/example/acme/shop/api/HttpServer.java) kommen je Art von Nutzer
 ein Adapter und je Endpunkt eine Route dazu:

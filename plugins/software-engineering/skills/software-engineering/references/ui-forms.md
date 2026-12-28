@@ -61,6 +61,10 @@ Pruefung: Ein Browsertest haelt das Skript zurueck, tippt, laesst es laden und s
 **8. Zeig die Meldung des Backends am Feld, ohne Feld ueber dem Absendeknopf, und behalt die Eingaben.** Zum Text siehe
 Regel 6 in [interface](interface.md).
 Beispiel: „Diese Mailadresse gibt es schon.“ steht unter dem Mailfeld.
+Der Pfad in `field` nennt bei einer Liste auch die Zeile. Ordne die Meldung beim Eintreffen der Kennung der Zeile zu,
+dann bleibt sie bei ihr, wenn der Nutzer eine andere loescht. Kennt das Formular den Pfad nicht, steht sie ueber dem
+Absendeknopf.
+Beispiel: `items[1].quantity` steht unter der Menge der zweiten Position.
 Pruefung: Bild im Katalog mit einem Fehler am Feld und einem ohne Feld.
 
 **9. Sperr den Knopf und die Felder waehrend des Sendens.** Was jemand jetzt noch tippt, ginge mit der Antwort

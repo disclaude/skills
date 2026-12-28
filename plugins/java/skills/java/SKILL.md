@@ -47,6 +47,7 @@ Zusatz zum Skill `software-engineering`. Lies zuerst dort die Regeln zur Aufgabe
 | Benannter Fehler, Union | Je Vorgang ein `sealed interface`, je Ausgang ein `record`. Exceptions bleiben fuer Unerwartetes. |
 | Jeder Ausgang hat einen Status | Der Compiler prueft es: `switch` ueber das Ergebnis ohne `default`. |
 | Innerer Vorgang schliesst sich an | Ueber einen `ScopedValue`, ohne Parameter. Er gilt nur im selben Thread. |
+| Geld | `record Money(long amount, Currency currency)` mit `java.util.Currency`, nie `double`. Die Nachkommastellen nennt `getDefaultFractionDigits()`. |
 | Kopf einer Zeile im gemeinsamen Typ | `record Versioned` als Komponente, im JSON flach mit `@JsonUnwrapped`, nie als Basisklasse |
 | Datentypen unveraenderlich | `record`. Alle uebrigen Klassen sind `final`, geprueft von ArchUnit. |
 | Fehlender Wert | `Optional`, auch als Komponente eines gelesenen `record` und als Parameter |

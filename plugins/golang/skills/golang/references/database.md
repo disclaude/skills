@@ -71,7 +71,8 @@ config.ConnConfig.RuntimeParams["statement_timeout"] = strconv.FormatInt(longest
   (`external-services` 4 in `software-engineering`). Setz ihm darin eine kuerzere Grenze:
   `context.WithTimeout(ctx, 3*time.Second)`.
 - Laeuft nur diese kuerzere Grenze ab, melde den Ausfall als eigenen Fehler wie `ErrParcelUnavailable` und verpack die
-  Ursache mit `%v`. Mit `%w` findet `refuse` darin `context.DeadlineExceeded` und antwortet 503.
+  Ursache mit `%v`. Mit `%w` findet `refuse` darin `context.DeadlineExceeded` und antwortet mit dem
+  Text zur Zeitueberschreitung. Beide ergeben 503, aber mit eigenem Text (`interface` 9).
 
 ## Constraint als Ausgang
 

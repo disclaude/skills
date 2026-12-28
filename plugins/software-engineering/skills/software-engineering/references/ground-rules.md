@@ -28,8 +28,17 @@ Pruefung: Der Compiler in Swift und in TypeScript mit `strict`, sonst Review.
 
 **6. Lass Ungueltiges sich nicht bauen: Pruefe beim Erzeugen und gib Fachwerten eigene Typen.**
 Beispiel: `Email.parse(input)` liefert eine `Email` oder einen Fehler. Danach prueft niemand mehr.
+Geld ist ein solcher Typ: eine ganze Zahl in der kleinsten Einheit und die Waehrung, nie eine Kommazahl. Im Code, im
+JSON und in der Datenbank ist es dasselbe.
+Beispiel: 19,99 EUR sind `{"amount": 1999, "currency": "EUR"}` und die Spalten `total_amount bigint` und
+`total_currency text`.
+Wie viele Nachkommastellen eine Waehrung hat, steht in ISO 4217. Teil nie fest durch 100.
+Beispiel: `1999` sind in JPY 1999 Yen und in KWD 1,999 Dinar.
+Feiner als die kleinste Einheit wird es nur mit einer Decision im Projekt.
+Beispiel: Ein Literpreis von 1,749 EUR.
 Pruefung: Im Backend ein Test je ungueltiger Eingabe durch die Schnittstelle, kein Unit-Test fuer `Email.parse`, siehe
-Regeln 1 und 2 in [tests](tests.md). Ausserhalb des Backends gilt Regel 2 dort.
+Regeln 1 und 2 in [tests](tests.md). Ausserhalb des Backends gilt Regel 2 dort. Der
+Test der Anzeige rechnet mit EUR, JPY und KWD.
 
 **7. Bilde Zustaende als Union oder Enum ab und behandle jeden Fall.**
 Beispiel: `loading`, `error` und `ready` statt `isLoading` und `isError`.

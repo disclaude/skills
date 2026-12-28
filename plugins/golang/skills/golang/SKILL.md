@@ -43,6 +43,7 @@ Zusatz zum Skill `software-engineering`. Lies zuerst dort die Regeln zur Aufgabe
 | Unveraenderlich per Schluesselwort | Kleingeschriebene Felder, Methoden am Wert statt am Zeiger. Prueft das Review. |
 | Fehlender Wert | `(T, bool)` im Speicher, `ErrNotFound` aus dem Repository. Nie `nil, nil`. |
 | Jeder Fall einer Union | `exhaustive` im Linter, dazu ein Fehler nach dem `switch` |
+| Geld | struct aus `Amount int64` und `Currency string`, nie `float64` |
 | Gemeinsamer Typ `Versioned` | `header.Versioned`, eingebettet in Fachtyp und Antwort |
 | Zurueckgegebene Ablehnung speichert | Hier nicht: Sie ist ein Fehler, und `Write` rollt bei jedem Fehler zurueck. |
 | Interface an der Aussengrenze | Es steht beim Nutzer, nicht beim Anbieter, und hat nur dessen Methoden. |
