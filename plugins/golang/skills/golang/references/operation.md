@@ -391,7 +391,7 @@ type orderAnswer struct {
 `canCancel` fragt dieselbe Fachregel wie der Vorgang (`interface` 10), `orderAnswerOf` ruft dafuer `Order.CanCancel`:
 
 ```go
-// CanCancel reports whether cancelling would be refused, for the button in the browser.
+// CanCancel reports whether the order may be cancelled, for the button in the browser.
 func (o Order) CanCancel() bool {
 	_, err := o.cancelled()
 	return err == nil
