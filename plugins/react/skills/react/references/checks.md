@@ -116,8 +116,20 @@ Am Ende der Datei haengt der Compiler die Bilder an die Zustaende:
 Ein Baustein ohne Aktionen bekommt auch im Bild nur `content`. Ein `onAction={noop}` lehnt der Compiler dort ab.
 Ein Grundbaustein hat in `states.ts` seine Props, etwa `link: { href: '/orders/4711', children: 'Bestellung 4711' }`.
 Das Bild zeichnet `<PlainLink {...states.link} onFollow={noop} />`.
-Den Kommentar ueber einem Baustein in `shared/` (`ui-building` 10) zeigt Storybook in dieser Fassung nicht, dafuer
-braeuchte es `@storybook/addon-docs`. Er steht nur im Code.
+
+Die Story eines Bausteins in `shared/` nennt ihn als `component` und traegt das Tag `autodocs`. Dann bekommt er eine
+Doku-Seite mit dem Kommentar ueber der Komponente (`ui-building` 10) und ihren Props:
+
+```tsx
+const meta = preview.meta({
+    title: 'Grundbausteine/Link',
+    component: PlainLink,
+    tags: ['autodocs'],
+});
+```
+
+Die Seite baut `@storybook/addon-docs`, exakt in der Version von `storybook` und nur in `devDependencies`. Der Test der
+Bilder laesst sie aus.
 
 ### axe und schmale Breite
 

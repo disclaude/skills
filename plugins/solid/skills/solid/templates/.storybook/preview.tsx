@@ -1,5 +1,6 @@
 import '../src/styles/tokens.css';
 
+import addonDocs from '@storybook/addon-docs';
 import { createEffect } from 'solid-js';
 import { createJSXDecorator, definePreview } from 'storybook-solidjs-vite';
 
@@ -12,7 +13,7 @@ const themed = createJSXDecorator((Story, context) => {
 });
 
 export default definePreview({
-    addons: [],
+    addons: [addonDocs()],
     decorators: [themed],
     globalTypes: {
         theme: {

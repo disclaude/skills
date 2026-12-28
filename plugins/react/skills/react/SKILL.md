@@ -30,7 +30,7 @@ auf, was der Nutzer getan hat. Ein Effekt, der Zustand aus Props nachzieht, ist 
 | Linter | `eslint-plugin-react-hooks` und `@eslint-react/eslint-plugin` | `eslint-plugin-react`, es erlaubt ESLint 10 nicht |
 | Bausteintests | `vitest` mit `happy-dom` und `@testing-library/react` | |
 | Datum | `<input type="date">` | ein Paket fuer einen Kalender |
-| Katalog | `storybook` 11 mit `@storybook/react-vite` | |
+| Katalog | `storybook` 11 mit `@storybook/react-vite` und `@storybook/addon-docs` | eigene Seiten in MDX |
 | Bilder im Katalog pruefen | `axe-core` mit `@playwright/test`, siehe `checks` im Skill `typescript` | `@storybook/addon-a11y` |
 
 Base UI bringt Verhalten ohne Aussehen, das Aussehen kommt aus deinen Tokens. Probier nach jedem Update jeden Dialog mit

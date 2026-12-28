@@ -1,5 +1,6 @@
 import '../src/styles/tokens.css';
 
+import addonDocs from '@storybook/addon-docs';
 import { definePreview } from '@storybook/react-vite';
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
@@ -13,7 +14,7 @@ function Themed(props: { readonly theme: string; readonly children: ReactNode })
 }
 
 export default definePreview({
-    addons: [],
+    addons: [addonDocs()],
     decorators: [
         (Story, context) => (
             <Themed theme={String(context.globals['theme'])}>

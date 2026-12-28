@@ -26,7 +26,7 @@ Eine Komponente laeuft **einmal**. Danach aktualisiert sich nur, was im JSX, in 
 | Zeichnen auf dem Server | keines | TanStack Start ohne Grund in einer Decision |
 | Linter | `eslint-plugin-solid` mit `configs/v2-strict` | `configs/typescript`, es kennt Solid 2 nicht |
 | Bausteintests | `vitest` mit `happy-dom` und `@solidjs/testing-library` 1 | `latest`, das ist noch 0.8 |
-| Katalog | `storybook` 11 mit `storybook-solidjs-vite` | |
+| Katalog | `storybook` 11 mit `storybook-solidjs-vite` und `@storybook/addon-docs` | eigene Seiten in MDX |
 | Bilder im Katalog pruefen | `axe-core` mit `@playwright/test`, siehe `checks` im Skill `typescript` | `@storybook/addon-a11y` |
 
 Query, Router und Testing Library fuer Solid 2 gibt es nur als Vorabversion. Schreib sie exakt fest, etwa

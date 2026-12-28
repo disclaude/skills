@@ -6,5 +6,6 @@ export default defineMain({
         options: { builder: { viteConfigPath: '.storybook/vite.config.ts' } },
     },
     stories: ['../src/**/*.stories.tsx'],
+    addons: ['@storybook/addon-docs'],
     core: { disableTelemetry: true, disableWhatsNewNotifications: true },
 });
