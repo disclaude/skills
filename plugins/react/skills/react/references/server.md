@@ -30,34 +30,74 @@ In `vite.config.ts` steht `tanstackStart({ serverFns: { generateFunctionId: toFu
 
 Pruefung: Der Bau scheitert an jedem anderen Namen. Im Entwicklungsmodus vergibt Start eigene Kennungen.
 
-**2. Lehn in `src/server.ts` ohne den Kopf von Access alles unter `/_serverFn/` ab, was nicht `public_` ist.** Dekodier
-den Pfad vorher, Start tut es auch.
+**2. Lehn in `src/server.ts` ohne gueltiges Token von Access alles unter `/_serverFn/` ab, was nicht `public_` ist.**
+Dekodier den Pfad vorher, Start tut es auch. Das Token prueft `jose`:
 
 ```ts
-/** Closed even if nobody set up Access for the path. It does not check the token. */
+// src/access.ts
+import { env } from 'cloudflare:workers';
+import { createRemoteJWKSet, jwtVerify } from 'jose';
+
+const { ACCESS_ISSUER: issuer, ACCESS_AUDIENCE: audience } = env;
+const keys = issuer ? createRemoteJWKSet(new URL('/cdn-cgi/access/certs', issuer)) : undefined;
+
+/** Closed without settings too: jose skips a check it has no expected value for. */
+export const isFromAccess = async (token: string | null): Promise<boolean> => {
+    if (!token || !issuer || !audience || !keys) {
+        return false;
+    }
+    try {
+        await jwtVerify(token, keys, {
+            issuer,
+            audience,
+            algorithms: ['RS256'],
+            requiredClaims: ['exp'],
+        });
+        return true;
+    } catch (error) {
+        // Only the name: the error carries the claims, so the mail address of the person.
+        console.warn('Access proof rejected', error instanceof Error ? error.name : 'unknown');
+        return false;
+    }
+};
+
+// src/server.ts
+/** Closed even if nobody set up Access for the path. */
 export default createServerEntry({
-    fetch: request => {
+    fetch: async request => {
         // Start decodes the path as well, so %70rivate_ reaches the same function.
         const pathname = decodeURIComponent(new URL(request.url).pathname);
         const isPrivate = pathname.startsWith('/_serverFn/') && !pathname.startsWith('/_serverFn/public_');
-        return isPrivate && !request.headers.has(PROOF)
+        return isPrivate && !await isFromAccess(request.headers.get('cf-access-jwt-assertion'))
             ? new Response('Forbidden', { status: 403 })
             : handler.fetch(request);
     },
 });
 ```
 
-`PROOF` ist `cf-access-jwt-assertion`. Das Token ist damit noch nicht geprueft, `security` 7 also erst zum Teil
-erfuellt: Wer den Worker an Access vorbei erreicht, kommt mit einem erfundenen Kopf durch.
-
+- `ACCESS_ISSUER` ist die Adresse des Teams ohne Schraegstrich am Ende, etwa `https://acme.cloudflareaccess.com`.
+  `ACCESS_AUDIENCE` ist das „Application Audience Tag“ der Anwendung in Access. Beide stehen in der Konfiguration.
+- `jose` haelt die Schluessel zehn Minuten und holt sie bei einem unbekannten neu, hoechstens alle 30 Sekunden. Sind
+  sie nicht erreichbar, bleibt alles Private zu.
+- Nimm nicht `ctx.access`: Start reicht es nicht weiter, und mit statischen Dateien fehlt es ganz.
 - Setz in `wrangler.jsonc` ausdruecklich `"workers_dev": false` und `"preview_urls": false`. Sonst hat der Worker
   Adressen unter `workers.dev`, vor denen Access nicht von selbst steht.
 - Laesst Access nur nach der IP-Adresse durch, schickt es kein Token mit. Dann entfaellt diese Pruefung, und allein
   Access schuetzt.
 
-Pruefung: Den gebauten Server ohne den Kopf aufrufen. `/_serverFn/private_<id>`, `/_serverFn/%70rivate_<id>` und
-`/%5FserverFn/private_<id>` ergeben 403, kaputte Kodierung wie `%zz` ergibt 400. Die zwei Angaben in `wrangler.jsonc`
-prueft das Review.
+Pruefung: Ein Test ruft den gebauten Server auf. `ACCESS_ISSUER` zeigt dabei auf einen eigenen kleinen Server, der unter
+`/cdn-cgi/access/certs` einen im Test erzeugten Schluessel ausgibt.
+
+| Aufruf | Antwort |
+|---|---|
+| gueltiges Token | 200 |
+| ohne Token, auch unter `/_serverFn/%70rivate_<id>` und `/%5FserverFn/private_<id>` | 403 |
+| erfunden, fremder Schluessel, falscher Aussteller, falscher Empfaenger, abgelaufen, `alg: none` | 403 |
+| gueltiges Token, aber `ACCESS_ISSUER` oder `ACCESS_AUDIENCE` fehlt | 403 |
+| gueltiges Token, aber die Schluessel sind nicht erreichbar | 403 |
+| `public_<id>` ohne Token | 200 |
+
+`workers_dev` und `preview_urls` prueft das Review.
 
 **3. Leg in Access zuerst das Ziel `/_serverFn/private*` an, dann liefer aus.** Es gehoert in dieselbe Anwendung wie
 `/private/*`. Umgekehrt sperrst du dich aus.
@@ -76,4 +116,5 @@ export const startInstance = createStart(() => ({ requestMiddleware: [csrf] }));
 
 Beispiel: `src/start.ts` bekommt nur eine Zeile fuers Log. Ab da nimmt jede Server Function Anfragen von fremden Seiten
 an.
-Pruefung: Aufruf des gebauten Servers mit `Sec-Fetch-Site: cross-site` und dem Kopf von Access ergibt 403.
+Pruefung: Aufruf des gebauten Servers mit gueltigem Token aus dem Test zu Regel 2. `Sec-Fetch-Site: cross-site` ergibt
+403, `same-origin` ergibt 200. Ohne gueltiges Token kaeme das 403 schon von Regel 2.

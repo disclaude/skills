@@ -26,6 +26,7 @@ auf, was der Nutzer getan hat. Ein Effekt, der Zustand aus Props nachzieht, ist 
 | Formulare | `useState`, siehe [components](references/components.md) | React Hook Form |
 | Texte | Deutsch im Code | `i18next`, solange es nur eine Sprache gibt |
 | Zeichnen auf dem Server | keines | TanStack Start ohne Grund in einer Decision |
+| Nachweis von Cloudflare Access, nur mit TanStack Start | `jose` 6, exakt, siehe [server](references/server.md) | eigener Code fuer die Signatur, `ctx.access` |
 | Linter | `eslint-plugin-react-hooks` und `@eslint-react/eslint-plugin` | `eslint-plugin-react`, es erlaubt ESLint 10 nicht |
 | Bausteintests | `vitest` mit `happy-dom` und `@testing-library/react` | |
 | Datum | `<input type="date">` | ein Paket fuer einen Kalender |
