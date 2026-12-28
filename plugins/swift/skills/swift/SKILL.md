@@ -12,8 +12,8 @@ description: 'Was in Swift und SwiftUI anders geht als in `software-engineering`
 > und ein wirklich getrenntes Netz. Seitdem kamen die Sperre nach `canCancel`, Regel 11 in
 > [components](references/components.md) und die Regeln 14 und 15 in [data](references/data.md) dazu. Anzeige-Typ,
 > Beispiele und `AddressForm` dafuer sind unter Linux getestet, Views und Modelle auf keinem Mac gebaut. Ebenso wenig
-> gebaut sind Regel 12 in [components](references/components.md), „Bedienbarkeit“ in [checks](references/checks.md) und
-> die Breite 320 im Katalog.
+> gebaut sind die Regeln 12 und 13 in [components](references/components.md), „Bedienbarkeit“ in
+> [checks](references/checks.md) und die Breite 320 im Katalog.
 
 Zusatz zum Skill `software-engineering`. Lies zuerst dort die Regeln zur Aufgabe, dann hier, was Swift anders macht.
 Ohne `software-engineering` ist dieser Skill unvollstaendig.
@@ -76,7 +76,7 @@ einen fehlenden Eintrag im Paket nur mit `--explicit-target-dependency-import-ch
 
 | Thema | Datei | Lesen bei |
 |---|---|---|
-| **Bausteine** | [`references/components.md`](references/components.md) | View, Anzeige-Typ, Aktion, Liste, Formularfeld, Rueckfrage, Knopf |
+| **Bausteine** | [`references/components.md`](references/components.md) | View, Anzeige-Typ, Aktion, Liste, Formularfeld, Rueckfrage, Knopf, Auswahl mit Suche |
 | **Daten** | [`references/data.md`](references/data.md) | Modell, Container, Route, Codable, Nebenlaeufigkeit, Formular, 401, Neulesen |
 | **Pruefung** | [`references/checks.md`](references/checks.md) | neuem Projekt, Formatter, Linter, Test, Katalog, Bilder |
 | **Fallen** | [`references/pitfalls.md`](references/pitfalls.md) | jeder Aenderung an Swift-Code |

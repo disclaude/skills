@@ -76,7 +76,7 @@ haben einzelne Callbacks nach der Absicht.
 Beispiel: `OrderRow` meldet `{ type: 'cancel' }`, sein Teil `Actions` hat `onCancel`.
 Ein Baustein ohne Aktionen hat kein `onAction`.
 Beispiel: `OrderTotals` zeigt nur Betraege und bekommt nur `content`.
-Ausnahme sind Grundbausteine, siehe Regel 9.
+Ausnahme sind Grundbausteine, siehe Regel 9, und fachliche Felder, siehe Regel 2 in [ui-fields](ui-fields.md).
 Pruefung: Review der Props. Der Compiler zeigt dem Container jede neue Aktion, wenn er alle Faelle behandelt.
 
 **2. Gib einem Teil nur den Fall, fuer den es gilt.**
@@ -114,7 +114,8 @@ Pruefung: Review. Laesst sich ein Bild nur durch einen Klick zeigen, liegt der Z
 **8. Lass einen Baustein im Fachgebiet entstehen und zieh ihn erst bei der zweiten Verwendung mit gleicher Bedeutung
 nach `shared/`.**
 Beispiel: Zahlungsstatus und Lieferstatus sehen gleich aus, bedeuten aber Verschiedenes. Sie bleiben getrennt.
-Ausnahme sind Grundbausteine, siehe Regel 9.
+Ausnahme sind Grundbausteine, siehe Regel 9, und fachliche Felder wie Land oder Telefon, siehe Regel 2 in
+[ui-fields](ui-fields.md). Ihre Bedeutung ist ueberall dieselbe.
 Pruefung: Review.
 
 **9. Bau Knopf, Eingabefeld und Link als Grundbausteine und leg sie von Anfang an nach `shared/`.** Ein Grundbaustein

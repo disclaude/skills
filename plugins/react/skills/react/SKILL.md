@@ -22,7 +22,7 @@ auf, was der Nutzer getan hat. Ein Effekt, der Zustand aus Props nachzieht, ist 
 | Bauen | `vite` mit `@vitejs/plugin-react` | React Compiler, siehe [checks](references/checks.md) |
 | Daten vom Server | `@tanstack/react-query` 5 mit `useQuery` | `useEffect` mit `fetch`, `useSuspenseQuery` |
 | Adressen | `@tanstack/react-router` mit Routen als Dateien, dazu `@tanstack/router-plugin` | `react-router` |
-| Dialog, Menue, Tooltip, ab dem ersten davon | `@base-ui/react` 1, exakt | Mantine, shadcn, Radix und UI SDK in neuen Projekten |
+| Dialog, Menue, Tooltip, Auswahl mit Suche, ab dem ersten davon | `@base-ui/react` 1, exakt | Mantine, shadcn, Radix und UI SDK in neuen Projekten |
 | Formulare | `useState`, siehe [components](references/components.md) | React Hook Form |
 | Texte | Deutsch im Code | `i18next`, solange es nur eine Sprache gibt |
 | Zeichnen auf dem Server | keines | TanStack Start ohne Grund in einer Decision |
@@ -50,7 +50,7 @@ Ein bestehendes Repo bleibt bei seiner UI-Bibliothek, etwa Mantine. Misch keine 
 
 | Thema | Datei | Lesen bei |
 |---|---|---|
-| **Bausteine** | [`references/components.md`](references/components.md) | Komponente, Zustand, Liste, Formular, Effekt, Dialog, Link, Fokus |
+| **Bausteine** | [`references/components.md`](references/components.md) | Komponente, Zustand, Liste, Formular, Effekt, Dialog, Link, Fokus, Auswahl mit Suche, Datum |
 | **Daten** | [`references/queries.md`](references/queries.md) | Container, Abfrage, Speichern, Route, Fehlergrenze, 401, Neuladen, neue Version |
 | **Pruefung** | [`references/checks.md`](references/checks.md) | neuem Projekt, ESLint, Bausteintest, Katalog, langsamer Seite |
 | **Server** | [`references/server.md`](references/server.md) | TanStack Start, `createServerFn`, Cloudflare Access |

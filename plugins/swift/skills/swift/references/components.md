@@ -272,3 +272,19 @@ nicht. Die Seite sagt den Text an, sobald er sich in `content` aendert:
 nach Regel 10 auf den Titel, sag nicht dasselbe noch einmal an.
 Dieser Block ist auf keinem Mac gebaut.
 Pruefung: Ein Test der Uebersetzung liest `status` je Beispiel. Ob VoiceOver es vorliest, probiert das Review aus.
+
+**13. Nimm fuer die Felder aus `ui-fields`, was die Plattform mitbringt.**
+
+| Feld | Mittel |
+|---|---|
+| bis 5 Werte | `Picker` mit `.segmented` oder `.inline` |
+| ab 6 Werten | eigene Seite oder Blatt mit `List` und `.searchable(text:)`. Ein `Picker` hat keine Suche. |
+| Suche im Text | `localizedStandardContains`, es ignoriert Gross und Klein und Akzente |
+| Datum | `DatePicker` |
+| Telefon | `.keyboardType(.phonePad)` und `.textContentType(.telephoneNumber)`, angezeigt als `Link` auf `tel:` |
+| Datei, Foto | `.fileImporter`, `PhotosPicker` |
+| Tabelle | `Table` auf Mac und iPad, auf dem iPhone eine `List` mit einem Block je Zeile |
+
+Apple zeichnet Flaggen als Emoji. In einer App nur fuer Apple reicht es, mit `.accessibilityHidden(true)`.
+Nicht erprobt: Dafuer ist auf keinem Mac etwas gebaut.
+Pruefung: Review nur mit der Tastatur auf dem Mac und mit VoiceOver.

@@ -22,7 +22,7 @@ Eine Komponente laeuft **einmal**. Danach aktualisiert sich nur, was im JSX, in 
 | Bauen | `vite` mit `@solidjs/vite-plugin` | `vite-plugin-solid`, der alte Name |
 | Daten vom Server | `@tanstack/solid-query` 6 | `latest`, das ist noch 5 fuer Solid 1 |
 | Adressen | `@tanstack/solid-router` 2 | `latest`, das ist noch 1 fuer Solid 1 |
-| Dialog, Menue, Tooltip, ab dem ersten davon | `@ui-sdk/solid` und `@ui-sdk/core`, exakt, beide gleich | selbst gebaute Tastatur- und Fokuswege |
+| Dialog, Menue, Tooltip, Auswahl mit Suche, ab dem ersten davon | `@ui-sdk/solid` und `@ui-sdk/core`, exakt, beide gleich | selbst gebaute Tastatur- und Fokuswege |
 | Zeichnen auf dem Server | keines | TanStack Start ohne Grund in einer Decision |
 | Linter | `eslint-plugin-solid` mit `configs/v2-strict` | `configs/typescript`, es kennt Solid 2 nicht |
 | Bausteintests | `vitest` mit `happy-dom` und `@solidjs/testing-library` 1 | `latest`, das ist noch 0.8 |
@@ -53,7 +53,7 @@ und probier danach jeden Dialog mit der Tastatur im Browser. Die Doku zur instal
 
 | Thema | Datei | Lesen bei |
 |---|---|---|
-| **Bausteine** | [`references/components.md`](references/components.md) | Komponente, Props, Zustand, Liste, Formular, Dialog, Link, Fokus |
+| **Bausteine** | [`references/components.md`](references/components.md) | Komponente, Props, Zustand, Liste, Formular, Dialog, Link, Fokus, Auswahl mit Suche, Datum |
 | **Daten** | [`references/queries.md`](references/queries.md) | Container, Abfrage, Speichern, Schluessel, 401, Neuladen, neue Version |
 | **Pruefung** | [`references/checks.md`](references/checks.md) | neuem Projekt, ESLint, Bausteintest, Katalog |
 | **Fallen** | [`references/pitfalls.md`](references/pitfalls.md) | jeder Aenderung an Solid-Code, „aktualisiert sich nicht“ |

@@ -1,7 +1,7 @@
 ---
 name: software-engineering
 version: 1
-description: 'Gemeinsame Regeln fuer jede Code-Arbeit, in jeder Sprache: Schichten, Datenbank, Transaktionen, Schnittstelle und Fehler, Tests, Sicherheit, Benennung, Oberflaeche, Jobs, Logging, Auslieferung. Vor jeder Code-Aenderung laden, zusammen mit dem Skill der Sprache. Triggers auf Feature, Endpunkt, Bugfix, Refactoring, Migration, Test, Mock, Retry, neue Abhaengigkeit, Release, Login, Upload, Komponente, Formular, Storybook, neues Projekt, "wo gehoert das hin".'
+description: 'Gemeinsame Regeln fuer jede Code-Arbeit, in jeder Sprache: Schichten, Datenbank, Transaktionen, Schnittstelle und Fehler, Tests, Sicherheit, Benennung, Oberflaeche, Jobs, Logging, Auslieferung. Vor jeder Code-Aenderung laden, zusammen mit dem Skill der Sprache. Triggers auf Feature, Endpunkt, Bugfix, Refactoring, Migration, Test, Mock, Retry, neue Abhaengigkeit, Release, Login, Upload, Komponente, Formular, Dropdown, Auswahlfeld, Datumsfeld, Telefonnummer, Land, Flagge, IBAN, Tabelle, Storybook, neues Projekt, "wo gehoert das hin".'
 ---
 
 # software-engineering
@@ -42,6 +42,7 @@ Kleine Aenderungen ohne neues Verhalten brauchen keine Spec. Die Regeln hier gel
 | **Oberflaeche: einen Baustein bauen** | [`references/ui-building.md`](references/ui-building.md) | neuer oder geaenderter Komponente, Props, CSS, Knopf, Eingabefeld |
 | **Oberflaeche: Zustand und Laden** | [`references/ui-data.md`](references/ui-data.md) | Abfrage, Filter, Laden, leer, Fehler, Blaettern, spaete Antwort, Zeitlimit, Neuladen, neue Version |
 | **Oberflaeche: Formulare und Aktionen** | [`references/ui-forms.md`](references/ui-forms.md) | Formular, Speichern, Anlegen, Rueckfrage, Versionskonflikt, Verlassen, abgelaufene Sitzung |
+| **Oberflaeche: Felder und Darstellung nach Fach** | [`references/ui-fields.md`](references/ui-fields.md) | Auswahlfeld, Suche in einer Auswahl, Datum, Telefon, Land, Geld, IBAN, Person, Adresse, Status, Tabelle, Datei |
 | **Oberflaeche: Aussehen und Katalog** | [`references/ui-look.md`](references/ui-look.md) | Farbe, Abstand, Tastatur, Fokus, Link, Kontrast, Vorlesen, axe, schmale Breite, Story, Beispieldaten |
 
 Als SQL liegen der Trigger fuer wer, wann und Version in [`templates/header.sql`](templates/header.sql) und der fuer das

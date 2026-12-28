@@ -231,3 +231,55 @@ const statusOf = (state: OrdersPageState): string | undefined => {
 - An einem Feld steht das `<span role="alert">` ebenso immer da. Seine `id` nennt das Feld in `aria-describedby`.
 
 Pruefung: Bausteintest. Er wechselt von „laedt“ zu „blaettert“ und findet dasselbe Element mit neuem Text.
+
+**13. Bau eine Auswahl mit Suche (`ui-fields` 5) aus `Combobox` von Base UI.** So sieht ein `CountryField` innen aus:
+
+```tsx
+        <Combobox.Root
+            items={props.countries}
+            value={props.value ?? null}
+            onValueChange={country => props.onChange(country ?? undefined)}
+            itemToStringLabel={country => country.name}
+            isItemEqualToValue={(item, value) => item.code === value.code}
+            filter={(country, query) => isFoundBy(
+                query,
+                country.name,
+                country.code,
+            )}
+            autoHighlight
+        >
+            <label>
+                {props.label}
+                <Combobox.Input />
+            </label>
+            <Combobox.Clear aria-label={`${props.label} leeren`}>×</Combobox.Clear>
+            <Combobox.Portal>
+                <Combobox.Positioner>
+                    <Combobox.Popup>
+                        <Combobox.Empty>Keine Treffer</Combobox.Empty>
+                        <Combobox.List>
+                            {(country: Country) => (
+                                <Combobox.Item key={country.code} value={country}>
+                                    <img src={`/flags/${country.code}.svg`} alt="" />
+                                    {country.name}
+                                </Combobox.Item>
+                            )}
+                        </Combobox.List>
+                    </Combobox.Popup>
+                </Combobox.Positioner>
+            </Combobox.Portal>
+        </Combobox.Root>
+```
+
+- `filter` mit `isFoundBy` aus dem Skill `typescript`: Die eingebaute Suche kennt das Kuerzel nicht und findet auf
+  Deutsch mit „osterreich“ kein „Österreich“.
+- `Select` mit Suche heisst in der Doku von Base UI 1.10 noch „Preview“. Nimm es nicht.
+- Suche auf dem Server (`ui-fields` 6): `filteredItems` bekommt die Treffer, `items` dazu den gewaehlten Wert. Sonst
+  fehlt sein Name.
+- Mehrfachauswahl: `multiple`, das Gewaehlte zeigen `Combobox.Chips`.
+- Einen Kalender hat Base UI nicht. Nimm `<input type="date">`: Es laesst sich eintippen, oeffnet den Kalender des
+  Browsers und liefert `2027-05-03`. Der Wochentag steht als Text daneben.
+- Fuer Geld nimm ein Textfeld, nicht `NumberField`, siehe `fields` 2 im Skill `typescript`.
+
+Pruefung: Im Browser nur mit der Tastatur suchen, waehlen, abbrechen und leeren. Mit `fireEvent` in `happy-dom` ging die
+Liste nicht auf.

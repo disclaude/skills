@@ -17,6 +17,9 @@ Ausgaenge sind nur fachliche. Technische wie 401, 500 und 503 stehen nicht in de
 fremden Dienstes ist dagegen ein Ausgang, siehe Regel 6 in [external-services](external-services.md). „Inzwischen
 geaendert“ steht darin, wenn der Vorgang nach Regel 2 in [transactions](transactions.md) eine Version verlangt.
 Beispiel: Das Aendern der Adresse hat diesen Ausgang, das Stornieren nicht.
+Zeigt oder erfragt der Use Case einen Wert, den [ui-fields](ui-fields.md) nicht kennt, steht dabei, wie er aussieht und
+wonach man ihn sucht.
+Beispiel: Filiale, „Koeln Mitte (K02)“, gesucht nach Ort und Kuerzel.
 Pruefung: Review. Alle vier Felder sind beantwortet.
 
 **2. Schneide Code nach Fachgebiet, darin nach Vorgang.**

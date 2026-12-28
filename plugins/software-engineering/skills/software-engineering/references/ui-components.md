@@ -6,11 +6,12 @@
 | Seite | ordnet an | `OrdersPage` |
 | Baustein | zeigt einen Inhalt, meldet eine Aktion | `OrderRow` |
 | Teile | je ein Stueck davon | `Meta`, `Actions`, `Closed` |
+| Fachliches Feld | zeigt oder liest einen Wert nach seiner Bedeutung | `CountryField`, `MoneyField` |
 | Grundbaustein | ein Bedienelement ohne Fachgebiet | `Button`, `PlainLink` |
 
-Jede Ebene kennt nur die darunter, einen Grundbaustein duerfen alle nutzen. „View“ meint alles ausser dem Container,
-also alles, was nicht laedt. Wie du einen Baustein baust, steht in [ui-building](ui-building.md), was fuer
-Grundbausteine gilt, dort in Regel 9.
+Jede Ebene kennt nur die darunter, fachliche Felder und Grundbausteine duerfen alle darueber nutzen. „View“ meint alles
+ausser dem Container, also alles, was nicht laedt. Wie du einen Baustein baust, steht in [ui-building](ui-building.md),
+was fuer Grundbausteine gilt, dort in Regel 9. Fachliche Felder stehen in [ui-fields](ui-fields.md).
 
 ```ts
 // order/order-row/model.ts, reine Funktion vom API-Typ zum Anzeige-Typ

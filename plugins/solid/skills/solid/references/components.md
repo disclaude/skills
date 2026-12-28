@@ -233,3 +233,49 @@ const statusOf = (state: OrdersPageState): string | undefined => {
 - An einem Feld steht das `<span role="alert">` ebenso immer da. Seine `id` nennt das Feld in `aria-describedby`.
 
 Pruefung: Bausteintest. Er wechselt von „laedt“ zu „blaettert“ und findet dasselbe Element mit neuem Text.
+
+**13. Bau eine Auswahl mit Suche (`ui-fields` 5) aus `Select` mit `SelectInput` von UI SDK.** So sieht ein
+`CountryField` innen aus:
+
+```tsx
+        <Select
+            items={items()}
+            filter={(country, query) => isFoundBy(
+                query,
+                country.label,
+                country.value,
+            )}
+            value={props.value ?? null}
+            onValueChange={code => props.onChange(typeof code === 'string' ? code : undefined)}
+        >
+            <SelectLabel>{props.label}</SelectLabel>
+            <SelectTrigger><SelectValue placeholder="Bitte wählen" /></SelectTrigger>
+            <SelectClear aria-label={`${props.label} leeren`}>×</SelectClear>
+            <SelectContent>
+                <SelectInput aria-label={`${props.label} suchen`} />
+                <SelectEmpty>Keine Treffer</SelectEmpty>
+                <SelectList>
+                    <For each={props.countries} keyed={country => country.code}>
+                        {country => (
+                            <SelectItem value={country().code} label={country().name}>
+                                <img src={`/flags/${country().code}.svg`} alt="" />
+                                {country().name}
+                            </SelectItem>
+                        )}
+                    </For>
+                </SelectList>
+            </SelectContent>
+        </Select>
+```
+
+- `items()` gibt `value` und `label` je Land. So steht der Name schon da, bevor die Liste einmal offen war.
+- `filter` mit `isFoundBy` aus dem Skill `typescript`: Die eingebaute Suche findet mit „strassen“ kein „Straßen“.
+- Suche auf dem Server (`ui-fields` 6): `filter={false}`, und `itemToLabel` nennt den Namen des gewaehlten Werts, auch
+  wenn er kein Treffer ist. Die Treffer kommen aus der Abfrage im Container, nicht aus `useAsyncOptions`: Es haelt
+  Daten neben dem Query-Cache.
+- `DatePicker` liest Getipptes und hat einen Kalender. Der Wochentag steht als Text daneben.
+- `FileInput` nimmt abgelegte, eingefuegte und gewaehlte Dateien und prueft `accept` und `maxSize`. Hochladen ist deine
+  Sache.
+- Fuer Geld nimm ein Textfeld, nicht `NumberInput`, siehe `fields` 2 im Skill `typescript`.
+
+Pruefung: Im Browser nur mit der Tastatur suchen, waehlen, abbrechen und leeren.

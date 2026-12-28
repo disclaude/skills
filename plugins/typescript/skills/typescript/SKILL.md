@@ -51,6 +51,7 @@ Das Unterscheidungsfeld heisst `kind` bei Zustaenden und Ergebnissen, `type` bei
 | **Typen** | [`references/types.md`](references/types.md) | Union, Zustand, Ergebnis, Kennung, Beispieldaten |
 | **Grenze** | [`references/boundary.md`](references/boundary.md) | Antwort, Eingabe, Adresse, D1, neuer Datensatz, kleines Skript |
 | **Speichern** | [`references/saving.md`](references/saving.md) | Formular, Version, Konflikt, neue Kennung, spaete Antwort, abgelaufene Sitzung |
+| **Felder** | [`references/fields.md`](references/fields.md) | Suche in einer Auswahl, Geld, IBAN, Land, Datum, Datei hochladen |
 | **Sicherheit** | [`references/security.md`](references/security.md) | im Worker: Anmeldung, Sitzung, Passwort, Anfrage von anderer Seite, Datei oder Adresse vom Nutzer |
 | **Pruefung** | [`references/checks.md`](references/checks.md) | neuem Projekt, neuer Regel, neuem Ordner, Aussehen, Test, Bestand |
 | **Fallen** | [`references/pitfalls.md`](references/pitfalls.md) | jeder Aenderung an TypeScript-Code |
@@ -74,6 +75,9 @@ Lauffaehiger Code unter [`templates/`](templates/). Kopier ihn in ein neues Proj
 | [`src/wire/call.ts`](templates/src/wire/call.ts) | Aufruf des Servers mit Zeitlimit |
 | [`src/wire/app-version.ts`](templates/src/wire/app-version.ts) mit [Test](templates/src/wire/app-version.test.ts) | Version des Backends aus jeder Antwort, Vergleich mit der Seite |
 | [`src/wire/new-id.ts`](templates/src/wire/new-id.ts) mit [Test](templates/src/wire/new-id.test.ts) | UUIDv7 im Worker und im Browser |
+| [`src/shared/search/found-by.ts`](templates/src/shared/search/found-by.ts) mit [Test](templates/src/shared/search/found-by.test.ts) | Suche ohne Akzente, sobald es eine Auswahl gibt |
+| [`src/shared/money-field/model.ts`](templates/src/shared/money-field/model.ts) mit [Test](templates/src/shared/money-field/model.test.ts) | getippter Betrag in der kleinsten Einheit, sobald es ein Geldfeld gibt |
+| [`src/shared/iban-field/model.ts`](templates/src/shared/iban-field/model.ts) mit [Test](templates/src/shared/iban-field/model.test.ts) | IBAN pruefen und gruppieren, sobald es eine gibt |
 | [`src/wire/test-server.ts`](templates/src/wire/test-server.ts) | HTTP-Server fuer Tests durch den Container |
 | [`checks/package.test.ts`](templates/checks/package.test.ts) | Versionen exakt, keine Bibliothek fuer Mocks oder globalen Zustand, jede Art von Test hat einen Befehl und steht im Pruefbefehl |
 | [`vitest.config.ts`](templates/vitest.config.ts), [`test-env.d.ts`](templates/src/worker/test-env.d.ts) | Tests im Worker mit D1, braucht `migrations/` |
