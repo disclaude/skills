@@ -43,7 +43,7 @@ Zusatz zum Skill `software-engineering`. Lies zuerst dort die Regeln zur Aufgabe
 |---|---|
 | Felder in den Beispielen ohne Vorsatz | Private Felder beginnen mit `_`: `_orders`. Komponenten eines `record` nicht. |
 | Enum | Werte in PascalCase: `OrderStatus.Shipped` |
-| Schichten sind eigene Klassen | Sie liegen je Fachgebiet in einem Paket. Oeffentlich sind nur Zugang, Fachtypen, Ergebnisse und `…Module`, den Rest haelt der Compiler zurueck. |
+| Schichten sind eigene Klassen | Sie liegen je Fachgebiet in einem Paket. Oeffentlich sind nur Zugang, Fachtypen, Ergebnisse, `…Module` und, was ein anderes Fachgebiet braucht: ein Vorgang wie `ReleaseStockUsecase` oder ein `…Lookup`. Den Rest haelt der Compiler zurueck. |
 | Benannter Fehler, Union | Je Vorgang ein `sealed interface`, je Ausgang ein `record`. Exceptions bleiben fuer Unerwartetes. |
 | Jeder Ausgang hat einen Status | Der Compiler prueft es: `switch` ueber das Ergebnis ohne `default`. |
 | Innerer Vorgang schliesst sich an | Ueber einen `ScopedValue`, ohne Parameter. Er gilt nur im selben Thread. |

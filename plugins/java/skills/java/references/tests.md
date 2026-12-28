@@ -54,7 +54,8 @@ veraenderliches `static`, auch keine Dienste in statischen Feldern.
 **5. Ersetz einen fremden Dienst mit einem kleinen HTTP-Server im Test**, etwa `com.sun.net.httpserver.HttpServer` aus
 dem JDK. So laufen auch Client, Zeitlimit und Lesen der Antwort mit.
 
-**6. Nenn den Test nach dem Ausgang**, etwa `aShippedOrderStays`. `@ParameterizedTest` nur, wenn alle Faelle gleich
+**6. Nenn den Test nach dem Ausgang**, etwa `aShippedOrderStays`. Die Tests auf fremde Daten (`backend-layers` 5)
+heissen etwa `aForeignOrderStays` und `theListShowsNoForeignOrder`. `@ParameterizedTest` nur, wenn alle Faelle gleich
 ablaufen.
 
 **7. Halt die Sperre im Test selbst, um Gleichzeitigkeit zu pruefen.** Ohne `.forUpdate()` in `lock` wird dieser Test

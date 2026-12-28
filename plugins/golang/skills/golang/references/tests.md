@@ -67,7 +67,9 @@ nur in der Goroutine des Tests. In anderen nimm `assert`.
 und `Tick`. Das ist kein Ersatz fuer eigenen Code, siehe `tests.md` in `software-engineering`.
 
 **6. Schreib Tabellentests nur, wenn alle Faelle gleich ablaufen.** Eigene Ausgaenge bekommen eigene Tests mit Namen
-wie `TestCancelOrder_AShippedOrderStays`. Ein Paket fuer Given/When/Then gibt es nicht.
+wie `TestCancelOrder_AShippedOrderStays`. Die Tests auf fremde Daten (`backend-layers` 5) heissen etwa
+`TestCancelOrder_AForeignOrderStays` und `TestListOrders_ShowsNoForeignOrder`. Ein Paket fuer Given/When/Then
+gibt es nicht.
 
 **7. Ersetz einen fremden Dienst mit `httptest.NewServer`.** So laufen auch Client, Zeitlimit und Lesen der Antwort mit.
 Ist der Ersatz eines Repositorys abgesprochen, bleibt dessen Interface kleingeschrieben im Paket des Fachgebiets. Der

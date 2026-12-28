@@ -39,10 +39,15 @@ const CONTAINER = ban(
 );
 const ROUTE = ban(
     'A route calls only its access.',
+    '**/lookup.ts',
     '**/repository.ts',
     '**/rules.ts',
     '**/usecase.ts',
 );
+const OTHER_AREA = {
+    message: 'Ask the other area through its lookup.ts.',
+    regex: String.raw`^\.\./.+/repository\.ts$`,
+};
 
 const LOCAL = 'VariableDeclarator > Identifier > TSTypeAnnotation';
 const IMMUTABLE = [
@@ -236,8 +241,8 @@ export default defineConfig(
         ),
     },
     { files: ['src/**/model.ts'], rules: imports(NO_PACKAGES, NO_WORKER) },
-    { files: ['src/worker/**'], rules: imports() },
-    { files: ['src/worker/**/rules.ts'], rules: imports(NO_PACKAGES) },
+    { files: ['src/worker/**'], rules: imports(OTHER_AREA) },
+    { files: ['src/worker/**/rules.ts'], rules: imports(NO_PACKAGES, OTHER_AREA) },
     { files: ['src/worker/**/route.ts'], rules: imports(ROUTE) },
     { files: ['src/worker/**/repository.ts'], rules: syntax(...CLOCK) },
     { files: ['src/time.ts'], rules: syntax(SQL) },

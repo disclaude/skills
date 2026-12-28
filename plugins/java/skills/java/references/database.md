@@ -89,7 +89,8 @@ erst ausserhalb wird ein Ausgang daraus.
   das Modul nicht mehr, und der Erzeuger laeuft nicht.
 - [`GeneratedCodeTest`](../templates/src/test/java/example/acme/shop/database/GeneratedCodeTest.java) erzeugt neu und
   vergleicht mit dem eingecheckten Stand.
-- Ein neues Fachgebiet steht an zwei Stellen: `jooq-codegen.xml` und `<schemas>` im Profil.
+- Ein neues Fachgebiet steht an drei Stellen: `jooq-codegen.xml`, `<schemas>` im Profil und `SCHEMAS` in
+  [`ArchitectureTest`](../templates/src/test/java/example/acme/shop/ArchitectureTest.java).
 - Gib Schema und Tabelle verschiedene Namen, etwa `sales.customer_order`. Heissen beide `booking`, erzeugt jOOQ die
   Konstante `BOOKING_` fuer die Tabelle.
 - Erzeugte Enums heissen `Db…`, damit `DbOrderStatus` und `OrderStatus` in einer Datei stehen koennen.

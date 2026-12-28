@@ -31,6 +31,14 @@ linters:
           files: ["**/internal/api/**", "!$test"]
           deny:
             - {pkg: acme.example/shop/internal/postgres, desc: "the entrance calls an access"}
+        sales-tables:
+          files: ["**/internal/**", "!**/internal/order/**", "!$test"]
+          deny:
+            - {pkg: acme.example/shop/gen/sales/, desc: "ask internal/order"}
+        stock-tables:
+          files: ["**/internal/**", "!**/internal/stock/**", "!$test"]
+          deny:
+            - {pkg: acme.example/shop/gen/stock/, desc: "ask internal/stock"}
         libraries:
           files: ["$all"]
           deny:
@@ -55,6 +63,9 @@ formatters:
 
 `time.Since` und `time.Until` lesen die Uhr ebenfalls. Mit der uebergebenen Uhr heisst es `now().Sub(began)`. `cmd/` ist
 ausgenommen, weil der Start dort `time.Now` uebergibt. Tests sind es, weil sie echte Dauern und Obergrenzen messen.
+
+Jedes Fachgebiet bekommt eine Regel wie `stock-tables`. So liest nur sein eigenes Repository sein Schema, und ein Join
+auf fremde Tabellen ist rot.
 
 Bekommt ein fremder Dienst einen Client, nimm dessen Paket in `http` aus und verbiete die Bibliothek des Anbieters
 ueberall sonst. Oeffnet ein eigenes Paket SQLite, nimm es in `database` aus.

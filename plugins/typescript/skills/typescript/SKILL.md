@@ -39,7 +39,7 @@ in deren Skill.
 | Benannter Fehler | Eine Union mit `kind`. Exceptions bleiben fuer Unerwartetes. |
 | Jeder Fall behandelt | `switch` ohne `default`, geprueft vom Linter |
 | Eigene Typen fuer Fachwerte | Zod-Schema mit `brand`, der Compiler haelt die Kennungen auseinander |
-| Schichten sind eigene Klassen | Eigene Dateien je Fachgebiet: `route.ts`, `access.ts`, `usecase.ts`, `rules.ts`, `repository.ts` |
+| Schichten sind eigene Klassen | Eigene Dateien je Fachgebiet: `route.ts`, `access.ts`, `usecase.ts`, `rules.ts`, `repository.ts`, zum Lesen durch andere Fachgebiete `lookup.ts` |
 | Drei Argumente je eines pro Zeile | Der Linter stellt es selbst her, siehe [checks](references/checks.md). |
 
 Das Unterscheidungsfeld heisst `kind` bei Zustaenden und Ergebnissen, `type` bei Aktionen.
@@ -84,7 +84,7 @@ Ohne Worker entfallen `tsconfig.worker.json`, `wrangler.jsonc`, `vitest.config.t
 `vitest`, `wrangler` und `@cloudflare/vitest-plugin` sowie ihre Befehle in `package.json`. Mit Bausteintests bleibt
 `vitest`, und der Befehl `test:component` kommt dazu, auch in `check`, siehe [checks](references/checks.md).
 In `eslint.config.js` muss dann nur `'./tsconfig.worker.json'` aus `project` weg. Alles andere zum Worker greift ohne
-diese Dateien ins Leere. Loeschen darfst du `ROUTE`, `NO_WORKER`, `SQL`, `.wrangler/` und die Bloecke fuer
-`src/worker/`.
+diese Dateien ins Leere. Loeschen darfst du `ROUTE`, `OTHER_AREA`, `NO_WORKER`, `SQL`, `.wrangler/` und die
+Bloecke fuer `src/worker/`.
 
 Alle Beispiele stammen aus dem erfundenen Projekt `acme/shop`.

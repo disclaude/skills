@@ -24,7 +24,7 @@ public CancelResult cancel(final CustomerId customer, final OrderId id) {
 // CancelOrderUsecase
 public CancelResult execute(final OrderId id, final Actor actor) {
     return transactions.run(actor, () -> {
-        final var order = orders.load(id);
+        final var order = orders.lock(id);
         if (!CancellationRules.isCancellable(order)) {
             return new CancelResult.AlreadyShipped();
         }
@@ -34,7 +34,7 @@ public CancelResult execute(final OrderId id, final Actor actor) {
 }
 ```
 
-Sperre und Version fehlen hier zur Kuerze, siehe [transactions](transactions.md).
+Stornieren braucht nur die Sperre, keine Version, siehe Regel 2 in [transactions](transactions.md).
 
 „Architekturtest“ meint unten den Linter. Was er nicht sieht, prueft ab dem zweiten Fachgebiet ein eigener Test,
 vorher das Review, siehe Regel 5 in [tests](tests.md).
@@ -59,7 +59,13 @@ Pruefung: Review. Zwei Vorgaenge mit gleichem Ziel sind ein Befund.
 **5. Klaere die Berechtigung im Zugang, nie im Eingang oder Repository.** Jeder Eingang geht ueber einen
 Zugang, auch Job und Nachricht (Zugang des Systems). Einfaches Lesen geht vom Zugang direkt ans Repository.
 Beispiel: „Eigene Bestellung“ prueft der Zugang, „noch nicht versandt“ der Vorgang, weil es fuer alle gilt.
-Pruefung: Architekturtest, dass ein Eingang nur Zugaenge aufruft. Je Zugang ein Test fuer „nicht erlaubt“.
+Aendert sich die Berechtigung zwischen Pruefung und Transaktion, ist das hinnehmbar. Der Vorgang prueft sie nicht noch
+einmal, es wirkt wie eine Anfrage kurz davor.
+Beispiel: Ein Mitarbeiter verliert sein Recht, waehrend er storniert. Diese eine Bestellung wird noch storniert.
+Pruefung: Architekturtest, dass ein Eingang nur Zugaenge aufruft. Darf ein Zugang nur eigene Daten zeigen
+oder aendern, hat jede Methode dafuer, auch eine lesende, einen Test durch die Schnittstelle auf fremde Daten: Ein
+einzelner Datensatz ergibt „nicht erlaubt“, eine Liste enthaelt nichts Fremdes. Der Test legt dafuer Daten eines zweiten
+Kunden an, sonst prueft er nichts.
 
 **6. Greif nur in Repositories auf Daten zu, auch fuer Mails und Jobs.**
 Beispiel: Die Versandmail holt die Bestellung ueber `OrderRepository`.
@@ -69,9 +75,15 @@ Pruefung: Architekturtest. Nur Repositories importieren den Datenbankzugriff.
 Beispiel: `OrderRepository.load` liefert `Order`, nicht `OrdersRecord`.
 Pruefung: Architekturtest. Generierte Zeilentypen kommen ausserhalb der Repositories nicht vor.
 
-**8. Nutze ein anderes Fachgebiet nur ueber dessen Vorgaenge, nie im Kreis.**
+**8. Nutze ein anderes Fachgebiet nur ueber dessen Vorgaenge und benannte Lesefunktionen, nie im Kreis.**
 Beispiel: `order` ruft `reserveStock` aus `stock` auf, nie `StockRepository`. `stock` kennt `order` nicht.
-Pruefung: Architekturtest auf Kreise und auf fremde Repositories.
+Eine Lesefunktion gibt eigene Typen heraus. Fuer Listen nimmt sie viele Kennungen auf einmal, nie ein Aufruf je Zeile.
+Die Berechtigung klaert weiter der Zugang des aufrufenden Fachgebiets, ein Eingang ruft sie nie auf.
+Beispiel: Die Liste der Bestellungen holt die Produktnamen mit `productNames(ids)` aus `stock`.
+Ein Join ueber Tabellen eines anderen Fachgebiets ist verboten. Ein Fremdschluessel dorthin bleibt Pflicht, siehe
+Regel 4 in [database](database.md).
+Pruefung: Architekturtest auf Kreise und auf fremde Repositories. Einen Join auf fremde Tabellen findet er, wo
+Tabellen generierter Code sind, sonst das Review.
 
 **9. Fuehre ein Interface nur bei einer zweiten Umsetzung, an einer Aussengrenze oder fuer einen abgesprochenen
 Ersatz im Test ein.** Die Absprache regelt Regel 14 in [tests](tests.md).

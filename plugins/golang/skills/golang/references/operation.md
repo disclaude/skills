@@ -271,6 +271,38 @@ Einfaches Lesen wie `CustomerAccess.List` ruft direkt `rows.ofCustomer` auf. Das
 bei einer mehr die Kennung, nach der die naechste Seite beginnt. Mitarbeiter bekommen `StaffAccess`, Jobs
 `SystemAccess`. Einen Parameter mit IP, Rolle und Sitzung fuer jede Methode gibt es nicht.
 
+## Lesen aus einem anderen Fachgebiet
+
+Die Liste der Bestellungen zeigt Produktnamen aus `stock`. Dafuer hat `stock` eine Lesefunktion:
+
+```go
+// internal/postgres/postgres.go
+
+// Reader is the connection or an open transaction.
+type Reader = qrm.Queryable
+```
+
+```go
+// internal/stock/stock.go
+
+// ProductNames is for other areas; their access has checked who may see the answer.
+func (s *Stock) ProductNames(
+	ctx context.Context,
+	db postgres.Reader,
+	ids []ProductID,
+) (map[ProductID]string, error) {
+	return s.rows.productNames(
+		ctx,
+		db,
+		ids,
+	)
+}
+```
+
+- Der Zugang gibt `a.orders.db` mit, ein Vorgang sein `tx`.
+- Ein Eingang hat keins von beiden, und `depguard` verbietet ihm `internal/postgres`. Nur ein `nil` an dieser Stelle
+  uebersetzt, das findet das Review.
+
 ## Repository
 
 ```go

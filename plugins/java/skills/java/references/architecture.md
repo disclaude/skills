@@ -8,8 +8,8 @@
 | `final` an Parametern und Variablen | Checkstyle |
 
 Java hat keinen Linter fuer Importe wie Go. ArchUnit uebernimmt diese Rolle und gilt deshalb ab der ersten Klasse. Erst
-ab dem zweiten Fachgebiet brauchst du die Pruefung auf Kreise und die auf Vorgaenge im Eingang, denn vorher ist kein
-Vorgang `public`.
+ab dem zweiten Fachgebiet brauchst du die Pruefung auf Kreise, auf fremde Tabellen und die auf Vorgaenge und `…Lookup`
+im Eingang, denn vorher ist beides nicht `public`.
 
 Nimm [`ArchitectureTest`](../templates/src/test/java/example/acme/shop/ArchitectureTest.java) und
 [`checkstyle.xml`](../templates/checkstyle.xml). Eine Regel sieht so aus:
@@ -26,6 +26,8 @@ Nimm [`ArchitectureTest`](../templates/src/test/java/example/acme/shop/Architect
 
 - Diese Regel braucht es zusaetzlich zu der auf Importe. Mit `var` reicht ein Vorgang eine Zeile weiter, ohne dass
   ArchUnit bei ihm eine Abhaengigkeit sieht.
+- `SCHEMAS` ordnet jedem Fachgebiet sein Schema zu. Nur dieses Paket darf dessen Klassen aus `generated` nutzen, so ist
+  ein Join auf fremde Tabellen rot. Ein Schema, das dort fehlt, prueft niemand.
 - Bekommt ein fremder Dienst einen Client, verbiete dessen Bibliothek ueberall ausser im Paket des Clients.
 
 Immer dazu gehoert ein Test, der jede Route ohne Sitzung aufruft, siehe `security.md` in `software-engineering`:

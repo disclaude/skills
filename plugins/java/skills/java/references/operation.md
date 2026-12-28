@@ -215,6 +215,30 @@ public final class CustomerOrderAccess {
 Mitarbeiter bekommen `StaffOrderAccess`, Jobs `SystemOrderAccess`. Eine Basisklasse fuer Anfragen mit Sitzung und
 Person gibt es nicht.
 
+## Lesen aus einem anderen Fachgebiet
+
+Die Liste der Bestellungen zeigt Produktnamen aus `stock`. Dafuer hat `stock` eine Klasse mit der Endung `Lookup`:
+
+```java
+/** For other areas; their access has checked who may see the answer. */
+public final class ProductNameLookup {
+
+    private final ProductRepository _products;
+
+    ProductNameLookup(final ProductRepository products) {
+        _products = products;
+    }
+
+    public ImmutableMap<ProductId, String> namesOf(final ImmutableSet<ProductId> ids) {
+        return _products.namesOf(ids);
+    }
+}
+```
+
+- Sie ist `public`, ihr Konstruktor nicht. `StockModule` gibt sie an `OrderModule` weiter wie `ReleaseStockUsecase`.
+- Dass kein Eingang sie aufruft, prueft ArchUnit an der Endung.
+- In einem Vorgang liest sie von selbst in der offenen Transaktion, denn `Database.read()` nimmt sie.
+
 ## Repository
 
 ```java

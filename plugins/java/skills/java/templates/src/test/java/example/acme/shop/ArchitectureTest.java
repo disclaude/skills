@@ -10,6 +10,7 @@ import example.acme.shop.database.Transactions;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
+import java.util.Map;
 import java.util.UUID;
 
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.belongToAnyOf;
@@ -28,6 +29,8 @@ final class ArchitectureTest {
     private static final String GENERATED = ROOT + ".generated..";
     // A switch over an enum compiles into a class of its own, such as OrderRepository$1.
     private static final String REPOSITORIES = ".*Repository(\\$.*)?";
+    // Each area and the schema that only its own repositories read.
+    private static final Map<String, String> SCHEMAS = Map.of("order", "sales", "stock", "stock");
     private static final JavaClasses MAIN = new ClassFileImporter()
             .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
             .importPackages(ROOT)
@@ -46,6 +49,7 @@ final class ArchitectureTest {
     void anEntranceOnlyCallsAccesses() {
         noClasses().that().resideInAPackage("..api..")
                 .should().dependOnClassesThat(simpleNameEndingWith("Usecase")
+                        .or(simpleNameEndingWith("Lookup"))
                         .or(simpleNameEndingWith("Repository"))
                         .or(belongToAnyOf(Database.class, Transactions.class)))
                 .check(MAIN);
@@ -61,9 +65,16 @@ final class ArchitectureTest {
                         GENERATED
                 )
                 .check(MAIN);
-        noClasses().that().haveNameMatching(".*(Access|Usecase)")
+        noClasses().that().haveNameMatching(".*(Access|Usecase|Lookup)")
                 .should().dependOnClassesThat().belongToAnyOf(Database.class)
                 .check(MAIN);
+    }
+
+    @Test
+    void anAreaReadsOnlyItsOwnTables() {
+        SCHEMAS.forEach((area, schema) -> noClasses().that().resideOutsideOfPackage(ROOT + "." + area + "..")
+                .should().dependOnClassesThat().resideInAPackage(ROOT + ".generated." + schema + "..")
+                .check(MAIN));
     }
 
     @Test

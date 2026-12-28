@@ -32,13 +32,14 @@ Schreib Importe relativ mit Endung, `./model.ts`. So laeuft dieselbe Datei in `n
 | `ui-data` 14 | kein `fetch` ausserhalb von `wire/call.ts` |
 | `ui-look` 3 und 4 | kein Klick ohne Tastaturweg, kein Knopf und kein Feld ohne Namen |
 | `ui-look` 13 | Ein Bild (`*.stories.tsx`) importiert weder `wire/`, `queries.ts`, Router noch einen Container. |
-| `backend-layers` 1 bis 3 und 6 | `route.ts` ruft nur den Zugang, `rules.ts` und `model.ts` kennen kein Paket, SQL steht nur in `repository.ts` |
+| `backend-layers` 1 bis 3, 6 und 8 | `route.ts` ruft nur den Zugang, `rules.ts` und `model.ts` kennen kein Paket, SQL steht nur in `repository.ts`, das eines anderen Fachgebiets ist gesperrt |
 | `tests` 4 und 7 | kein `setTimeout` und kein `waitForTimeout` in Tests, kein `mock` aus `node:test`, kein `vi.mock`, `vi.fn` und `vi.spyOn` |
 | `naming` 6 | ab drei Parametern oder Argumenten je eines pro Zeile |
 
 - Container heissen `…Area.tsx` oder liegen in `src/routes/`, der Start der Anwendung ist `src/main.tsx`. Jede andere
   `.tsx` gilt als View.
 - Der Router kennt seine Adressen ueber ein `interface`, das du ergaenzt. Das ist nur in `src/router.ts` erlaubt.
+- Kreise zwischen Fachgebieten und Joins auf fremde Tabellen sieht der Linter nicht, sie bleiben Review.
 - Ein spaeterer Block ersetzt die Optionen derselben Regel, er ergaenzt sie nicht. Bau jeden Block mit `imports(…)` und
   `syntax(…)`.
 - Muster in `no-restricted-imports` kennen kein `{a,b}`: Die Regel bleibt still gruen. Schreib jedes Muster einzeln.
@@ -139,6 +140,9 @@ beforeAll(() => applyD1Migrations(env.DB, env.MIGRATIONS));
 
 `env` und `exports` kommen aus `cloudflare:workers`, `applyD1Migrations` aus `cloudflare:test`. Den Typ von `MIGRATIONS`
 ergaenzt [`test-env.d.ts`](../templates/src/worker/test-env.d.ts).
+
+Auf fremde Daten (`backend-layers` 5) prueft ein Test so: Er legt eine Bestellung von `alex` an und fragt als `kim`:
+Lesen und Stornieren ergeben 403, die Liste enthaelt sie nicht.
 
 **3. Leg Bausteintests als `OrderRow.test.tsx` neben den Baustein.** Wann es einen gibt, sagt `tests-ui` 2 in
 `software-engineering`, wie der Baustein in den Test kommt, der Skill des Frameworks. Ohne Worker startet sie
