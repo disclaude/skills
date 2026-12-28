@@ -33,12 +33,17 @@ Pruefung: Ein Test veraendert ein Byte der Datei, die Installation scheitert.
 
 | Art | Weg zurueck |
 |---|---|
-| Dienst | Am Ziel die alte Version pinnen. Nach einer Migration gehoert der Restore der Datenbank dazu. |
+| Dienst | Am Ziel die vorige Version pinnen, ohne Restore der Datenbank |
 | Programm, das sich selbst aktualisiert | Den alten Stand unter einer hoeheren Version veroeffentlichen |
 
+Der Dienst laeuft mit der neueren Datenbank weiter, weil jede Migration das zulaesst, siehe Regel 8 in
+[database](database.md). Das gilt fuer eine Version zurueck. Weiter zurueck oder nach einer Migration, die davon
+abweicht, gehoert der Restore dazu, und eine Decision haelt das vorher fest.
+Beispiel: `acme/shop:1.9.0` ist fehlerhaft. Der Server pinnt `1.8.0`, die Bestellungen seit dem Update bleiben.
 Beispiel: `shop-desktop` 2.4.0 ist fehlerhaft. Der Stand von 2.3.0 erscheint als 2.4.1, weil das Programm nur neuere
 Versionen annimmt.
-Pruefung: Review. Die Anleitung zum Betrieb nennt den Weg.
+Pruefung: Review. Die Anleitung zum Betrieb nennt den Weg. Ein Test startet den Dienst an einer Datenbank, die schon
+eine Migration weiter ist.
 
 **6. Halt Geheimnisse aus jedem Image und jedem Programm, auch aus Zwischenschichten, Build-Cache und eingebauter
 Konfiguration.** War eines veroeffentlicht, wird es getauscht; loeschen genuegt nicht. Images mit echten Daten sind

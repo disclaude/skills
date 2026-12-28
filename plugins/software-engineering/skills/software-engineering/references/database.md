@@ -17,6 +17,7 @@ CREATE TABLE sales.order_item (
     CONSTRAINT order_item_product_fk FOREIGN KEY (product_id) REFERENCES catalog.product (id) ON DELETE RESTRICT,
     CONSTRAINT order_item_quantity_positive CHECK (quantity > 0)
 );
+CREATE INDEX order_item_order_idx ON sales.order_item (order_id);
 ```
 
 **1. Leg je Fachgebiet ein Schema an und nenn Tabellen immer mit Schema.**
@@ -40,15 +41,21 @@ Pruefung: Katalogtest auf Spalten und Trigger. Tabellen ohne Kopf stehen als Lis
 
 **4. Gib jeder Beziehung einen Fremdschluessel mit ausdruecklichem `ON DELETE`.**
 Beispiel: Positionen gehen mit der Bestellung (`CASCADE`), ein Produkt mit Positionen bleibt (`RESTRICT`).
-Pruefung: Katalogtest: Jede Spalte `*_id` hat einen Fremdschluessel. `ON DELETE` prueft das Review.
+Pruefung: Katalogtest: Jede Spalte `*_id` hat einen Fremdschluessel. Ausnahmen stehen mit Grund als Liste im Test.
+`ON DELETE` prueft das Review.
+Beispiel: `payment_provider_id` ist die Kennung beim Zahlungsdienst, `row_id` im Protokoll aus Regel 6 nennt eine
+geloeschte Zeile.
 
 **5. Verbiete in der Datenbank, was die Fachregel verbietet, mit benanntem Constraint.**
 Beispiel: `order_item_quantity_positive`. Das Repository uebersetzt den Namen in einen Ausgang.
 Pruefung: Ein Test je Constraint, der dagegen verstoesst.
 
-**6. Loesch wirklich und protokollier das Loeschen, ohne `deleted_at`.**
-Beispiel: Ein Eintrag nennt Tabelle, Schluessel, Person und Zeit, nicht den geloeschten Inhalt.
-Pruefung: Katalogtest: Keine Spalte `deleted_at`.
+**6. Loesch wirklich und protokollier das Loeschen, ohne `deleted_at`.** Das Protokoll schreibt ein
+Trigger an jeder Tabelle mit Kopf (Regel 3), auch fuer Zeilen, die per `CASCADE` mitgehen. Er steht in
+[`deletion.sql`](../templates/deletion.sql) und lehnt Loeschen ohne Ausloeser ab.
+Beispiel: Ein Eintrag nennt Tabelle, Schluessel, Ausloeser und Zeit, nicht den geloeschten Inhalt.
+Pruefung: Katalogtest: Keine Spalte `deleted_at`, und jede Tabelle mit Kopf hat den Trigger. Ein Test loescht eine
+Bestellung mit zwei Positionen und findet drei Eintraege.
 
 **7. Fuehr Historie nur, wo jemand sie braucht, und dann unveraenderlich.**
 Beispiel: `sales.price_history` lehnt `UPDATE` und `DELETE` per Trigger ab. Die Merkliste hat keine.
@@ -57,14 +64,32 @@ protokollierten Weg, etwa eine Datenbankrolle, die nur er nutzt. Die Anwendung k
 Pruefung: Ein Test vergleicht die Spalten der Verlaufstabelle mit denen der Tabelle. Ein zweiter loescht als
 Anwendung und wird abgelehnt.
 
-**8. Schreib Migrationen nur vorwaerts und stell den Bestand darin mit um.** Ab dem Merge auf den Default-Branch
-bleibt die Datei unveraendert.
-Beispiel: Eine neue Pflichtspalte wird in derselben Migration gefuellt. Ein Fehler bekommt eine neue Migration.
-Pruefung: Die CI bricht, wenn der Diff eine Migration des Default-Branches aendert.
+**8. Schreib Migrationen nur vorwaerts, stell den Bestand darin mit um und lass die vorige Version der Anwendung
+weiterlaufen.** Ab dem Merge auf den Default-Branch bleibt die Datei unveraendert.
+Beispiel: Eine neue Pflichtspalte wird in derselben Migration gefuellt. Sie hat einen Vorgabewert, denn die vorige
+Version kennt sie beim Einfuegen nicht. Ein Fehler bekommt eine neue Migration.
+Aendert die Migration Zeilen einer Tabelle mit Kopf, setzt sie vorher den Ausloeser. Sonst lehnt der Trigger sie ab.
+Umbenennen dauert vier Versionen. So fehlt nach einem Schritt zurueck nichts:
+
+| Version | Migration | Anwendung |
+|---|---|---|
+| 1 | legt die neue Spalte ohne Pflicht an und fuellt sie aus der alten | schreibt beide, liest die alte |
+| 2 | gleicht die neue noch einmal ab und macht sie zur Pflicht | schreibt beide, liest die neue |
+| 3 | nimmt der alten die Pflicht | nutzt nur die neue |
+| 4 | entfernt die alte | nutzt nur die neue |
+
+Beispiel: `address` wird zu `delivery_address`. Schriebe schon Version 2 nur die neue Spalte, laese Version 1 nach dem
+Rueckweg eine alte Adresse. Der zweite Abgleich holt nach, was die Version davor waehrend des Wechsels schrieb.
+Faellt eine Spalte ganz weg, genuegen die Schritte 3 und 4.
+Pruefung: Die CI bricht, wenn der Diff eine Migration des Default-Branches aendert. Entfernt eine Migration etwas, nennt
+der Pull Request die Version, die es schon nicht mehr nutzt.
 
 **9. Gib jeder Liste eine Obergrenze samt Weg zum Rest und jedem Index eine Abfrage.**
 Beispiel: Hoechstens 100 Bestellungen je Seite, `next` in der Antwort fuehrt zur naechsten. Der
 Index auf `customer_id` gehoert zu „meine Bestellungen“.
+Bei einem Fremdschluessel zaehlt auch das Loeschen der Gegenseite als Abfrage. PostgreSQL legt diesen Index nicht selbst
+an. Ein mehrspaltiger mit der Spalte vorn genuegt.
+Beispiel: Bestellungen werden geloescht, also hat `order_id` in `sales.order_item` einen Index.
 Pruefung: Ein Test legt mehr als die Obergrenze an und erreicht auch den letzten Eintrag. Die Abfrage
 zum Index nennt der Pull Request.
 
@@ -93,5 +118,10 @@ Die Regeln 4 bis 11 gelten. Anders ist:
   Helfer mit eigenem Test. Die Zeit bekommt er als Parameter.
   Beispiel: `const id = newId(now)` in `repository.ts`.
 - Den Kopf aus Regel 3 setzt das Repository, denn ein schreibender Trigger kostet zusaetzliche Zeilen.
+- Auch das Protokoll aus Regel 6 schreibt das Repository, denn ein Trigger erfaehrt in SQLite nicht, wer loescht. Je
+  Tabelle mit Kopf, auch fuer jede, die per `CASCADE` mitgeht, steht ein `INSERT … SELECT` vor dem `DELETE`: in D1 im
+  selben `batch` und mit derselben Bedingung, sonst in derselben Transaktion.
+  Beispiel: `INSERT INTO deletion … SELECT 'order_item', id, ?2, ?3 FROM order_item WHERE order_id = ?1`.
+  Eine vergessene Tabelle findet hier kein Katalogtest, nur der Test, der eine Bestellung mit Positionen loescht.
 - D1 rechnet nach gelesenen und geschriebenen Zeilen ab. Sichere im Test `rows_read` und `rows_written` zu.
 - Zahlen, die viel oefter gezeigt als geaendert werden, stehen als Zaehler-Spalte in der Zeile.

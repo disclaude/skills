@@ -71,10 +71,11 @@ Lauffaehiger Code unter [`templates/`](templates/). Kopier ihn in ein neues Proj
 und beantwortet `/healthz`. Fachgebiete, Routen, Ausgaenge und Einstellungen kommen dort dazu, siehe
 [operation](references/operation.md).
 
-Den Trigger fuer den Kopf einer Zeile bringt `software-engineering` mit: Kopier dessen `templates/header.sql` nach
-`src/main/resources/database/migration/V1_0__header.sql` und ersetz auch dort `shop.actor`.
+Die Trigger fuer den Kopf einer Zeile und das Protokoll der Loeschungen bringt `software-engineering` mit: Kopier dessen
+`templates/header.sql` und `templates/deletion.sql` nach `src/main/resources/database/migration/` als `V1_0__header.sql`
+und `V1_1__deletion.sql` und ersetz auch dort `shop.actor`.
 
-Hat keine Tabelle einen Kopf, lass diese Datei weg und loesch `Versioned` und `Actor`, dazu den Parameter `actor` und
+Hat keine Tabelle einen Kopf, lass beide Dateien weg und loesch `Versioned` und `Actor`, dazu den Parameter `actor` und
 die Zeile mit `set_config` in `Database` und `Transactions` sowie das Schema `audit` in `pom.xml`. `run` bekommt dann
 nur die Arbeit.
 

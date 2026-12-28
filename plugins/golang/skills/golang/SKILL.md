@@ -62,13 +62,14 @@ Zusatz zum Skill `software-engineering`. Lies zuerst dort die Regeln zur Aufgabe
 Lauffaehiger Code. Kopier ihn in ein neues Projekt mit PostgreSQL an denselben Pfad und ersetz `acme.example/shop`,
 `acme/shop`, `shop_` und die Schemas in `cmd/jetgen`.
 
-Den Trigger fuer den Kopf einer Zeile bringt `software-engineering` mit: Kopier dessen `templates/header.sql` nach
-`internal/postgres/migrations/0001_header.up.sql` und ersetz dort `shop.actor`. Hat keine Tabelle einen Kopf, lass die
-Datei weg. Dann entfallen auch `header.Versioned`, `actor` und `set_config`.
+Die Trigger fuer den Kopf einer Zeile und das Protokoll der Loeschungen bringt `software-engineering` mit: Kopier dessen
+`templates/header.sql` und `templates/deletion.sql` nach `internal/postgres/migrations/` als `0001_header.up.sql` und
+`0002_deletion.up.sql` und ersetz dort `shop.actor`. Hat keine Tabelle einen Kopf, lass beide weg. Dann entfallen auch
+`header.Versioned`, `actor` und `set_config`.
 
 | Datei unter [`templates/`](templates/) | Zweck |
 |---|---|
-| [`internal/postgres/migrate.go`](templates/internal/postgres/migrate.go) | Migrationen beim Start, Adresse lesen |
+| [`internal/postgres/migrate.go`](templates/internal/postgres/migrate.go) | Migrationen beim Start, auch an einer schon neueren Datenbank, Adresse lesen |
 | [`internal/postgres/postgrestest/postgrestest.go`](templates/internal/postgres/postgrestest/postgrestest.go) | eigene Datenbank je Test |
 | [`cmd/jetgen/main.go`](templates/cmd/jetgen/main.go) und [`main_test.go`](templates/cmd/jetgen/main_test.go) | `gen/` erzeugen und pruefen |
 

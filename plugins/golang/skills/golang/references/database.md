@@ -44,8 +44,9 @@ func (d *DB) Write(
 ```
 
 - `DB` reicht nur `QueryContext` weiter, `Tx` dazu `ExecContext`. `Commit` und `Rollback` gibt es aussen nicht.
-- `shop.actor` liest der Trigger aus `templates/header.sql` in `software-engineering`, siehe Vorlagen in
-  [SKILL](../SKILL.md). Er lehnt Schreiben ohne Ausloeser ab, so faellt auch ein `INSERT … RETURNING` ueber `DB` auf.
+- `shop.actor` lesen die Trigger aus `templates/header.sql` und `templates/deletion.sql` in `software-engineering`,
+  siehe Vorlagen in [SKILL](../SKILL.md). Sie lehnen Schreiben ohne Ausloeser ab, so faellt auch ein
+  `INSERT … RETURNING` ueber `DB` auf.
 - Lies in `change` nur ueber `tx`. Ueber `db` siehst du den eigenen Stand nicht und brauchst eine zweite Verbindung.
 - Oeffne den Pool mit `pgxpool` und gib ihn mit `stdlib.OpenDBFromPool` an Jet. Grenzen stehen am `pgxpool`, nicht mit
   `SetMaxOpenConns`.
@@ -94,16 +95,20 @@ Abfrage gehen.
 - Setz im `init` von `internal/postgres` `qrm.GlobalConfig.StrictScan = true`. Sonst faellt eine gelesene Spalte ohne
   passendes Feld still weg.
 - In ein Struct gelesen, meldet eine leere Antwort `qrm.ErrNoRows`. In einen Slice gelesen, meldet sie nichts.
+- `AllColumns` nennt jede erzeugte Spalte, auch eine, die sonst niemand mehr nutzt. Bevor eine Migration sie entfernt
+  (`database` 8), nimmt die Version davor sie heraus: `orders.AllColumns.Except(orders.Address)`.
 - Schreib `NULL` mit `jet.NULL`. Was Jet nicht kennt, schreibst du mit `jet.Raw` und festem Text, nie mit Eingaben.
 - Protokollier keine Abfragen, sie enthalten die Werte.
 
 ## Migration
 
-Nimm [`migrate.go`](../templates/internal/postgres/migrate.go), es haelt die ersten beiden Punkte ein.
+Nimm [`migrate.go`](../templates/internal/postgres/migrate.go), es haelt die ersten drei Punkte ein.
 
 - Leg das Schema `migration` vor dem ersten Lauf an und setz `SchemaName` und `MigrationsTable`. Sonst landet die
   Versionstabelle in `public`.
 - Der Fehler von golang-migrate enthaelt das ganze SQL. Gib nur `database.Error.OrigErr` weiter.
+- `Up` scheitert, wenn die Datenbank eine Migration weiter ist als das Programm. Eine gepinnte vorige Version muss dann
+  trotzdem starten (`delivery` 5), deshalb vergleicht `isAhead` vorher die Staende.
 - Bricht eine Migration ab, bleibt die Version `dirty`, und der naechste Start scheitert. Setz sie nie automatisch
   zurueck, ein Mensch prueft zuerst das Schema.
 

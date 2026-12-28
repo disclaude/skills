@@ -5,10 +5,12 @@ import (
 	"embed"
 	"errors"
 	"fmt"
+	"io/fs"
 
 	"github.com/golang-migrate/migrate/v4"
 	"github.com/golang-migrate/migrate/v4/database"
 	migratepgx "github.com/golang-migrate/migrate/v4/database/pgx/v5"
+	"github.com/golang-migrate/migrate/v4/source"
 	"github.com/golang-migrate/migrate/v4/source/iofs"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -47,7 +49,7 @@ func Migrate(ctx context.Context, url string) (err error) {
 	if _, err := db.ExecContext(ctx, createVersionSchema); err != nil {
 		return fmt.Errorf("create version schema: %w", err)
 	}
-	source, err := iofs.New(Migrations, "migrations")
+	files, err := iofs.New(Migrations, "migrations")
 	if err != nil {
 		return fmt.Errorf("read migrations: %w", err)
 	}
@@ -60,7 +62,7 @@ func Migrate(ctx context.Context, url string) (err error) {
 	}
 	migrator, err := migrate.NewWithInstance(
 		"iofs",
-		source,
+		files,
 		"pgx5",
 		driver,
 	)
@@ -75,10 +77,36 @@ func Migrate(ctx context.Context, url string) (err error) {
 			driverErr,
 		)
 	}()
+	if ahead, err := isAhead(migrator, files); err != nil || ahead {
+		return err
+	}
 	if err := migrator.Up(); err != nil && !errors.Is(err, migrate.ErrNoChange) {
 		return fmt.Errorf("migrate: %w", withoutSQL(err))
 	}
 	return nil
+}
+
+// isAhead reports that a newer version has migrated the database: this one was pinned to go back.
+// Up would fail, because it does not find the file of that migration.
+func isAhead(migrator *migrate.Migrate, files source.Driver) (bool, error) {
+	applied, dirty, err := migrator.Version()
+	if errors.Is(err, migrate.ErrNilVersion) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("read version: %w", withoutSQL(err))
+	}
+	newest, err := files.First()
+	for err == nil {
+		var next uint
+		if next, err = files.Next(newest); err == nil {
+			newest = next
+		}
+	}
+	if !errors.Is(err, fs.ErrNotExist) {
+		return false, fmt.Errorf("read migrations: %w", err)
+	}
+	return !dirty && applied > newest, nil
 }
 
 // withoutSQL drops the statement that golang-migrate puts into its error.

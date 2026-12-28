@@ -36,8 +36,8 @@ Nimm [`Database`](../templates/src/main/java/example/acme/shop/database/Database
 - Starte in `run` keinen Thread und kein `CompletableFuture`: Dort ist keine Transaktion offen, `write()` wirft.
 - Ein innerer Vorgang schliesst sich an, dann zaehlt der `actor` des aeusseren. `transaction(…)` von jOOQ selbst wuerde
   in der offenen Transaktion einen Savepoint setzen. Ruf es nur in `Database` auf.
-- `shop.actor` liest der Trigger aus `templates/header.sql` in `software-engineering`. Wohin die Datei kommt und was
-  ohne Kopf entfaellt, steht unter Vorlagen in [SKILL](../SKILL.md).
+- `shop.actor` lesen die Trigger aus `templates/header.sql` und `templates/deletion.sql` in `software-engineering`.
+  Wohin die Dateien kommen und was ohne Kopf entfaellt, steht unter Vorlagen in [SKILL](../SKILL.md).
 
 ## Zeitlimit
 
@@ -96,10 +96,15 @@ erst ausserhalb wird ein Ausgang daraus.
 - Erzeugte Enums heissen `Db…`, damit `DbOrderStatus` und `OrderStatus` in einer Datei stehen koennen.
 - Nimm `returning()` statt `store()` mit erneutem Laden. So kommen Schluessel, Version und Zeiten in einem Schritt
   zurueck.
+- `selectFrom` und `returning()` nennen jede erzeugte Spalte, auch eine, die sonst niemand mehr nutzt. Bevor eine
+  Migration sie entfernt (`database` 8), nimmt die Version davor sie in `jooq-codegen.xml` heraus:
+  `<excludes>sales\.customer_order\.address</excludes>` mit `<includeExcludeColumns>true</includeExcludeColumns>`.
 - Schliess `generated/` in `.editorconfig` vom Formatter aus. Umsortierte Felder verschieben die Spalten.
 
 ## Migration
 
 - Dateien heissen `V1_0__orders.sql` und liegen unter `src/main/resources/database/migration`.
 - Schreib `CREATE SCHEMA IF NOT EXISTS`, denn das Profil `jooq` leert Schemas, laesst sie aber stehen.
+- Eine gepinnte vorige Version startet auch an einer neueren Datenbank (`delivery` 5): Flyway uebergeht Migrationen, die
+  neuer sind als die eigenen. Stell `ignoreMigrationPatterns` deshalb nicht um.
 - `defaultSchema("migration")` legt die Verlaufstabelle von Flyway an, sonst landet sie in `public`.
