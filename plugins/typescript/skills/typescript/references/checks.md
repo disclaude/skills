@@ -164,7 +164,8 @@ beforeAll(() => applyD1Migrations(env.DB, env.MIGRATIONS));
 ```
 
 `env` und `exports` kommen aus `cloudflare:workers`, `applyD1Migrations` aus `cloudflare:test`. Den Typ von `MIGRATIONS`
-ergaenzt [`test-env.d.ts`](../templates/src/worker/test-env.d.ts).
+ergaenzt [`test-env.d.ts`](../templates/src/worker/test-env.d.ts). Mit `x-customer` meldet sich nur der Test an: Die
+ausgelieferte Anwendung liest den Kunden aus der Sitzung und nie aus diesem Kopf.
 
 Auf fremde Daten (`backend-layers` 5) prueft ein Test so: Er legt eine Bestellung von `alex` an und fragt als `kim`:
 Lesen und Stornieren ergeben 403, die Liste enthaelt sie nicht.

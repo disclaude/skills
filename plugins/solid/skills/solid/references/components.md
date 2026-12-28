@@ -258,7 +258,7 @@ Pruefung: Bausteintest. Er wechselt von „laedt“ zu „blaettert“ und finde
                     <For each={props.countries} keyed={country => country.code}>
                         {country => (
                             <SelectItem value={country().code} label={country().name}>
-                                <img src={`/flags/${country().code}.svg`} alt="" />
+                                <img src={`/flags/${country().code}.svg`} alt="" width={24} height={16} />
                                 {country().name}
                             </SelectItem>
                         )}

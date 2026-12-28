@@ -260,7 +260,7 @@ Pruefung: Bausteintest. Er wechselt von „laedt“ zu „blaettert“ und finde
                         <Combobox.List>
                             {(country: Country) => (
                                 <Combobox.Item key={country.code} value={country}>
-                                    <img src={`/flags/${country.code}.svg`} alt="" />
+                                    <img src={`/flags/${country.code}.svg`} alt="" width={24} height={16} />
                                     {country.name}
                                 </Combobox.Item>
                             )}
