@@ -40,9 +40,46 @@ beide Koepfe.
 
 ## Adressen vom Nutzer (Regel 14)
 
-`HttpClient` aus dem JDK loest den Namen selbst auf und laesst sich keine gepruefte Adresse geben. Nimm nur fuer diese
-Aufrufe Apache HttpClient 5: Dessen `DnsResolver` laeuft vor jeder neuen Verbindung, auch nach einer Weiterleitung. Ein
-eigener ruft `InetAddress.getAllByName` auf und wirft `UnknownHostException`, sobald eine Adresse intern ist:
+Gib OkHttp fuer diese Aufrufe eine eigene `SocketFactory`, deren Socket die Adresse prueft, bevor er sich verbindet.
+Jede direkte Verbindung beginnt dort, auch nach einer Weiterleitung. Zu einem internen Ziel entsteht so gar keine.
+
+```java
+/** OkHttp only calls createSocket() without arguments; the other four throw. */
+final class OutsideOnlySockets extends SocketFactory {
+
+    @Override
+    public Socket createSocket() {
+        return new Socket() {
+            @Override
+            public void connect(final SocketAddress target, final int timeout) throws IOException {
+                if (!(target instanceof final InetSocketAddress address)
+                        || address.isUnresolved()
+                        || InternalAddresses.isInternal(address.getAddress())) {
+                    throw new IOException("internal address refused");
+                }
+                super.connect(target, timeout);
+            }
+        };
+    }
+```
+
+```java
+        _client = new OkHttpClient.Builder()
+                .socketFactory(new OutsideOnlySockets())
+                .proxy(Proxy.NO_PROXY)
+                .callTimeout(Duration.ofSeconds(5))
+                .build();
+```
+
+- Ein eigenes `Dns` genuegt nicht: OkHttp fragt es nicht, wenn die Adresse schon eine IP nennt, etwa
+  `http://169.254.169.254/`.
+- Ein Network Interceptor prueft zu spaet: Er laeuft erst, wenn die Verbindung samt TLS steht. Es ginge keine Anfrage
+  hinaus, aber eine Verbindung nach innen.
+- Ohne `Proxy.NO_PROXY` gilt der Proxy des Systems. Der Socket saehe dann nur dessen Adresse, nicht das Ziel.
+- Bau den Client neu, nicht mit `newBuilder()` aus einem anderen. Er teilte sich sonst dessen offene Verbindungen, und
+  die `SocketFactory` gehoert nicht zu dem, was OkHttp dabei vergleicht.
+
+Was intern ist, sagt `InternalAddresses`:
 
 ```java
     static boolean isInternal(final InetAddress address) {
@@ -72,4 +109,5 @@ eigener ruft `InetAddress.getAllByName` auf und wirft `UnknownHostException`, so
     }
 ```
 
-Pruefung: Ein Test ruft `127.0.0.1`, `localhost` und eine Weiterleitung dorthin auf. Keiner erreicht das Ziel.
+Pruefung: Ein Test ruft `127.0.0.1`, `localhost` und eine Weiterleitung dorthin auf. Keiner erreicht das Ziel, auch
+nicht mit einer Verbindung ohne Anfrage.

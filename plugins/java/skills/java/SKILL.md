@@ -24,7 +24,7 @@ Zusatz zum Skill `software-engineering`. Lies zuerst dort die Regeln zur Aufgabe
 | Logging | `slf4j-api`, darunter Log4j2 mit `JsonTemplateLayout` | Logback, `System.out` |
 | Passwoerter | `com.password4j:password4j` | eigene Hashes |
 | Mail | `org.simplejavamail:simple-java-mail` | |
-| Aufruf fremder Dienste | `java.net.http.HttpClient` | Retrofit in neuen Projekten |
+| Aufruf fremder Dienste | OkHttp 5, mit Maven `com.squareup.okhttp3:okhttp-jvm`, dort ist `okhttp` leer | `java.net.http.HttpClient`, Retrofit in neuen Projekten |
 | Aktoren, falls noetig | `pekko-actor-typed`, nur die Typed-API | Classic-API |
 | Tests | JUnit 6, AssertJ | Mockito, WireMock, H2 |
 | Architektur | ArchUnit, dazu Checkstyle fuer `final` | |
