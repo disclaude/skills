@@ -30,10 +30,8 @@ Neue Versionen uebernimmt der Bot fruehestens drei Tage nach dem Erscheinen, Sic
 Ausnahme: Actions in der CI, dort gilt Regel 8 im Skill `ci`, falls vorhanden.
 Pruefung: Ein Test oder Linter bricht bei einem Bereich. Die CI scheitert, wenn die Lock-Datei fehlt oder nicht passt.
 
-**5. Spiel Sicherheitsupdates sofort ein und pruef das ausgelieferte Image jeden Tag auf bekannte Luecken.** Der
-Wochentakt aus Regel 4 gilt fuer sie nicht. Eine Luecke wird oft erst bekannt, wenn das Image laengst laeuft.
+**5. Spiel Sicherheitsupdates sofort ein, jedes in einem eigenen Pull Request des Bots.** Der Wochentakt aus Regel 4
+gilt fuer sie nicht.
 Beispiel: Am Dienstag erscheint die Korrektur fuer den Webserver. Der Bot legt sofort einen eigenen Pull Request an.
-Der Lauf prueft die Version, die gerade ausgeliefert ist, keinen neuen Bau. Neue Funde meldet er per Mail wie Regel 11
-in [operations](operations.md), bekannte nicht noch einmal.
-Beispiel: Gestern gab es zwei Funde, heute drei. Die Mail nennt nur den dritten.
-Pruefung: Ein Image mit einer bekannten Luecke pruefen: Beim ersten Mal kommt eine Mail, beim zweiten keine.
+Pruefung: Review der Einstellungen des Bots. Sicherheitsupdates sind eingeschaltet und weder an den Wochentakt noch an
+die Wartezeit gebunden.
