@@ -13,6 +13,10 @@ Anforderung, und jedes Szenario ist ein Ausgang. Ohne ihn stehen die vier Felder
 | Regeln | Nur die eigene Bestellung, nur vor dem Versand |
 | Ausgaenge | storniert · gibt es nicht · nicht erlaubt · schon versandt |
 
+Ausgaenge sind nur fachliche. Technische wie 401, 500 und 503 stehen nicht in der Liste. Der Ausfall eines
+fremden Dienstes ist dagegen ein Ausgang, siehe Regel 6 in [external-services](external-services.md). „Inzwischen
+geaendert“ steht darin, wenn der Vorgang nach Regel 2 in [transactions](transactions.md) eine Version verlangt.
+Beispiel: Das Aendern der Adresse hat diesen Ausgang, das Stornieren nicht.
 Pruefung: Review. Alle vier Felder sind beantwortet.
 
 **2. Schneide Code nach Fachgebiet, darin nach Vorgang.**
@@ -45,13 +49,19 @@ Pruefung: Review. Eine Klasse, die nur durchreicht, faellt weg.
 Beispiel: `{ type: 'cancelOrder' }` oder am Teil `onCancel`, nicht `submit` oder `onClick`.
 Pruefung: Review.
 
-**7. Zeige jeden Ausgang als eigenen Zustand.**
-Beispiel: „Schon versandt“ ist ein eigener Hinweis, keine allgemeine Fehlermeldung.
-Pruefung: Der Compiler, wenn die Ausgaenge eine Union sind und jeder Fall behandelt wird.
+**7. Mach im Backend jeden Ausgang zu einem benannten Fall. Gib der Oberflaeche einen eigenen Zustand nur, wo sie sich
+anders verhaelt.** Ablehnungen, die nur einen Text zeigen, teilen sich `rejected` und zeigen den Text des Backends
+unveraendert. Mehr als Status und Text bekommt der Client dafuer nicht, siehe Regeln 6 und 7 in
+[interface](interface.md).
+Beispiel: „Schon versandt“ und „nicht erlaubt“ teilen sich `rejected`. Der Versionskonflikt hat zwei Knoepfe und damit
+einen eigenen Zustand.
+Pruefung: Der Compiler, wenn Ausgaenge und Zustaende je eine Union sind und jeder Fall behandelt wird.
 
-**8. Schreibe je Ausgang einen Backend-Test und eine Story.**
-Beispiel: Vier Ausgaenge ergeben vier Tests und vier Stories.
-Pruefung: Review. Die Ausgaenge gegen die Namen der Tests und Stories halten.
+**8. Schreibe je Ausgang einen Backend-Test und je Zustand der Oberflaeche eine Story.** Ein Vorgang ohne Oberflaeche
+braucht nur die Tests.
+Beispiel: „Schon versandt“ und „nicht erlaubt“ ergeben zwei Tests und eine Story. Der naechtliche Job, der verwaiste
+Dateien loescht, hat keine Story.
+Pruefung: Review. Die Ausgaenge gegen die Namen der Tests halten, die Zustaende gegen die Stories.
 
 **9. Bau nur, was beschrieben oder abgesprochen ist.** Faellt unterwegs etwas Fehlendes auf, wird es ein eigener Use
 Case.

@@ -71,7 +71,7 @@ Pruefung: Ein Test loest einen Fehler aus. Die Antwort enthaelt die Kennung und 
 
 Ein fremder Datensatz ergibt 403, nicht 404: Die Kennungen lassen sich nicht erraten. Beim Anlegen mit einer vergebenen
 Kennung ist es immer 409, ob der Datensatz fremd ist oder nicht, siehe Regel 9 in [security](security.md).
-Pruefung: Test je Ausgang des Use Case.
+Pruefung: Ein Test je Ausgang des Use Case, fuer die uebrigen Status je einer fuer die ganze Anwendung.
 
 ## Fachliche Aussagen
 

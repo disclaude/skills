@@ -58,7 +58,7 @@ du ab:
 |---|---|---|
 | Anforderung | ein Vorgang | „Kunden koennen Bestellungen stornieren“ → `cancelOrder` |
 | Bedingung in der Anforderung | eine Fachregel oder die Berechtigung im Zugang | „vor dem Versand“ → `isCancellable` |
-| Szenario | ein Ausgang mit einem Test und, bei Oberflaeche, einer Story | „schon versandt“ → `AlreadyShipped` |
+| Szenario | ein Ausgang mit einem Test, bei Oberflaeche je Zustand eine Story | „schon versandt“ → `AlreadyShipped` |
 
 ## Abgrenzung
 

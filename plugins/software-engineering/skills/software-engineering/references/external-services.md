@@ -48,7 +48,7 @@ Pruefung: Ein Test laesst den ersten Versuch nach der Annahme abbrechen und find
 
 **6. Plan den Ausfall als Ausgang des Use Case.**
 Beispiel: „Paketdienst nicht erreichbar“ steht neben „angemeldet“ und „Adresse ungueltig“.
-Pruefung: Test und Story wie fuer jeden Ausgang.
+Pruefung: Test wie fuer jeden Ausgang, Story nach Regel 8 in [use-cases](use-cases.md).
 
 ## Abruf nach Zeitplan
 

@@ -72,8 +72,8 @@ export const orderListStates: Readonly<Record<OrderListStateKey, OrderListState>
 
 **9. Zeig jeden Baustein und jede Seite einmal je Zustand: laedt, leer, Fehler, gefuellt.** Dazu „veraltet“ und
 „blaettert“, wo es das gibt. Was nichts laedt, braucht die Bilder fuer Laden und Fehler nicht.
-Beispiel: Die Seite „Bestellungen“ hat sechs Bilder. Die Ausgaenge des Use Case kommen dazu, siehe Regel 8 in
-[use-cases](use-cases.md).
+Beispiel: Die Seite „Bestellungen“ hat sechs Bilder. Die Zustaende ihrer Aktionen kommen dazu, etwa `rejected`, siehe
+Regeln 7 und 8 in [use-cases](use-cases.md).
 Pruefung: Regel 12.
 
 **10. Zeig dazu ein Bild mit extremen Daten.**
