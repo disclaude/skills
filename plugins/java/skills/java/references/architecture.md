@@ -33,7 +33,7 @@ Nimm [`ArchitectureTest`](../templates/src/test/java/example/acme/shop/Architect
 Immer dazu gehoert ein Test, der jede Route ohne Sitzung aufruft, siehe `security.md` in `software-engineering`:
 
 ```java
-    private static final Set<String> OPEN = Set.of("GET /healthz");
+    private static final Set<String> OPEN = Set.of("GET /healthz", "GET /healthz/full");
 
     @Test
     void everyRouteAsksWhoYouAre() {

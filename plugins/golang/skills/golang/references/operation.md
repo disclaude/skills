@@ -395,6 +395,7 @@ nutzen darf:
 ```go
 // internal/api/routes.go
 r.Get("/healthz", a.public(a.healthy))
+r.Get("/healthz/full", a.public(a.complete))
 r.Post("/orders", a.customer(a.placeOrder))
 r.Post("/orders/{id}/cancel", a.customer(a.cancelOrder))
 ```
@@ -403,6 +404,7 @@ r.Post("/orders/{id}/cancel", a.customer(a.cancelOrder))
 `public` ruft nur auf. Beide geben Fehler und Panic an `refuse` und begrenzen die Anfrage mit `context.WithTimeout` auf
 sechs Sekunden: Der Browser gibt nach acht auf und saehe sonst den Text zu 503 nicht. `WriteTimeout` ist laenger, sonst
 kommt die Antwort nicht mehr hinaus.
+Was `healthy` und `complete` pruefen, steht in `operations` 13.
 
 Meldet sich ein fremder Dienst (`external-services` 12), bekommt seine Route einen dritten Adapter wie `a.signed(…)`.
 Er liest den Inhalt mit `io.ReadAll(http.MaxBytesReader(…))` und vergleicht die Signatur mit `hmac.Equal`, bevor jemand

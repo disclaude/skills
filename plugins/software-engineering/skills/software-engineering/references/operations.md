@@ -28,7 +28,7 @@ Pruefung: Ein Test startet den Job zweimal gleichzeitig und zaehlt eine Mail.
 **5. Logg strukturiert, eine Zeile je Anfrage mit Kennung, Dauer und Status.** Jeder Startschritt bekommt eine
 eigene Zeile.
 Beispiel: `{"msg":"request","request_id":"7f3a9c","status":409,"duration_ms":12}`
-Ausnahme: `/healthz` und `/healthz/jobs` aus den Regeln 12 und 13 duerfen fehlen, solange die Antwort Erfolg meldet.
+Ausnahme: `/healthz` und `/healthz/full` aus Regel 13 duerfen fehlen, solange die Antwort Erfolg meldet.
 Pruefung: Ein Test schickt eine Anfrage und liest genau eine Zeile mit den drei Feldern.
 
 **6. Logg einen Fehler einmal, dort, wo er behandelt wird, mit Ursache.**
@@ -71,19 +71,32 @@ denn vielleicht ist gerade die Datenbank ausgefallen. Scheitert sie selbst, steh
 Pruefung: Ein Test loest denselben Fehler zweimal aus und findet eine Mail, nach einer gestellten Stunde die zweite. In
 einem anderen lehnt der Mailserver ab: Es gibt eine Logzeile und keinen weiteren Versuch.
 
-**12. Schreib je Lauf eines Jobs eine Logzeile und halt den letzten Erfolg in der Datenbank fest.** `/healthz/jobs`
-antwortet mit 503, wenn er laenger als zwei Abstaende zurueckliegt. Die Pruefung aus Regel 14 ruft die Adresse auf. So
-faellt auch ein Zeitgeber auf, der gar nicht mehr laeuft, denn er kann sich nicht selbst melden.
-Beispiel: Der naechtliche Job lief zuletzt vor 49 Stunden. `/healthz/jobs` antwortet mit 503, den Namen nennt das Log.
+**12. Schreib je Lauf eines Jobs eine Logzeile und halt den letzten Erfolg in der Datenbank fest.** Liegt er laenger als
+zwei Abstaende zurueck, ist der Job ueberfaellig, und `/healthz/full` aus Regel 13 meldet es. So faellt auch ein
+Zeitgeber auf, der gar nicht mehr laeuft, denn er kann sich nicht selbst melden.
+Beispiel: Der naechtliche Job lief zuletzt vor 49 Stunden. `/healthz/full` antwortet mit 503, den Namen nennt das Log.
 Ein neuer Job beginnt mit dem Zeitpunkt, zu dem er dazukam. Sonst waere er sofort ueberfaellig.
 Pruefung: Ein Test stellt die Uhr zwei Abstaende und eine Minute vor, ohne dass der Job laeuft, und bekommt 503.
 
-**13. Lass `/healthz` nur sagen, dass die Anwendung antwortet, ohne Datenbank und fremde Dienste.** Ein Proxy nimmt sie
-sonst bei deren Ausfall heraus, und der Nutzer sieht seine Fehlerseite statt des Textes zu 503.
-Beispiel: Die Datenbank ist weg. `/healthz` antwortet weiter mit 200, `/orders` mit 503 und Text.
-Pruefung: Ein Test trennt die Datenbank und bekommt von `/healthz` 200.
+**13. Trenn „antwortet“ von „funktioniert“.** Fremde Dienste prueft keine der beiden Adressen.
+
+| Adresse | Antwortet mit 503, wenn | Wer sie aufruft |
+|---|---|---|
+| `/healthz` | nie, sie sagt nur, dass die Anwendung antwortet | Proxy, Healthcheck des Containers |
+| `/healthz/full`, bei jedem Dienst mit Datenbank | die Datenbank nicht in zwei Sekunden antwortet oder ein Job ueberfaellig ist | nur die Pruefung von aussen |
+
+Fragte `/healthz` die Datenbank ab, naehme der Proxy die Anwendung bei deren Ausfall heraus, und der Nutzer saehe seine
+Fehlerseite statt des Textes zu 503.
+Beispiel: Die Datenbank ist weg. `/healthz` antwortet weiter mit 200, `/orders` mit 503 und Text, `/healthz/full` mit
+503.
+Beide Routen sind oeffentlich und sagen es ausdruecklich, siehe Regel 1 in [security](security.md). `/healthz/full`
+nennt nach aussen keine Einzelheiten, die stehen im Log. Das Ergebnis gilt zehn Sekunden, auch fuer gleichzeitige
+Aufrufe. So belastet niemand mit vielen Aufrufen die Datenbank.
+Pruefung: Ein Test trennt die Datenbank und bekommt von `/healthz` 200, von `/healthz/full` 503 ohne Einzelheiten. Einer
+ruft `/healthz/full` hundertmal auf und zaehlt eine Abfrage.
 
 **14. Lass jeden Dienst mit echten Nutzern von aussen pruefen.** Das Werkzeug waehlt das Projekt. Es laeuft nicht auf
-demselben Server, ruft `/healthz` und `/healthz/jobs` ueber die oeffentliche Adresse auf und meldet selbst.
+demselben Server, ruft `/healthz/full`, ohne Datenbank `/healthz`, ueber die oeffentliche Adresse auf und meldet selbst.
 Beispiel: Der Server ist aus. Er kann keine Mail mehr schicken, die Pruefung von aussen schon.
-Pruefung: Den Dienst einmal anhalten, die Meldung kommt an.
+Einen Ausfall der Datenbank meldet nur sie, denn 503 ist nach Regel 11 kein unbekannter Fehler.
+Pruefung: Den Dienst einmal anhalten und einmal nur die Datenbank, beide Male kommt die Meldung an.
