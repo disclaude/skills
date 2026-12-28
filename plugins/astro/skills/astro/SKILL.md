@@ -37,6 +37,7 @@ eigene Anwendung.
 | Server | ein Cloudflare Worker neben der Seite, siehe `typescript` | Endpunkte in `src/pages/` |
 | Katalog | eine zweite Astro-Seite, siehe [checks](references/checks.md) | `@storybook-astro/framework`, es nimmt Solid 2 nicht |
 | Browsertest | `@playwright/test` im offiziellen Image derselben Version | |
+| Bilder im Katalog pruefen | `axe-core` mit `@playwright/test`, siehe [checks](references/checks.md) | |
 | Sitemap | `@astrojs/sitemap` | |
 
 Heb Astro und seine Pakete gemeinsam mit `npx @astrojs/upgrade` und schreib die Versionen danach exakt fest.

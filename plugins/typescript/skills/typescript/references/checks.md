@@ -99,6 +99,30 @@ Zeile.
   durchscheinende Farbe, ist ein Fehler, kein Bestanden.
 - Farben im `style`-Attribut und in `.scss` sieht er nicht.
 
+## Bilder im Katalog
+
+[`pictures.test.ts`](../templates/checks/catalog/pictures.test.ts) setzt `ui-look` 20 und 22 um. Er oeffnet jedes Bild
+des gebauten Katalogs in Chromium, hell und dunkel, bei 320 und 1280 Pixeln, laesst axe darueber laufen und misst den
+Ueberlauf. Dazu kommen die Pakete `axe-core` und `@playwright/test` und diese Befehle:
+
+```json
+        "test:catalog": "playwright test --config checks/catalog/playwright.config.ts",
+        "check:catalog": "npm run catalog && npm run test:catalog",
+```
+
+- Er liest `.catalog/`, ob von Storybook oder von Astro, und braucht keinen Server. `test-results/` gehoert in
+  `.gitignore`.
+- Er laeuft im Image `mcr.microsoft.com/playwright` in genau der Version von `@playwright/test`. `happy-dom` kennt weder
+  Kontrast noch Breite.
+- Gib `body` in den Stylesheets `background: var(--page)` und `color: var(--text)`. Sonst haelt axe den Kontrast fuer
+  unsicher, und der Vergleich von Hell und Dunkel ist rot.
+- `target-size` verlangt 24 Pixel. Ein Knopf ohne eigenes CSS ist niedriger, stehen zwei nebeneinander, ist er rot.
+- Eine Ausnahme steht in `EXCEPTIONS`, mit Bild, Regel und Grund.
+- Was hinter einem offenen Dialog liegt, prueft axe nicht. Es braucht ein Bild ohne Dialog.
+- Er sieht nicht, wenn ein Bild wie eine Flagge fehlt. Das prueft das Review.
+
+Pruefung: Einmal zur Probe ein Knopf ohne Namen mit 400 Pixel Breite. Rot sind `button-name` und bei 320 der Ueberlauf.
+
 ## Bestand
 
 ESLint fuehrt die Restliste aus `ground-rules` selbst:

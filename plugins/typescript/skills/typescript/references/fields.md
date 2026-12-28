@@ -45,5 +45,52 @@ Das Zeitlimit zaehlt nur die Zeit ohne Fortschritt (`ui-data` 14): Jedes `progre
 Sekunden neu, danach bricht `abort()` ab. `timeout` an der Anfrage zaehlt die ganze Dauer, setz es nicht.
 Pruefung: Review.
 
-Bibliotheken fuer Telefonnummern und Bilder der Flaggen legt dieser Skill nicht fest. Nenn dem User Kandidaten, siehe
-`libraries` 2.
+**7. Lies eine Telefonnummer mit `libphonenumber-js`, nur in einer eigenen Datei neben dem Feld.** `model.ts` kennt kein
+Paket, und das Objekt der Bibliothek verlaesst die Datei nicht.
+
+```ts
+// shared/phone-field/phone-number.ts
+import parsePhoneNumber from 'libphonenumber-js';
+import type { CountryCode } from 'libphonenumber-js';
+
+export type PhoneNumber = {
+    /** E.164, such as +491711234567. */
+    readonly stored: string;
+    readonly shown: string;
+    readonly country: CountryCode | undefined;
+    /** False only warns: the numbering plans in the package grow old. */
+    readonly isPossible: boolean;
+};
+
+/** The chosen country counts only for a number that names none itself. */
+export const readPhoneNumber = (text: string, chosen: CountryCode): PhoneNumber | undefined => {
+    const number = parsePhoneNumber(text.trim().replace(/^00/, '+'), chosen);
+    return number === undefined
+        ? undefined
+        : {
+            stored: number.number,
+            shown: number.formatInternational(),
+            country: number.country,
+            isPossible: number.isPossible(),
+        };
+};
+```
+
+- `libphonenumber-js` ohne Zusatz genuegt, rund 80 KB. `isPossible` prueft damit nur die Laenge. `/max` mit rund 145 KB
+  prueft auch die Ziffern.
+- `country` fehlt, wenn die Nummer das Land nicht verraet, etwa bei manchen mit `+1`. Dann bleibt das gewaehlte stehen.
+- Die Vorwahl zum Land gibt `getCountryCallingCode('DE')`, ohne `+`. Aus dem Kuerzel vom Backend wird mit
+  `isSupportedCountry(code)` ein `CountryCode`.
+
+Pruefung: Ein Test daneben mit den Nummern aus `ui-fields` 9.
+
+**8. Kopier die Flaggen aus `country-flag-icons` nach `public/flags/`.** Importieren laesst sich die einzelne SVG-Datei
+nicht, das Paket gibt sie nicht frei. Die Komponenten fuer React brauchst du nicht.
+
+```json
+        "flags": "mkdir -p public/flags && cp node_modules/country-flag-icons/3x2/*.svg public/flags/",
+```
+
+Ruf es vor `build`, vor `catalog` und vor dem Entwicklungsserver auf. `public/flags/` gehoert in `.gitignore`. Die
+Adresse ist das Kuerzel in Grossbuchstaben: `/flags/AT.svg`.
+Pruefung: Review des Bilds im Katalog. Einen Emoji statt der Flagge oder eine fremde Adresse findet es auch.

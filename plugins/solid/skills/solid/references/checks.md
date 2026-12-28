@@ -105,13 +105,10 @@ und schweigt zum Rest.
 
 ### axe und schmale Breite
 
-Fuer `ui-look` 20 und 22 ist noch kein Paket festgelegt. Nenn dem User Kandidaten, siehe `libraries` 2.
+`ui-look` 20 und 22 prueft `npm run check:catalog`, siehe „Bilder im Katalog“ unter `checks` im Skill `typescript`.
 
-- Der Lauf braucht einen echten Browser. `happy-dom` kennt weder Kontrast noch Breite.
-- `index.json` im gebauten Katalog nennt jedes Bild. Es liegt unter
-  `iframe.html?id=<Kennung>&viewMode=story&globals=theme:dark`.
-- Gib `body` im Stylesheet der Anwendung `background: var(--page)` und `color: var(--text)`, und lad es auch in
-  `preview.tsx`. Ohne Hintergrund meldet axe den Kontrast als unsicher.
+- Lad das Stylesheet mit dem Hintergrund von `body` auch in `preview.tsx`, sonst ist der Lauf rot.
+- Dateien aus `public/`, etwa Flaggen, liefert der gebaute Katalog von selbst mit.
 - `build.target` in `.storybook/vite.config.ts` bleibt stehen. Ohne ihn zeigt der gebaute Katalog unter „Dunkel“ die
   hellen Farben, und axe prueft zweimal Hell.
 

@@ -159,8 +159,7 @@ nichts davon. [`pictures.ts`](../templates/catalog/pictures.ts) sucht jede View 
 - Jedes Bild hat eine Adresse, etwa `/order/order-form/rejected/?theme=dark`.
 - Es gibt keine Sammlungen. Eine View, die selbst laedt, faellt hier auf.
 
-Fuer `ui-look` 20 und 22 geht der Browsertest ueber den gebauten Katalog: Er oeffnet jede `index.html` darin mit
-`?theme=light` und `?theme=dark`, bei 320 und 1280 Pixeln. Playwright ist dafuer schon da. Welches Paket axe
-hineinbringt, waehlt der User, siehe `libraries` 2.
+`ui-look` 20 und 22 prueft `npm run check:catalog`, siehe „Bilder im Katalog“ unter `checks` im Skill `typescript`. Neu
+ist hier nur das Paket `axe-core`. Flaggen braucht der Katalog auch in `catalog/public/flags/`, er liest `public/` nicht.
 
 Besteht ein Projekt vor allem aus Inseln, nimm fuer sie das Storybook aus `solid`.

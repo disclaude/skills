@@ -22,6 +22,9 @@ in deren Skill.
 | Bedienbarkeit | `eslint-plugin-jsx-a11y-x`, `strict` | `eslint-plugin-jsx-a11y`, es erlaubt ESLint 10 nicht |
 | Tests reiner Funktionen | `node --test`, `node:assert/strict` | ein zweites Werkzeug dafuer |
 | Bausteintests in `.tsx` | `vitest` mit `happy-dom` | `node --test`, es fuehrt kein `.tsx` aus |
+| Bilder im Katalog, siehe [checks](references/checks.md) | `axe-core` mit `@playwright/test` | die Addons von Storybook |
+| Telefonnummern, ab dem ersten Feld dafuer | `libphonenumber-js` | ein eigenes Muster |
+| Flaggen, ab dem ersten Land | `country-flag-icons`, nur die SVG-Dateien | Emoji, Bilder von einem fremden Dienst |
 | Tests im Worker | `vitest` mit `@cloudflare/vitest-plugin` | `@cloudflare/vitest-pool-workers`, umbenannt |
 | Pakete | `npm`, `save-exact=true` | Bereiche wie `^4.6` |
 
@@ -51,7 +54,7 @@ Das Unterscheidungsfeld heisst `kind` bei Zustaenden und Ergebnissen, `type` bei
 | **Typen** | [`references/types.md`](references/types.md) | Union, Zustand, Ergebnis, Kennung, Beispieldaten |
 | **Grenze** | [`references/boundary.md`](references/boundary.md) | Antwort, Eingabe, Adresse, D1, neuer Datensatz, kleines Skript |
 | **Speichern** | [`references/saving.md`](references/saving.md) | Formular, Version, Konflikt, neue Kennung, spaete Antwort, abgelaufene Sitzung |
-| **Felder** | [`references/fields.md`](references/fields.md) | Suche in einer Auswahl, Geld, IBAN, Land, Datum, Datei hochladen |
+| **Felder** | [`references/fields.md`](references/fields.md) | Suche in einer Auswahl, Geld, IBAN, Land, Flagge, Telefon, Datum, Datei hochladen |
 | **Sicherheit** | [`references/security.md`](references/security.md) | im Worker: Anmeldung, Sitzung, Passwort, Anfrage von anderer Seite, Datei oder Adresse vom Nutzer |
 | **Pruefung** | [`references/checks.md`](references/checks.md) | neuem Projekt, neuer Regel, neuem Ordner, Aussehen, Test, Bestand |
 | **Fallen** | [`references/pitfalls.md`](references/pitfalls.md) | jeder Aenderung an TypeScript-Code |
@@ -69,6 +72,7 @@ Lauffaehiger Code unter [`templates/`](templates/). Kopier ihn in ein neues Proj
 | [`eslint.config.js`](templates/eslint.config.js) | Unveraenderlichkeit, Schichten, Schluessel, Zeit, Bedienbarkeit, Mocks, verlorene Leerzeichen, Aussehen |
 | [`checks/arguments-per-line.js`](templates/checks/arguments-per-line.js) mit [Test](templates/checks/arguments-per-line.test.js) | eigene Regel fuer den Umbruch |
 | [`checks/styles.ts`](templates/checks/styles.ts) mit [Test](templates/checks/styles.test.ts) | Farben, Hell und Dunkel, Kontrast, `@media` in CSS und `<style>` |
+| [`checks/catalog/pictures.test.ts`](templates/checks/catalog/pictures.test.ts) mit [`playwright.config.ts`](templates/checks/catalog/playwright.config.ts) | axe und Ueberlauf an jedem Bild des gebauten Katalogs |
 | [`src/styles/tokens.css`](templates/src/styles/tokens.css) | Tokens, die der Test liest |
 | [`src/wire/read.ts`](templates/src/wire/read.ts) mit [Test](templates/src/wire/read.test.ts) | tolerantes Lesen |
 | [`src/wire/version.ts`](templates/src/wire/version.ts) mit [Test](templates/src/wire/version.test.ts) | Kopf einer Zeile (`Versioned`), Vergleich der Versionen |
@@ -83,8 +87,8 @@ Lauffaehiger Code unter [`templates/`](templates/). Kopier ihn in ein neues Proj
 | [`vitest.config.ts`](templates/vitest.config.ts), [`test-env.d.ts`](templates/src/worker/test-env.d.ts) | Tests im Worker mit D1, braucht `migrations/` |
 | [`wrangler.jsonc`](templates/wrangler.jsonc) | Einstieg und D1 des Workers |
 
-Ohne Oberflaeche entfallen `checks/styles.ts`, sein Test, `src/styles/` und `test-server.ts`. Mit Oberflaeche ist der
-Test rot, bis es neben den Tokens ein zweites Stylesheet gibt.
+Ohne Oberflaeche entfallen `checks/styles.ts`, sein Test, `checks/catalog/`, `src/styles/` und `test-server.ts`. Mit
+Oberflaeche ist der Test der Stylesheets rot, bis es neben den Tokens ein zweites gibt.
 
 Ohne Worker entfallen `tsconfig.worker.json`, `wrangler.jsonc`, `vitest.config.ts`, `src/worker/`, die Pakete
 `vitest`, `wrangler` und `@cloudflare/vitest-plugin` sowie ihre Befehle in `package.json`. Mit Bausteintests bleibt

@@ -278,7 +278,9 @@ Pruefung: Bausteintest. Er wechselt von „laedt“ zu „blaettert“ und finde
   fehlt sein Name.
 - Mehrfachauswahl: `multiple`, das Gewaehlte zeigen `Combobox.Chips`.
 - Einen Kalender hat Base UI nicht. Nimm `<input type="date">`: Es laesst sich eintippen, oeffnet den Kalender des
-  Browsers und liefert `2027-05-03`. Der Wochentag steht als Text daneben.
+  Browsers und liefert `2027-05-03`. Halb getippt liefert es `''`, `validity.badInput` unterscheidet das von „leer“.
+  Schon bei der ersten Ziffer des Jahres meldet es `0002-05-03`, pruef deshalb erst beim Verlassen. Ob der Tag oder der
+  Monat vorn steht, bestimmt der Browser: Der Wochentag als Text daneben zeigt, was gemeint ist.
 - Fuer Geld nimm ein Textfeld, nicht `NumberField`, siehe `fields` 2 im Skill `typescript`.
 
 Pruefung: Im Browser nur mit der Tastatur suchen, waehlen, abbrechen und leeren. Mit `fireEvent` in `happy-dom` ging die
