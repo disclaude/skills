@@ -460,7 +460,8 @@ func answerJSON(
 ```
 
 - `refuse` sucht mit `errors.Is` in dieser Tabelle. Findet es nichts, antwortet es mit 500 und Kennung. Ab Status 500
-  loggt es die Ursache. Kein Handler kennt einen Status fuer Fehler.
+  loggt es die Ursache. Nur 500 geht dazu als Meldung raus (`operations` 11), 503 ist ein bekannter Fehler. Kein Handler
+  kennt einen Status fuer Fehler.
 - Nur die veraltete Version hat einen `code`, siehe `interface` 7 in `software-engineering`.
 - Bei `errNotSent` ist der Status schon hinaus: `refuse` loggt nur und antwortet nicht noch einmal.
 - `ErrAlreadyShipped` ist klein, englisch und fuers Log. Gib nie `err.Error()` an den Client, der Text steht in der

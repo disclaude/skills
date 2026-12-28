@@ -17,6 +17,8 @@ Pruefung: `docker compose config --images` zeigt nur volle Versionen.
 
 **2. Gib jedem Dienst einen Healthcheck und lass Abhaengige darauf warten.**
 Beispiel: `api` startet mit `condition: service_healthy` erst nach der Datenbank.
+Der Healthcheck der eigenen Anwendung fragt nur, ob sie antwortet, nicht nach der Datenbank. Sonst gilt sie bei deren
+Ausfall auch als kaputt.
 Pruefung: `docker compose up -d --wait` endet ohne Fehler.
 
 **3. Leg Daten in benannte Volumes, auf dem Server als `external`.** So ueberleben sie auch `down -v`.

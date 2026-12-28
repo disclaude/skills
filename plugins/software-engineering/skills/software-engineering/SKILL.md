@@ -31,7 +31,7 @@ Kleine Aenderungen ohne neues Verhalten brauchen keine Spec. Die Regeln hier gel
 | **Transaktionen und Parallelitaet** | [`references/transactions.md`](references/transactions.md) | jedem aendernden Vorgang, Upload, Mail |
 | **Schnittstelle und Fehler** | [`references/interface.md`](references/interface.md) | Endpunkt, Vertrag, Client, Fehlermeldung, Fachlogik in der Oberflaeche |
 | **Externe Dienste** | [`references/external-services.md`](references/external-services.md) | Auswahl und jedem Aufruf eines fremden Dienstes, Zwischenspeicher, Kosten |
-| **Jobs, Logging, Konfiguration** | [`references/operations.md`](references/operations.md) | Job, Nachricht, Logzeile, Einstellung, Start |
+| **Jobs, Logging, Konfiguration, Meldungen** | [`references/operations.md`](references/operations.md) | Job, Nachricht, Logzeile, Einstellung, Start, `/healthz`, Meldung an Menschen |
 | **Auslieferung** | [`references/delivery.md`](references/delivery.md) | Release, Version, Image, Installation, Rueckweg, Uebergabe an Kunden |
 | **Bibliotheken** | [`references/libraries.md`](references/libraries.md) | neuer Abhaengigkeit, Update |
 | **Tests** | [`references/tests.md`](references/tests.md) | jedem neuen oder geaenderten Test |

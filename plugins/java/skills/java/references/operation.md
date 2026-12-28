@@ -373,5 +373,6 @@ Die Antwort ist `{"errors":[{"field":null,"message":"…"}],"code":"version_conf
 - Ein neuer Ausgang uebersetzt erst, wenn er hier einen Status hat. Was der Vorgang anlegt, wird `Answer.created` (201).
 - Nur die beiden mitgelieferten Methoden haben ein `default`, denn Exceptions und Zahlen sind nicht abgeschlossen. Sie
   geben auch dem, was Javalin oder Jetty ablehnt, einen fertigen Text.
-- `HttpServer.refuse` loggt ab Status 500 die Ursache. Sonst loggt niemand einen Fehler.
+- `HttpServer.refuse` loggt ab Status 500 die Ursache. Sonst loggt niemand einen Fehler. Nur 500 geht dazu als Meldung
+  raus (`operations` 11), 503 ist ein bekannter Fehler.
 - `getMessage()` ist fuers Log. An den Client geht nur der Text aus `Answers`.
