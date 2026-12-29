@@ -15,7 +15,6 @@ MAX_AGE_MINUTES=60
 TIMEOUT_SECONDS=180
 MIN_GAP_SECONDS=3600
 WARN_SECONDS=86400
-LOCK_MAX_SECONDS=7200
 FRESH_WAIT_SECONDS=900
 MIN_CHANGE_KB=97657  # 0,1 GB
 MIN_GROWTH_KB=976562 # 1 GB
@@ -25,6 +24,8 @@ TOP_FOLDERS=10
 HISTORY_LINES=500
 
 DOCKER_VM='Docker-VM, enthaelt die Docker-Posten'
+# A scratchpad in a transcript, with the field that names the owner if it stands there.
+NUMBER_PATTERN='("scratchpadDirectory":"[^"]*)?[/\\]s[/\\]+[0-9]{12}'
 TAB=$'\t'
 NL=$'\n'
 SELF=${BASH_SOURCE[0]}
@@ -131,11 +132,9 @@ json_text() {
 
 # --- Free space -------------------------------------------------------------
 
-# df_of <path>: sets DF_DEVICE, DF_TOTAL and DF_FREE in KB. Device names may contain spaces.
-df_of() {
-  local line pattern='^(.*[^ ]) +([0-9]+) +([0-9]+) +([0-9]+) +[0-9]+%'
-  line=$(df -Pk "$1" 2>/dev/null)
-  line=${line##*"$NL"}
+# parse_df <output of df -Pk>: sets DF_DEVICE, DF_TOTAL and DF_FREE in KB. Device names may contain spaces.
+parse_df() {
+  local line=${1##*"$NL"} pattern='^(.*[^ ]) +([0-9]+) +([0-9]+) +([0-9]+) +[0-9]+%'
   [[ $line =~ $pattern ]] || return 1
   DF_DEVICE=${BASH_REMATCH[1]} DF_TOTAL=${BASH_REMATCH[2]} DF_FREE=${BASH_REMATCH[4]}
   [ "$DF_TOTAL" -gt 0 ]
@@ -145,7 +144,7 @@ df_of() {
 check_disk() {
   local time free base_time='' base_free='' elapsed drop bad=0 lines=0
   CHANGE='' ALARM=''
-  df_of "$HOME" || return 1
+  parse_df "$(df -Pk "$HOME" 2>/dev/null)" || return 1
   TOTAL=$DF_TOTAL FREE=$DF_FREE
   # "Used" of df leaves out the other volumes of an APFS container, so count what is not free.
   PERCENT=$(((TOTAL - FREE) * 100 / TOTAL))
@@ -185,7 +184,10 @@ check_disk() {
   fi
 
   [ "${1-}" = record ] || return 0
-  { echo "$NOW $FREE" >>"$HISTORY"; } 2>/dev/null || return 0
+  if ! { echo "$NOW $FREE" >>"$HISTORY"; } 2>/dev/null; then
+    note 'Der Verlauf des freien Platzes liess sich nicht schreiben.'
+    return 0
+  fi
   if [ $bad = 1 ] || [ $lines -ge $((HISTORY_LINES * 2)) ]; then
     grep -E '^[1-9][0-9]* [0-9]+$' "$HISTORY" | tail -n $HISTORY_LINES >"$HISTORY.$$" &&
       mv -f "$HISTORY.$$" "$HISTORY"
@@ -222,7 +224,7 @@ load_state() {
     GROWTH_SPAN=$SPAN
   fi
   STATE_TIME=$time STATE_SECONDS=$seconds STATE_AGE=$((NOW - time))
-  # Columns: size, growth, "disk" or "other", name, path, remark
+  # Columns: size, growth, "disk", "other" or "unknown", name, path, remark
   ROWS=$(awk -F '\t' -v OFS='\t' '
     $1 != "item" { next }
     FILENAME != ARGV[2] { before[$4 FS $5] = $2; next }
@@ -252,32 +254,49 @@ row_text() {
     size "$2"
     ROW="$ROW, +$SIZE in $GROWTH_SPAN"
   fi
-  [ "$3" = disk ] || ROW="$ROW, liegt auf einem anderen Dateisystem"
+  case $3 in
+    other) ROW="$ROW, liegt auf einem anderen Dateisystem" ;;
+    unknown) ROW="$ROW, nicht zu dieser Platte gezaehlt" ;;
+  esac
   [ "$5" = - ] || ROW="$ROW ($5)"
 }
 
 # --- Measurement ------------------------------------------------------------
 
+# Output goes through cat, because not every du and grep reports a full disk.
+piped() {
+  set +m
+  "$@" | cat >"$WORK"
+  set -- "${PIPESTATUS[@]}"
+  [ "$2" = 0 ] || return 99
+  return "$1"
+}
+
 # limited <command...>: output in $WORK, exit 124 after TIMEOUT_SECONDS. macOS has no timeout command.
 limited() {
-  local pid end=$((SECONDS + TIMEOUT_SECONDS))
+  local pid status pause=0.02 end=$((SECONDS + TIMEOUT_SECONDS))
   # Job control gives the command its own process group, so that its children end with it.
   set -m
-  "$@" </dev/null >"$WORK" 2>/dev/null &
+  piped "$@" </dev/null 2>/dev/null &
   pid=$!
   set +m
   CHILD=$pid
   while kill -0 "$pid" 2>/dev/null; do
-    if [ $SECONDS -ge $end ]; then
+    if [ $SECONDS -gt $end ]; then
+      # No wait: a process stuck on a dead network drive may ignore even this signal.
       kill -KILL -- "-$pid" 2>/dev/null
-      wait "$pid" 2>/dev/null
       CHILD=''
       return 124
     fi
-    sleep 0.1
+    sleep $pause
+    pause=0.1
   done
   CHILD=''
   wait "$pid"
+  status=$?
+  # A full disk ends the measurement, the last complete state stays.
+  [ $status != 99 ] || exit 1
+  return $status
 }
 
 clean() {
@@ -285,39 +304,67 @@ clean() {
   CLEAN=${s:--}
 }
 
-# item <size or ?> <disk|other> <name> <path> <remark>
+# item <size or ?> <disk|other|unknown> <name> <path> <remark>
 item() {
   local name path
   clean "$3" && name=$CLEAN
   clean "$4" && path=$CLEAN
   clean "$5"
-  printf 'item\t%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$name" "$path" "$CLEAN" >>"$NEW"
+  printf -v ROW 'item\t%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$name" "$path" "$CLEAN"
+  ITEMS=$ITEMS$ROW$NL
 }
 
-# disk_of <path>: sets DISK_ID
-disk_of() {
-  df_of "$1" || return 1
+# disk_id <path>: turns DF_DEVICE into DISK_ID, one name for everything that shares its free space
+disk_id() {
   DISK_ID=$DF_DEVICE
-  # Git Bash names each mounted folder, such as "C:/acme/Temp" for /tmp. Network paths have no drive letter.
-  if [ $PLATFORM = windows ] && [[ $DISK_ID =~ ^([A-Za-z]): ]]; then DISK_ID=${BASH_REMATCH[1]}; fi
+  case $PLATFORM in
+    # Git Bash names each mounted folder, such as "C:/acme/Temp" for /tmp. Network paths have no drive letter.
+    windows) [[ $DISK_ID =~ ^([A-Za-z]): ]] && DISK_ID=${BASH_REMATCH[1]} ;;
+    # Volumes and snapshots of an APFS container: /dev/disk3s5, /dev/disk3s1s1.
+    macos) [[ $DISK_ID =~ ^(/dev/disk[0-9]+)s[0-9s]+$ ]] && DISK_ID=${BASH_REMATCH[1]} ;;
+    # Datasets of a ZFS pool. An NFS device "server:/acme" also has a slash, so ask for the type.
+    linux) [[ $DISK_ID == [!/]*/* && $(stat -f -c %T "$1" 2>/dev/null) == zfs ]] && DISK_ID=${DISK_ID%%/*} ;;
+  esac
 }
 
-# Deleting on another file system frees nothing on the disk that is reported.
-where() {
-  WHERE=disk
-  if disk_of "$1" && [ "$DISK_ID" != "$HOME_DISK" ]; then WHERE=other; fi
+probe() {
+  [ -d "$1" ] || return 3
+  df -Pk "$1"
+  return 0
+}
+
+# locate <path>: sets WHERE to disk, other or unknown. Exit 3 for a missing folder, 124 for one that does not answer.
+locate() {
+  local status
+  WHERE=unknown
+  limited probe "$1"
+  status=$?
+  [ $status = 0 ] || return $status
+  if [ -n "$HOME_DISK" ] && parse_df "$(<"$WORK")"; then
+    disk_id "$1"
+    # Deleting on another file system frees nothing on the disk that is reported.
+    if [ "$DISK_ID" = "$HOME_DISK" ]; then WHERE=disk; else WHERE=other; fi
+  fi
 }
 
 unix_path() { cygpath -u "$1" 2>/dev/null || printf '%s\n' "$1"; }
 
+# measure_folder <name> <path> [remark if the folder is missing, otherwise it is left out]
 measure_folder() {
-  local name=$1 path=$2 status kb
+  local name=$1 path=$2 status kb unknown=''
   excluded "$path" && return 0
-  if [ ! -d "$path" ]; then
-    item '?' disk "$name" "$path" 'Ordner fehlt'
-    return 0
-  fi
-  where "$path"
+  locate "$path"
+  case $? in
+    3)
+      [ -z "${3-}" ] || item '?' disk "$name" "$path" "$3"
+      return 0
+      ;;
+    124)
+      item '?' $WHERE "$name" "$path" "Zeitgrenze $TIMEOUT_SECONDS s"
+      return 0
+      ;;
+  esac
+  [ $WHERE != unknown ] || unknown='Ort unbekannt'
   limited du -sk "$path/."
   status=$?
   read -r kb _ <"$WORK"
@@ -326,20 +373,45 @@ measure_folder() {
   elif ! [[ ${kb-} =~ ^[0-9]+$ ]]; then
     item '?' $WHERE "$name" "$path" 'Fehler von du'
   elif [ $status != 0 ]; then
-    item "$kb" $WHERE "$name" "$path" 'mindestens, nicht alles lesbar'
+    item "$kb" $WHERE "$name" "$path" "mindestens, nicht alles lesbar${unknown:+, $unknown}"
   else
-    item "$kb" $WHERE "$name" "$path" ''
+    item "$kb" $WHERE "$name" "$path" "$unknown"
   fi
+}
+
+# Sets WHERE and DOCKER_REMARK. Docker on macOS and Windows keeps its data in a VM file on this disk.
+locate_docker() {
+  local root
+  WHERE=unknown DOCKER_REMARK='Ort unbekannt'
+  limited docker context inspect --format '{{.Endpoints.docker.Host}}' || return 0
+  case $(<"$WORK") in
+    unix://* | npipe://*) ;;
+    ?*)
+      DOCKER_REMARK='Docker-Host ueber Netzwerk'
+      return 0
+      ;;
+    *) return 0 ;;
+  esac
+  if [ $PLATFORM = linux ]; then
+    limited docker info --format '{{.DockerRootDir}}' || return 0
+    root=$(<"$WORK")
+    # The folder is missing if the socket belongs to a VM or to the host of this container.
+    [[ $root == /* ]] && locate "$root"
+  else
+    WHERE=disk
+  fi
+  [ $WHERE = unknown ] || DOCKER_REMARK=''
 }
 
 measure_docker() {
   local status rows type kb unused
   command -v docker >/dev/null 2>&1 || return 0
   excluded docker && return 0
+  locate_docker
   limited docker system df --format '{{.Type}}\t{{.Size}}\t{{.Reclaimable}}'
   status=$?
   if [ $status = 124 ]; then
-    item '?' disk Docker '' "Zeitgrenze $TIMEOUT_SECONDS s"
+    item '?' $WHERE Docker '' "Zeitgrenze $TIMEOUT_SECONDS s${DOCKER_REMARK:+, $DOCKER_REMARK}"
     return 0
   fi
   rows=$(awk -F '\t' '
@@ -353,7 +425,7 @@ measure_docker() {
     }
     NF == 3 { print $1 "\t" kb($2) "\t" kb($3) }' "$WORK")
   if [ $status != 0 ] || [ -z "$rows" ]; then
-    item '?' disk Docker '' 'Docker antwortet nicht'
+    item '?' $WHERE Docker '' "Docker antwortet nicht${DOCKER_REMARK:+, $DOCKER_REMARK}"
     return 0
   fi
   while IFS=$TAB read -r type kb unused; do
@@ -365,21 +437,34 @@ measure_docker() {
       *) type="Docker $type" ;;
     esac
     if [ "$unused" = '?' ]; then
-      item "$kb" disk "$type" '' ''
+      item "$kb" $WHERE "$type" '' "$DOCKER_REMARK"
     else
       size "$unused"
-      item "$kb" disk "$type" '' "davon $SIZE laut Docker unbenutzt"
+      item "$kb" $WHERE "$type" '' "davon $SIZE laut Docker unbenutzt${DOCKER_REMARK:+, $DOCKER_REMARK}"
     fi
-  done <<<"$rows"
+  done < <(printf '%s\n' "$rows")
 }
 
 # Sets CONFIGS. Sibling folders such as ~/.claude-acme are included: a session missed there would look ended.
 find_configs() {
-  local folder real known
+  local folder real known sub found
   CONFIGS=()
+  CONFIGS_COMPLETE=1
   split_list "${CLAUDE_CONFIG_DIR-};${RUNNER_CHECK_CONFIG_DIRS-}"
   for folder in "$HOME"/.claude "$HOME"/.claude-* ${LIST[@]+"${LIST[@]}"}; do
-    [ -d "$folder/sessions" ] || [ -d "$folder/projects" ] || continue
+    found=0
+    for sub in sessions projects; do
+      limited probe "$folder/$sub"
+      case $? in
+        3) ;;
+        124)
+          CONFIGS_COMPLETE=0
+          continue 2
+          ;;
+        *) found=1 ;;
+      esac
+    done
+    [ $found = 1 ] || continue
     real=$(cd -P "$folder" && pwd) || continue
     for known in ${CONFIGS[@]+"${CONFIGS[@]}"}; do
       [ "$known" != "$real" ] || continue 2
@@ -400,23 +485,31 @@ windows_starts() {
 
 # start_text <text>: sets START to the text with single spaces, fails for anything but "Tue Dec 29 09:39:59 2026"
 start_text() {
-  local words pattern='^[A-Z][a-z]{2} [A-Z][a-z]{2} [0-9]{1,2} [0-9]{2}:[0-9]{2}:[0-9]{2} [0-9]{4}$'
-  read -r -a words <<<"$1"
+  local words=() pattern='^[A-Z][a-z]{2} [A-Z][a-z]{2} [0-9]{1,2} [0-9]{2}:[0-9]{2}:[0-9]{2} [0-9]{4}$'
+  # shellcheck disable=SC2206 # splits into words, matches no globs that stand in a date
+  words=($1)
   START=${words[*]-}
   [[ $START =~ $pattern ]]
 }
 
 # session_state <pid> <procStart> <pidDomain>: sets SESSION to running, ended or unclear
 session_state() {
-  local pid=$1 start=$2 domain=$3 stat actual difference
+  local pid=$1 start=$2 domain=$3 own stat actual difference
   SESSION=unclear
-  case $domain in
-    # The PID counts only in the PID namespace that wrote it, for example a container sharing the folder.
-    linux:*)
-      [ $PLATFORM = linux ] || return 0
-      [ "$domain" = "linux:$(cat /etc/machine-id 2>/dev/null):$(readlink /proc/self/ns/pid)" ] || return 0
-      ;;
-  esac
+  if [ -n "$domain" ]; then
+    # The PID counts only where it was written. A container may share the folder with another system.
+    case $PLATFORM in
+      linux) own="linux:$(cat /etc/machine-id 2>/dev/null):$(readlink /proc/self/ns/pid)" ;;
+      macos) own=darwin ;;
+      windows)
+        own=win32:$(hostname 2>/dev/null | tr -d '\r' | tr '[:upper:]' '[:lower:]')
+        domain=$(printf '%s' "$domain" | tr '[:upper:]' '[:lower:]')
+        [ "$own" != win32: ] || return 0
+        ;;
+      *) return 0 ;;
+    esac
+    [ "$domain" = "$own" ] || return 0
+  fi
   case $PLATFORM in
     linux)
       [ -r /proc/self/stat ] || return 0
@@ -438,7 +531,7 @@ session_state() {
         SESSION=ended
         return 0
       fi
-      actual=$(awk -v pid="$pid" '$1 == pid { print $2 }' <<<"$WINDOWS_STARTS")
+      actual=$(printf '%s\n' "$WINDOWS_STARTS" | awk -v pid="$pid" '$1 == pid { print $2 }')
       [[ $actual =~ ^[1-9][0-9]{17}$ && $start =~ ^[1-9][0-9]{17}$ ]] || return 0
       # Two seconds of tolerance, because rounding must not end a running session.
       difference=$((actual - start))
@@ -524,10 +617,15 @@ reduce_numbers() {
     }' "$WORK"
 }
 
+# grep exits with 1 if nothing matches, which is no error.
+scan_transcripts() {
+  # shellcheck disable=SC2016
+  printf '%s\0' "$@" | xargs -0 sh -c 'grep -HoE "$0" "$@"; [ $? -le 1 ]' "$NUMBER_PATTERN"
+}
+
 # Whose folder it is stands only in the transcripts, and those also quote folders of other sessions.
 measure_scratchpads() {
-  local root file config sessions='' numbers='' result kind kb count path name folders blind=0 files=()
-  local pattern='("scratchpadDirectory":"[^"]*)?[/\\]s[/\\]+[0-9]{12}'
+  local root file config sessions='' numbers='' result kind kb count path name folders partial='' blind=$((1 - CONFIGS_COMPLETE)) files=()
   if [ $PLATFORM = windows ]; then
     root=$LOCAL_DATA/Temp
     [ -z "${CLAUDE_CODE_TMPDIR-}" ] || root=$(unix_path "$CLAUDE_CODE_TMPDIR")
@@ -535,13 +633,19 @@ measure_scratchpads() {
   else
     root=${CLAUDE_CODE_TMPDIR:-/tmp}/claude-$UID/s
   fi
-  root=$(cd -P "$root" 2>/dev/null && pwd) || return 0
-  where "$root"
-  limited du -k -d 1 "$root"
-  if [ $? = 124 ]; then
+  locate "$root"
+  kind=$?
+  [ $kind != 3 ] || return 0
+  if [ $kind = 0 ]; then
+    root=$(cd -P "$root" 2>/dev/null && pwd) || return 0
+    limited du -k -d 1 "$root"
+    kind=$?
+  fi
+  if [ $kind = 124 ]; then
     item '?' $WHERE Scratchpads "$root" "Zeitgrenze $TIMEOUT_SECONDS s"
     return 0
   fi
+  [ $kind = 0 ] || partial=', mindestens, nicht alles lesbar'
   folders=$(<"$WORK")
 
   # Transcripts first, sessions second: a session that starts in between then counts as running, not as ended.
@@ -551,10 +655,7 @@ measure_scratchpads() {
     done
   done
   if [ ${#files[@]} -gt 0 ]; then
-    printf '%s\0' "${files[@]}" >"$WORK.files"
-    # shellcheck disable=SC2016
-    limited sh -c 'xargs -0 sh -c '\''grep -HoE "$0" "$@"; [ $? -le 1 ]'\'' "$1" <"$2"' sh "$pattern" "$WORK.files" ||
-      blind=1
+    limited scan_transcripts "${files[@]}" || blind=1
     numbers=$(reduce_numbers)
   fi
 
@@ -566,14 +667,15 @@ measure_scratchpads() {
       for path in "$config"/projects/*/"$name"; do
         [ -d "$path" ] || continue
         # Sub-agents of a session that has not ended may use folders which its own transcript never names.
-        limited grep -rhoE "$pattern" "$path"
+        limited grep -rhoE "$NUMBER_PATTERN" "$path"
         [ $? -le 1 ] || blind=1
         numbers=$numbers$NL$(awk -v id="$name" '{ line = substr($0, length($0) - 11) }
           !seen[line]++ { print id, "named", line }' "$WORK")
       done
     done
-  done <<<"$sessions"
-  [ $blind = 0 ] || printf 'note\t%s\n' 'Sitzungen oder Transkripte nicht vollstaendig lesbar, darum gilt kein Scratchpad als beendet.' >>"$NEW"
+  done < <(printf '%s\n' "$sessions")
+  [ $blind = 0 ] ||
+    ITEMS="${ITEMS}note${TAB}Sitzungen oder Transkripte nicht vollstaendig lesbar, darum gilt kein Scratchpad als beendet.$NL"
 
   result=$(printf '%s\n=\n%s\n=\n%s\n' "$sessions" "$numbers" "$folders" | awk -v blind=$blind '
     $0 == "=" { part++; next }
@@ -602,16 +704,16 @@ measure_scratchpads() {
       excluded "$path" && continue
       kb=$((kb + size)) count=$((count + 1))
       if [ $kind = ended ] && [ "$size" -gt 0 ] && [ $count -le $TOP_FOLDERS ]; then
-        printf 'folder\t%s\t%s\n' "$size" "${path##*/}" >>"$NEW"
+        ITEMS="${ITEMS}folder$TAB$size$TAB${path##*/}$NL"
       fi
-    done <<<"$result"
+    done < <(printf '%s\n' "$result")
     [ $count -gt 0 ] || continue
     case $kind in
       running) name='Scratchpads, von laufenden Sessions benutzt oder genannt' ;;
       ended) name='Scratchpads beendeter Sessions' ;;
       unclear) name='Scratchpads, Session unklar' ;;
     esac
-    item $kb $WHERE "$name" "$root" "$count Ordner"
+    item $kb $WHERE "$name" "$root" "$count Ordner$partial"
   done
 }
 
@@ -624,55 +726,72 @@ measure_places() {
     measure_folder Transkripte "$folder"
   done
   for folder in .cache .npm .m2/repository .gradle/caches .nuget/packages .cargo/registry go/pkg/mod; do
-    [ ! -d "$HOME/$folder" ] || measure_folder Cache "$HOME/$folder"
+    measure_folder Cache "$HOME/$folder"
   done
   if [ $PLATFORM = macos ]; then
     for folder in Caches Developer/Xcode/DerivedData; do
-      [ ! -d "$HOME/Library/$folder" ] || measure_folder "${folder##*/}" "$HOME/Library/$folder"
+      measure_folder "${folder##*/}" "$HOME/Library/$folder"
     done
-    folder=$HOME/Library/Developer/CoreSimulator/Devices
-    [ ! -d "$folder" ] || measure_folder Simulatoren "$folder"
-    folder=$HOME/Library/Containers/com.docker.docker/Data/vms
-    [ ! -d "$folder" ] || measure_folder "$DOCKER_VM" "$folder"
+    measure_folder Simulatoren "$HOME/Library/Developer/CoreSimulator/Devices"
+    measure_folder "$DOCKER_VM" "$HOME/Library/Containers/com.docker.docker/Data/vms"
   elif [ $PLATFORM = windows ] && [ -n "$LOCAL_DATA" ]; then
     for folder in Temp npm-cache; do
-      [ ! -d "$LOCAL_DATA/$folder" ] || measure_folder "$folder" "$LOCAL_DATA/$folder"
+      measure_folder "$folder" "$LOCAL_DATA/$folder"
     done
   fi
   split_list "${RUNNER_CHECK_EXTRA_DIRS-}"
   local extra=(${LIST[@]+"${LIST[@]}"})
   for folder in ${extra[@]+"${extra[@]}"}; do
-    measure_folder Zusatzordner "$folder"
+    measure_folder Zusatzordner "$folder" 'Ordner fehlt'
   done
 }
 
 lock_is_orphaned() {
-  local pid time
-  { read -r pid time <"$LOCK"; } 2>/dev/null
-  if [[ ${pid-} =~ ^[0-9]+$ && ${time-} =~ ^[0-9]+$ ]]; then
-    ! kill -0 "$pid" 2>/dev/null || [ $((NOW - time)) -gt $LOCK_MAX_SECONDS ]
+  local pid command
+  { read -r pid _ <"$LOCK"; } 2>/dev/null
+  if [[ ${pid-} =~ ^[0-9]+$ ]]; then
+    kill -0 "$pid" 2>/dev/null || return 0
+    # A living measurement keeps its lock however long it takes, a reused PID does not.
+    if [ -r "/proc/$pid/cmdline" ]; then
+      command=$(tr '\0' ' ' <"/proc/$pid/cmdline")
+    else
+      command=$(ps -ww -p "$pid" -o args= 2>/dev/null)
+    fi
+    [ -n "$command" ] && [[ $command != *"${SELF##*/}"* ]]
   else
     # The owner writes its PID right after creating the file.
     [ -n "$(find "$LOCK" -mmin +1 2>/dev/null)" ]
   fi
 }
 
-try_lock() { (set -C && echo "$$ $NOW" >"$LOCK") 2>/dev/null; }
+# Exit 1 if the lock is taken, 2 if it cannot be written, for example on a full disk.
+try_lock() {
+  (set -C && : >"$LOCK") 2>/dev/null || return 1
+  { echo $$ >"$LOCK"; } 2>/dev/null && return 0
+  rm -f "$LOCK"
+  return 2
+}
 
 lock() {
   ABORTED=0
   now
-  try_lock && return 0
+  try_lock
+  local status=$?
+  [ $status = 1 ] || return $status
   [ -e "$LOCK" ] && lock_is_orphaned || return 1
   # Only one process may replace an orphaned lock, otherwise the second one removes the new lock of the first.
   if ! mkdir "$LOCK.takeover" 2>/dev/null; then
     [ -z "$(find "$LOCK.takeover" -maxdepth 0 -mmin +5 2>/dev/null)" ] || rmdir "$LOCK.takeover" 2>/dev/null
     return 1
   fi
-  local status=1
   if lock_is_orphaned; then
     # Replaced in one step: between removing and creating, another process could take it.
-    echo "$$ $NOW" >"$LOCK.$$" && mv -f "$LOCK.$$" "$LOCK" && ABORTED=1 status=0
+    if { echo $$ >"$LOCK.$$"; } 2>/dev/null && mv -f "$LOCK.$$" "$LOCK"; then
+      ABORTED=1 status=0
+    else
+      rm -f "$LOCK.$$"
+      status=2
+    fi
   fi
   rmdir "$LOCK.takeover"
   return $status
@@ -681,36 +800,42 @@ lock() {
 cleanup() {
   local pid=''
   [ -z "$CHILD" ] || kill -KILL -- "-$CHILD" 2>/dev/null
-  rm -f "$NEW" "$WORK" "$WORK.files"
+  rm -f "$NEW" "$WORK"
   { read -r pid _ <"$LOCK"; } 2>/dev/null
   [ "$pid" != $$ ] || rm -f "$LOCK"
 }
 
 # Needs the lock.
 measure() {
-  local started=$SECONDS finished
+  local started=$SECONDS file owner
   NEW=$CACHE/new.$$ WORK=$CACHE/work.$$ CHILD=''
   trap cleanup EXIT
   trap 'exit 1' HUP INT TERM
-  rm -f "$CACHE"/new.* "$CACHE"/work.*
+  for file in "$CACHE"/*.*; do
+    owner=${file##*.}
+    if [[ $owner =~ ^[0-9]+$ ]] && ! kill -0 "$owner" 2>/dev/null; then rm -f "$file"; fi
+  done
   HOME_DISK=''
-  ! disk_of "$HOME" || HOME_DISK=$DISK_ID
+  if parse_df "$(df -Pk "$HOME" 2>/dev/null)"; then
+    disk_id "$HOME"
+    HOME_DISK=$DISK_ID
+  fi
   LOCAL_DATA=${LOCALAPPDATA-}
   if [ $PLATFORM = windows ] && [ -n "$LOCAL_DATA" ]; then LOCAL_DATA=$(unix_path "$LOCAL_DATA"); fi
-  : >"$NEW" || return 1
-  [ $ABORTED = 0 ] || printf 'note\tDie vorige Hintergrundmessung brach ab, das hier ist die naechste.\n' >>"$NEW"
+  ITEMS=''
+  [ $ABORTED = 0 ] || ITEMS="note${TAB}Die vorige Hintergrundmessung brach ab, das hier ist die naechste.$NL"
   find_configs
   measure_scratchpads
   measure_places
   measure_docker
   now
-  finished=$CACHE/new.$$.done
-  { echo "runner-check 1 $NOW $((SECONDS - started))" && cat "$NEW" && echo end; } >"$finished" || return 1
+  # The exit status of cat tells whether the disk took everything.
+  printf 'runner-check 1 %s %s\n%send\n' "$NOW" $((SECONDS - started)) "$ITEMS" | cat >"$NEW" || return 1
   # Measurements shortly after each other keep the older one, otherwise growth would vanish.
   if state_time "$STATE" && { [ $((NOW - STATE_TIME)) -ge $MIN_GAP_SECONDS ] || [ ! -e "$PREVIOUS" ]; }; then
     mv -f "$STATE" "$PREVIOUS"
   fi
-  mv -f "$finished" "$STATE"
+  mv -f "$NEW" "$STATE"
 }
 
 # --- Output -----------------------------------------------------------------
@@ -724,18 +849,28 @@ disk_text() {
 
 # Sets REST to the used space that no item explains, empty for a small share.
 rest_text() {
-  local kb growth where name path remark used=$((TOTAL - FREE)) known=0 unknown='' amount
+  local kb growth where name path remark used=$((TOTAL - FREE)) known=0 docker=0 vm=0 unknown='' open='' amount
   REST=''
   while IFS=$TAB read -r kb growth where name path remark; do
-    [ "$where" = disk ] && [ "$name" != "$DOCKER_VM" ] || continue
-    if [ "$kb" = '?' ]; then unknown=', samt den nicht gemessenen Posten'; else known=$((known + kb)); fi
-  done <<<"$ROWS"
+    [ "$where" = disk ] || continue
+    case $name:$kb in
+      Docker*:'?') open=1 ;;
+      *:'?') unknown=1 ;;
+      "$DOCKER_VM":*) vm=$kb ;;
+      Docker*) docker=$((docker + kb)) ;;
+      *) known=$((known + kb)) ;;
+    esac
+  done < <(printf '%s\n' "$ROWS")
+  # Both describe the same data.
+  [ "$vm" -le "$docker" ] || docker=$vm
+  [ "$docker" != 0 ] || unknown=$unknown$open
+  known=$((known + docker))
   [ $((used - known)) -ge $MIN_CHANGE_KB ] || return 0
   [ $(((used - known) * 100)) -ge $((used * MIN_REST_PERCENT)) ] || return 0
   size $((used - known))
   amount=$SIZE
   size $used
-  REST="Nicht zugeordnet: etwa $amount der belegten $SIZE$unknown (Schaetzung, Posten ueberschneiden sich)."
+  REST="Nicht zugeordnet: etwa $amount der belegten $SIZE${unknown:+, samt den nicht gemessenen Posten} (Schaetzung, Posten ueberschneiden sich)."
   REST="$REST Gemessen werden nur bekannte Orte, andere Benutzerkonten fehlen. Weitere Ordner: RUNNER_CHECK_EXTRA_DIRS."
 }
 
@@ -770,7 +905,7 @@ hook_text() {
         biggest=$ROW
       fi
       if [ "$growth" != - ] && [ "$growth" -ge "$most" ]; then most=$growth grown=$ROW; fi
-    done <<<"$ROWS"
+    done < <(printf '%s\n' "$ROWS")
     if [ -n "$ALARM" ]; then
       rest_text
       text="$text${REST:+$NL$REST}${grown:+${NL}Am staerksten gewachsen: $grown}${ended:+${NL}Reste: $ended}"
@@ -809,7 +944,7 @@ run_report() {
   init
   if [ "${1-}" = --fresh ]; then
     until lock; do
-      if [ $waited -ge $FRESH_WAIT_SECONDS ] || [ ! -w "$CACHE" ]; then
+      if [ $? = 2 ] || [ $waited -ge $FRESH_WAIT_SECONDS ] || [ ! -w "$CACHE" ]; then
         note 'Frische Messung nicht moeglich, das hier ist der letzte Stand.'
         waited=-1
         break
@@ -842,7 +977,7 @@ run_report() {
       [ -n "$kb" ] || continue
       row_text "$kb" "$growth" "$where" "$name" "$path" "$remark"
       echo "- $ROW"
-    done <<<"$ROWS"
+    done < <(printf '%s\n' "$ROWS")
     # Without free space there is no total to compare with.
     if [ -n "${FREE-}" ]; then
       rest_text
@@ -862,7 +997,7 @@ run_report() {
   if [ -n "$NOTES" ]; then
     echo
     echo 'Hinweise:'
-    while IFS= read -r line; do echo "- $line"; done <<<"${NOTES%"$NL"}"
+    while IFS= read -r line; do echo "- $line"; done < <(printf '%s' "$NOTES")
   fi
 }
 

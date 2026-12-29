@@ -32,6 +32,8 @@ vollen Bericht. **Er berichtet nur:** Das Skript schreibt allein in seinen Cache
 - **„nicht gemessen"** heisst unbekannt, nicht 0. Der Posten kann der groesste sein.
 - **„mindestens"**: Ein Teil war nicht lesbar.
 - **„liegt auf einem anderen Dateisystem"**: Loeschen schafft dort keinen Platz auf der gemeldeten Platte.
+- **„nicht zu dieser Platte gezaehlt"**: Der Ort ist unbekannt, etwa bei einem Docker-Host im Netzwerk oder einem
+  Laufwerk, das nicht antwortet. Ob Loeschen hier Platz schafft, ist offen.
 - **„laut Docker unbenutzt"** heisst nur: kein Container benutzt es. In einem Volume koennen trotzdem Daten liegen, die
   es sonst nirgends gibt.
 - Posten ueberschneiden sich, zaehle sie nicht zusammen. Beispiel: Docker-Images teilen sich Schichten.

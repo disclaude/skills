@@ -15,7 +15,8 @@ case $REAL_PLATFORM in
   *)
     TOOLS=$ROOT/tools
     mkdir "$TOOLS"
-    for tool in awk bash cat chmod date du find grep mkdir mv nice ps readlink rm rmdir sh sleep sort tail tr xargs; do
+    for tool in awk bash cat chmod date du find grep hostname mkdir mv nice ps readlink rm rmdir sh sleep sort stat \
+      tail tr xargs; do
       ln -s "$(command -v "$tool")" "$TOOLS/$tool"
     done
     ;;
@@ -60,15 +61,27 @@ given_platform() {
   mkdir -p "$SCRATCH"
 }
 
-# given_device <path> <name>: what df calls the device of exactly this path
+# given_device <path> <name>: what df calls the device of exactly this path, "hang" for one that does not answer
 given_device() { echo "$1|$2" >>"$D/devices"; }
 
-given_docker() {
-  fake docker 'echo call >>"$D/docker.calls"
-printf "Images\t117GB\t33.5GB (28%%)\nLocal Volumes\t512MB\t0B (0%%)\nBuild Cache\t2kB\t2kB\n"'
+# given_docker <what "docker system df" does> [address of the host] [data folder]
+given_docker_that() {
+  mkdir -p "$D/docker"
+  echo "${2:-unix:///var/run/docker.sock}" >"$D/docker.host"
+  echo "${3:-$D/docker}" >"$D/docker.root"
+  fake docker 'case $1 in
+  context) exec cat "$D/docker.host" ;;
+  info) exec cat "$D/docker.root" ;;
+esac
+echo call >>"$D/docker.calls"
+'"$1"
 }
 
-given_slow_docker() { fake docker "echo call >>\"\$D/docker.calls\"; sleep $1"; }
+# given_docker [address of the host] [data folder]
+given_docker() {
+  given_docker_that '
+printf "Images\t117GB\t33.5GB (28%%)\nLocal Volumes\t512MB\t0B (0%%)\nBuild Cache\t2kB\t2kB\n"' "$@"
+}
 
 # given_session <pid> <id> <procStart> [pidDomain]
 given_session() {
@@ -129,7 +142,8 @@ live_process() {
       LIVE=$(cat "/proc/$LIVE/winpid")
       LIVE_START=$("$shell" -NoProfile -NonInteractive -Command \
         "(Get-Process -Id $LIVE).StartTime.ToFileTimeUtc()" </dev/null | tr -d '\r')
-      LIVE_DOMAIN=''
+      LIVE_DOMAIN=$(PATH=$TOOLS hostname 2>/dev/null | tr -d '\r')
+      LIVE_DOMAIN=${LIVE_DOMAIN:+win32:$LIVE_DOMAIN}
       OTHER_START=$((LIVE_START - 100000000))
       fake powershell.exe "exec \"$shell\" \"\$@\""
       ;;
@@ -216,6 +230,27 @@ test_other_pid_namespace() {
   has "$UNCLEAR"
   lacks "$ENDED"
 }
+
+foreign_domain_is_unclear() {
+  given_session 999999999 s1 5 "$1"
+  given_transcript s1 $OWN
+  given_scratchpad $OWN
+  run report --fresh
+  has "$UNCLEAR"
+  lacks "$ENDED"
+}
+
+test_macos_session_seen_from_linux() {
+  given_platform Linux
+  foreign_domain_is_unclear darwin
+}
+
+test_windows_session_seen_from_macos() {
+  given_macos_ps '' ''
+  foreign_domain_is_unclear win32:acme-pc
+}
+
+test_unknown_domain() { foreign_domain_is_unclear acme:1; }
 
 test_no_owner() {
   given_transcript s1 - $OWN
@@ -358,6 +393,25 @@ test_windows() {
   lacks 'C:'
 }
 
+test_windows_computer_name() {
+  given_windows
+  fake hostname 'echo ACME-PC'
+  given_session 7007 s3 134110000000000000 win32:acme-pc
+  given_session 7008 s1 134110000000000000 win32:other-pc
+  rm "$HOME/.claude/sessions/5005.json"
+  run report --fresh
+  has "- 2 MB $THIRD"
+  lacks "- 2 MB $OWN"
+}
+
+test_windows_without_computer_name() {
+  given_windows
+  fake hostname 'exit 1'
+  given_session 7007 s3 134110000000000000 win32:
+  run report --fresh
+  lacks "$ENDED"
+}
+
 test_windows_same_drive() {
   given_windows
   given_device "$HOME" C:
@@ -399,15 +453,46 @@ test_docker() {
   has 'Docker-Build-Cache: 0 MB'
 }
 
+test_docker_on_other_disk() {
+  given_platform Linux
+  given_docker unix:///var/run/docker.sock "$D/docker"
+  given_device "$D/docker" /dev/other
+  run report --fresh
+  has 'Docker-Images: 116 GB, davon 33 GB laut Docker unbenutzt, liegt auf einem anderen Dateisystem'
+}
+
+test_remote_docker() {
+  given_docker ssh://acme@example.com
+  run report --fresh
+  has 'unbenutzt, Docker-Host ueber Netzwerk, nicht zu dieser Platte gezaehlt'
+  lacks 'anderen Dateisystem'
+}
+
+test_docker_folder_not_visible() {
+  given_platform Linux
+  given_docker unix:///var/run/docker.sock "$D/missing"
+  run report --fresh
+  has 'unbenutzt, Ort unbekannt, nicht zu dieser Platte gezaehlt'
+  lacks 'anderen Dateisystem'
+}
+
+test_docker_in_local_vm() {
+  given_macos_ps '' ''
+  given_docker unix:///var/run/docker.sock "$D/missing"
+  run report --fresh
+  has 'Docker-Images: 116 GB'
+  lacks 'nicht zu dieser Platte'
+}
+
 test_docker_not_answering() {
-  fake docker 'echo "Cannot connect" >&2; exit 1'
+  given_docker_that 'echo "Cannot connect" >&2; exit 1'
   run report --fresh
   has 'Docker: nicht gemessen, Docker antwortet nicht'
 }
 
 test_hanging_docker_hits_limit() {
   export RUNNER_CHECK_TIMEOUT_SECONDS=1
-  given_slow_docker 50
+  given_docker_that 'sleep 50'
   local start=$SECONDS
   run report --fresh
   has 'Docker: nicht gemessen, Zeitgrenze 1 s'
@@ -417,12 +502,12 @@ test_hanging_docker_hits_limit() {
 
 test_hook_returns_while_docker_hangs() {
   export RUNNER_CHECK_TIMEOUT_SECONDS=3
-  given_slow_docker 50
+  given_docker_that 'sleep 50'
   local start=$SECONDS waited=0
   run hook
   [ $((SECONDS - start)) -le 2 ] || fail "hook took $((SECONDS - start)) s"
   has 'die Messung laeuft im Hintergrund'
-  while [ ! -e "$CACHE/state" ] && [ $waited -lt 30 ]; do
+  while [ ! -e "$CACHE/state" ] && [ $waited -lt 60 ]; do
     sleep 0.5
     waited=$((waited + 1))
   done
@@ -450,6 +535,100 @@ test_other_file_system() {
   has "$ENDED: 2 MB, 1 Ordner, liegt auf einem anderen Dateisystem"
 }
 
+test_macos_volumes_of_one_container() {
+  given_macos_ps '' ''
+  mkdir "$D/extra"
+  export RUNNER_CHECK_EXTRA_DIRS=$D/extra
+  given_transcript s1 $OWN
+  given_scratchpad $OWN
+  given_device "$HOME" /dev/disk3s5
+  given_device "$SCRATCH" /dev/disk3s1s1
+  given_device "$D/extra" /dev/disk31s5
+  run report --fresh
+  has "$ENDED: 2 MB, 1 Ordner ($SCRATCH)"
+  has 'Zusatzordner: 0 MB, liegt auf einem anderen Dateisystem'
+}
+
+test_zfs_datasets_of_one_pool() {
+  given_platform Linux
+  fake stat 'echo zfs'
+  given_transcript s1 $OWN
+  given_scratchpad $OWN
+  given_device "$HOME" tank/home
+  given_device "$SCRATCH" tank/tmp
+  run report --fresh
+  has "$ENDED: 2 MB, 1 Ordner ($SCRATCH)"
+}
+
+test_nfs_is_no_zfs_pool() {
+  given_platform Linux
+  fake stat 'echo nfs'
+  given_transcript s1 $OWN
+  given_scratchpad $OWN
+  given_device "$HOME" server:/home
+  given_device "$SCRATCH" server:/tmp
+  run report --fresh
+  has "$ENDED: 2 MB, 1 Ordner, liegt auf einem anderen Dateisystem"
+}
+
+test_hanging_network_drive() {
+  export RUNNER_CHECK_TIMEOUT_SECONDS=1
+  mkdir "$D/share"
+  export RUNNER_CHECK_EXTRA_DIRS=$D/share
+  given_device "$D/share" hang
+  run report --fresh
+  has "Zusatzordner: nicht gemessen, Zeitgrenze 1 s, nicht zu dieser Platte gezaehlt ($D/share)"
+}
+
+test_hanging_config_folder() {
+  export RUNNER_CHECK_TIMEOUT_SECONDS=1
+  mkdir -p "$D/share/sessions"
+  export RUNNER_CHECK_CONFIG_DIRS=$D/share
+  given_device "$D/share/sessions" hang
+  given_transcript s1 $OWN
+  given_scratchpad $OWN
+  run report --fresh
+  has "$UNCLEAR"
+  has 'nicht vollstaendig lesbar'
+  lacks "$ENDED"
+}
+
+# A limit on the file size stands in for a full disk: small files fit, the list of the folders does not.
+test_full_disk_keeps_last_state() {
+  (ulimit -f 8 && ! head -c 100000 /dev/zero >"$D/probe") 2>/dev/null ||
+    skip 'no limit on the file size on this system'
+  local number
+  for number in $(seq 100000000001 100000000200); do mkdir "$SCRATCH/$number"; done
+  given_state 7200 "item\t9000000\tdisk\tCache\t/acme\t-"
+  (
+    ulimit -f 8
+    PATH=$BIN:$TOOLS exec bash "$SCRIPT" measure </dev/null >/dev/null 2>&1
+  )
+  run report
+  has 'Stand vor 2 h'
+  has '- Cache: 9,2 GB (/acme)'
+  lacks Scratchpads
+}
+
+test_full_disk_ends_the_wait_for_the_lock() {
+  # XFSZ is ignored, so that writing fails as on a full disk instead of ending the process.
+  (trap '' XFSZ && ulimit -f 0 && ! echo x >"$D/probe") 2>/dev/null || skip 'no limit on the file size on this system'
+  local waited=0
+  {
+    trap '' XFSZ
+    ulimit -f 0
+    PATH=$BIN:$TOOLS bash "$SCRIPT" report --fresh 2>&1 </dev/null
+    echo finished
+  } | cat >"$D/out" &
+  while ! grep -q '^finished' "$D/out" && [ $waited -lt 60 ]; do
+    sleep 0.2
+    waited=$((waited + 1))
+  done
+  OUT=$(cat "$D/out")
+  rm -rf "$CACHE"
+  has 'Frische Messung nicht moeglich'
+}
+
 test_growth() {
   given_state 7200 "item\t1000000\tdisk\tDocker-Images\t-\t-"
   mv "$CACHE/state" "$CACHE/state.previous"
@@ -462,14 +641,23 @@ test_growth() {
 test_unassigned_rest() {
   given_free 200
   given_state 60 "item\t300000000\tdisk\tCache\t/acme\t-" "item\t400000000\tother\tCache\t/other\t-" \
-    "item\t500000000\tdisk\tDocker-VM, enthaelt die Docker-Posten\t/vm\t-"
+    "item\t100000000\tdisk\tDocker-VM, enthaelt die Docker-Posten\t/vm\t-" \
+    "item\t150000000\tdisk\tDocker-Images\t-\t-" "item\t50000000\tdisk\tDocker-Volumes\t-\t-"
   run report
-  has 'Nicht zugeordnet: etwa 512 GB der belegten 819 GB (Schaetzung'
+  has 'Nicht zugeordnet: etwa 307 GB der belegten 819 GB (Schaetzung'
   has 'andere Benutzerkonten fehlen'
   has RUNNER_CHECK_EXTRA_DIRS
   run hook
-  has 'Nicht zugeordnet: etwa 512 GB'
+  has 'Nicht zugeordnet: etwa 307 GB'
   context_is_json
+}
+
+test_unassigned_rest_with_docker_only_in_vm() {
+  given_free 200
+  given_state 60 "item\t500000000\tdisk\tDocker-VM, enthaelt die Docker-Posten\t/vm\t-" \
+    "item\t?\tdisk\tDocker\t-\tDocker antwortet nicht"
+  run report
+  has 'Nicht zugeordnet: etwa 307 GB der belegten 819 GB (Schaetzung'
 }
 
 test_unassigned_rest_with_unmeasured_item() {
@@ -617,7 +805,7 @@ test_special_characters() {
 }
 
 measure_together() {
-  fake docker 'echo call >>"$D/docker.calls"; sleep 1'
+  given_docker_that 'sleep 1'
   local pids=''
   for _ in 1 2 3 4 5 6; do
     PATH=$BIN:$TOOLS bash "$SCRIPT" measure </dev/null >/dev/null 2>&1 &
@@ -641,7 +829,9 @@ test_parallel_starts_with_orphaned_lock() {
 }
 
 test_orphaned_lock_of_reused_pid() {
-  echo "$$ $(($(date +%s) - 8000))" >"$CACHE/lock"
+  sleep 60 &
+  LIVE_PIDS=$!
+  echo "$LIVE_PIDS $(date +%s)" >"$CACHE/lock"
   run measure
   [ -e "$CACHE/state" ] || fail 'no state'
 }
@@ -655,10 +845,29 @@ test_orphaned_empty_lock() {
   [ -e "$CACHE/state" ] || fail 'no state'
 }
 
+# A process with the name of the script, as a measurement that is still running.
+live_measurement() {
+  echo 'while :; do sleep 0.2; done' >"$D/${SCRIPT##*/}"
+  bash "$D/${SCRIPT##*/}" measure &
+  LIVE=$!
+  LIVE_PIDS="$LIVE_PIDS $LIVE"
+}
+
 test_live_lock() {
-  echo "$$ $(date +%s)" >"$CACHE/lock"
+  live_measurement
+  echo "$LIVE $(($(date +%s) - 90000))" >"$CACHE/lock"
   run measure
   [ ! -e "$CACHE/state" ] || fail 'measured in spite of the lock'
+}
+
+test_cleanup_spares_files_of_living_processes() {
+  live_measurement
+  : >"$CACHE/work.$LIVE"
+  : >"$CACHE/work.999999999"
+  run measure
+  [ -e "$CACHE/state" ] || fail 'no state'
+  [ -e "$CACHE/work.$LIVE" ] || fail 'removed the file of a living process'
+  [ ! -e "$CACHE/work.999999999" ] || fail 'left the file of a dead process'
 }
 
 test_fresh_state_starts_nothing() {
@@ -696,6 +905,7 @@ device="/dev/acme disk"
 [ ! -e "$D/devices" ] || while IFS="|" read -r path name; do
   [ "$2" != "$path" ] || device=$name
 done <"$D/devices"
+[ "$device" != hang ] || sleep 50
 echo "Filesystem 1024-blocks Used Available Capacity Mounted on"
 echo "$device 1000000000 1 ${free}000000 1% /acme disk"'
   "$1"
@@ -723,18 +933,19 @@ report_case() {
   cat "$ROOT/$1.log"
 }
 
-cases=() pids=()
+cases=()
 for case in $(declare -F | sed -n 's/^declare -f \(test_.*\)/\1/p'); do
   case " $ALONE " in *" $case "*) continue ;; esac
   while [ "$(jobs -pr | wc -l)" -ge "$cpus" ]; do sleep 0.05; done
-  (run_case "$case") >"$ROOT/$case.log" 2>&1 &
+  # Bash 3.2 forgets the exit status of older background jobs, so it goes into a file.
+  {
+    (run_case "$case")
+    echo $? >"$ROOT/$case.status"
+  } >"$ROOT/$case.log" 2>&1 &
   cases[${#cases[@]}]=$case
-  pids[${#pids[@]}]=$!
 done
-for index in "${!cases[@]}"; do
-  wait "${pids[$index]}"
-  report_case "${cases[$index]}" $?
-done
+wait
+for case in "${cases[@]}"; do report_case "$case" "$(cat "$ROOT/$case.status")"; done
 for case in $ALONE; do
   (run_case "$case") >"$ROOT/$case.log" 2>&1
   report_case "$case" $?
