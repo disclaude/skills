@@ -14,6 +14,7 @@ LIMIT_PERCENT=80
 MAX_AGE_MINUTES=60
 TIMEOUT_SECONDS=180
 MIN_GAP_SECONDS=3600
+LOCK_MAX_MINUTES=1440
 WARN_SECONDS=86400
 FRESH_WAIT_SECONDS=900
 MIN_CHANGE_KB=97657  # 0,1 GB
@@ -310,7 +311,7 @@ item() {
   clean "$3" && name=$CLEAN
   clean "$4" && path=$CLEAN
   clean "$5"
-  printf -v ROW 'item\t%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$name" "$path" "$CLEAN"
+  printf -v ROW 'item\t%s\t%s\t%s\t%s\t%s' "$1" "$2" "$name" "$path" "$CLEAN"
   ITEMS=$ITEMS$ROW$NL
 }
 
@@ -379,10 +380,10 @@ measure_folder() {
   fi
 }
 
-# Sets WHERE and DOCKER_REMARK. Docker on macOS and Windows keeps its data in a VM file on this disk.
+# Sets WHERE, VOLUMES_WHERE and DOCKER_REMARK, the reason for "unknown". Docker on macOS and Windows keeps its data in a VM file on this disk.
 locate_docker() {
   local root
-  WHERE=unknown DOCKER_REMARK='Ort unbekannt'
+  WHERE=unknown VOLUMES_WHERE=unknown DOCKER_REMARK='Ort unbekannt'
   limited docker context inspect --format '{{.Endpoints.docker.Host}}' || return 0
   case $(<"$WORK") in
     unix://* | npipe://*) ;;
@@ -397,21 +398,36 @@ locate_docker() {
     root=$(<"$WORK")
     # The folder is missing if the socket belongs to a VM or to the host of this container.
     [[ $root == /* ]] && locate "$root"
+    VOLUMES_WHERE=$WHERE
+    if ! limited docker info --format '{{.DriverStatus}}'; then
+      WHERE=unknown
+      return 0
+    fi
+    if [[ $(<"$WORK") == *io.containerd.snapshotter* ]]; then
+      # With this image store only the volumes stay in the data folder of Docker.
+      WHERE=unknown
+      limited docker info --format '{{.Containerd.Address}}'
+      # At any other address runs a containerd whose folder is not known.
+      [[ $(<"$WORK") =~ ^(/var)?/run/containerd/containerd\.sock$ ]] || return 0
+      root=$(sed -n "s/^root *= *[\"']\(.*\)[\"'].*/\1/p" /etc/containerd/config.toml 2>/dev/null)
+      locate "${root:-/var/lib/containerd}"
+    fi
   else
-    WHERE=disk
+    WHERE=disk VOLUMES_WHERE=disk
   fi
-  [ $WHERE = unknown ] || DOCKER_REMARK=''
 }
 
 measure_docker() {
-  local status rows type kb unused
+  local status rows type kb unused where remark
   command -v docker >/dev/null 2>&1 || return 0
   excluded docker && return 0
   locate_docker
+  remark=''
+  [ $WHERE != unknown ] || remark=", $DOCKER_REMARK"
   limited docker system df --format '{{.Type}}\t{{.Size}}\t{{.Reclaimable}}'
   status=$?
   if [ $status = 124 ]; then
-    item '?' $WHERE Docker '' "Zeitgrenze $TIMEOUT_SECONDS s${DOCKER_REMARK:+, $DOCKER_REMARK}"
+    item '?' $WHERE Docker '' "Zeitgrenze $TIMEOUT_SECONDS s$remark"
     return 0
   fi
   rows=$(awk -F '\t' '
@@ -425,23 +441,25 @@ measure_docker() {
     }
     NF == 3 { print $1 "\t" kb($2) "\t" kb($3) }' "$WORK")
   if [ $status != 0 ] || [ -z "$rows" ]; then
-    item '?' $WHERE Docker '' "Docker antwortet nicht${DOCKER_REMARK:+, $DOCKER_REMARK}"
+    item '?' $WHERE Docker '' "Docker antwortet nicht$remark"
     return 0
   fi
   while IFS=$TAB read -r type kb unused; do
+    where=$WHERE
     case $type in
       Images) type=Docker-Images ;;
       Containers) type=Docker-Container ;;
-      'Local Volumes') type=Docker-Volumes ;;
+      'Local Volumes') type=Docker-Volumes where=$VOLUMES_WHERE ;;
       'Build Cache') type=Docker-Build-Cache ;;
       *) type="Docker $type" ;;
     esac
-    if [ "$unused" = '?' ]; then
-      item "$kb" $WHERE "$type" '' "$DOCKER_REMARK"
-    else
+    remark=''
+    [ $where != unknown ] || remark=", $DOCKER_REMARK"
+    if [ "$unused" != '?' ]; then
       size "$unused"
-      item "$kb" $WHERE "$type" '' "davon $SIZE laut Docker unbenutzt${DOCKER_REMARK:+, $DOCKER_REMARK}"
+      remark=", davon $SIZE laut Docker unbenutzt$remark"
     fi
+    item "$kb" $where "$type" '' "${remark#, }"
   done < <(printf '%s\n' "$rows")
 }
 
@@ -750,8 +768,11 @@ lock_is_orphaned() {
   local pid command
   { read -r pid _ <"$LOCK"; } 2>/dev/null
   if [[ ${pid-} =~ ^[0-9]+$ ]]; then
-    kill -0 "$pid" 2>/dev/null || return 0
-    # A living measurement keeps its lock however long it takes, a reused PID does not.
+    # In a container the PID of an earlier measurement may now be the own one.
+    [ "$pid" != $$ ] && kill -0 "$pid" 2>/dev/null || return 0
+    # A process stuck in the kernel lives on, but no measurement takes this long.
+    [ -z "$(find "$LOCK" -mmin +$LOCK_MAX_MINUTES 2>/dev/null)" ] || return 0
+    # A living measurement keeps its lock, a reused PID does not.
     if [ -r "/proc/$pid/cmdline" ]; then
       command=$(tr '\0' ' ' <"/proc/$pid/cmdline")
     else
@@ -852,7 +873,7 @@ rest_text() {
   local kb growth where name path remark used=$((TOTAL - FREE)) known=0 docker=0 vm=0 unknown='' open='' amount
   REST=''
   while IFS=$TAB read -r kb growth where name path remark; do
-    [ "$where" = disk ] || continue
+    [ "$where" = disk ] || [ "$where$kb" = 'unknown?' ] || continue
     case $name:$kb in
       Docker*:'?') open=1 ;;
       *:'?') unknown=1 ;;
@@ -896,7 +917,7 @@ hook_text() {
       [ -n "$kb" ] || continue
       row_text "$kb" "$growth" "$where" "$name" "$path" "$remark"
       [ "$name" != 'Scratchpads beendeter Sessions' ] || ended=$ROW
-      [ "$where" = disk ] || continue
+      [ "$where" = disk ] || [ "$where$kb" = 'unknown?' ] || continue
       if [ -n "$ALARM" ]; then
         # What was not measured may be the biggest item, so it is always named.
         if [ $shown -lt $TOP_ITEMS ] || [ "$kb" = '?' ]; then text="$text$NL- $ROW"; fi

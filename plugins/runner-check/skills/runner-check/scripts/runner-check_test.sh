@@ -15,13 +15,14 @@ case $REAL_PLATFORM in
   *)
     TOOLS=$ROOT/tools
     mkdir "$TOOLS"
-    for tool in awk bash cat chmod date du find grep hostname mkdir mv nice ps readlink rm rmdir sh sleep sort stat \
+    for tool in awk bash cat chmod date du find grep hostname mkdir mv nice ps readlink rm rmdir sed sh sleep sort stat \
       tail tr xargs; do
       ln -s "$(command -v "$tool")" "$TOOLS/$tool"
     done
     ;;
 esac
 
+NEWLINE=$'\n'
 OWN=111111111111
 OTHER=222222222222
 THIRD=333333333333
@@ -69,9 +70,17 @@ given_docker_that() {
   mkdir -p "$D/docker"
   echo "${2:-unix:///var/run/docker.sock}" >"$D/docker.host"
   echo "${3:-$D/docker}" >"$D/docker.root"
+  echo '[[Backing Filesystem extfs]]' >"$D/docker.driver"
+  echo /run/containerd/containerd.sock >"$D/docker.containerd"
   fake docker 'case $1 in
   context) exec cat "$D/docker.host" ;;
-  info) exec cat "$D/docker.root" ;;
+  info)
+    case $3 in
+      *DriverStatus*) exec cat "$D/docker.driver" ;;
+      *Containerd*) exec cat "$D/docker.containerd" ;;
+      *) exec cat "$D/docker.root" ;;
+    esac
+    ;;
 esac
 echo call >>"$D/docker.calls"
 '"$1"
@@ -451,6 +460,7 @@ test_docker() {
   has 'Docker-Images: 116 GB, davon 33 GB laut Docker unbenutzt'
   has 'Docker-Volumes: 512 MB'
   has 'Docker-Build-Cache: 0 MB'
+  ! grep -q '^$' "$CACHE/state" || fail 'empty lines in the state'
 }
 
 test_docker_on_other_disk() {
@@ -459,6 +469,40 @@ test_docker_on_other_disk() {
   given_device "$D/docker" /dev/other
   run report --fresh
   has 'Docker-Images: 116 GB, davon 33 GB laut Docker unbenutzt, liegt auf einem anderen Dateisystem'
+}
+
+# given_containerd_store <folder of containerd>
+given_containerd_store() {
+  given_platform Linux
+  given_docker
+  echo '[[driver-type io.containerd.snapshotter.v1]]' >"$D/docker.driver"
+  # Stands in for the configuration of containerd.
+  fake sed "echo '$1'"
+}
+
+test_containerd_store_on_other_disk() {
+  mkdir "$D/containerd"
+  given_containerd_store "$D/containerd"
+  given_device "$D/containerd" /dev/other
+  run report --fresh
+  has 'Docker-Images: 116 GB, davon 33 GB laut Docker unbenutzt, liegt auf einem anderen Dateisystem'
+  has 'Docker-Build-Cache: 0 MB, davon 0 MB laut Docker unbenutzt, liegt auf einem anderen Dateisystem'
+  has "Docker-Volumes: 512 MB, davon 0 MB laut Docker unbenutzt$NEWLINE"
+}
+
+test_containerd_store_not_visible() {
+  given_containerd_store "$D/missing"
+  run report --fresh
+  has 'Docker-Images: 116 GB, davon 33 GB laut Docker unbenutzt, Ort unbekannt, nicht zu dieser Platte gezaehlt'
+  has "Docker-Volumes: 512 MB, davon 0 MB laut Docker unbenutzt$NEWLINE"
+}
+
+test_containerd_of_unknown_folder() {
+  mkdir "$D/containerd"
+  given_containerd_store "$D/containerd"
+  echo /var/run/docker/containerd/containerd.sock >"$D/docker.containerd"
+  run report --fresh
+  has 'Docker-Images: 116 GB, davon 33 GB laut Docker unbenutzt, Ort unbekannt'
 }
 
 test_remote_docker() {
@@ -666,6 +710,16 @@ test_unassigned_rest_with_unmeasured_item() {
   has 'der belegten 512 GB, samt den nicht gemessenen Posten'
 }
 
+test_unmeasured_item_of_unknown_place() {
+  given_free 200
+  given_state 60 "item\t?\tunknown\tDocker\t-\tDocker antwortet nicht, Ort unbekannt" \
+    "item\t90000000\tunknown\tZusatzordner\t/share\tOrt unbekannt"
+  run hook
+  has '- Docker: nicht gemessen, Docker antwortet nicht'
+  has 'samt den nicht gemessenen Posten'
+  lacks '- Zusatzordner'
+}
+
 test_no_rest_when_small_or_negative() {
   given_free 200
   given_state 60 "item\t790000000\tdisk\tCache\t/acme\t-"
@@ -832,6 +886,20 @@ test_orphaned_lock_of_reused_pid() {
   sleep 60 &
   LIVE_PIDS=$!
   echo "$LIVE_PIDS $(date +%s)" >"$CACHE/lock"
+  run measure
+  [ -e "$CACHE/state" ] || fail 'no state'
+}
+
+test_orphaned_lock_with_own_pid() {
+  # exec keeps the PID, so the script finds its own one in the lock.
+  PATH=$BIN:$TOOLS bash -c 'echo $$ >"$1" && exec bash "$2" measure' sh "$CACHE/lock" "$SCRIPT" </dev/null
+  [ -e "$CACHE/state" ] || fail 'no state'
+}
+
+test_lock_older_than_a_day() {
+  live_measurement
+  echo "$LIVE" >"$CACHE/lock"
+  touch -t 202001010000 "$CACHE/lock"
   run measure
   [ -e "$CACHE/state" ] || fail 'no state'
 }
