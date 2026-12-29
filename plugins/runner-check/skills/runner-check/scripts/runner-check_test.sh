@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: runner-check_test.sh [script]. Every case gets its own folder and runs in parallel.
+# Usage: runner-check_test.sh [script]. Every case gets its own folder. Cases that measure time run alone at the end.
 # shellcheck disable=SC2016,SC2317,SC2329 # the fakes expand their variables themselves, cases are called by name
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -8,11 +8,18 @@ ROOT=$(cd -P "$(mktemp -d)" && pwd)
 trap 'rm -rf "$ROOT"' EXIT
 
 # Only these tools are on the PATH, so a real docker, python3 or jq can never be called.
-TOOLS=$ROOT/tools
-mkdir "$TOOLS"
-for tool in awk bash cat chmod date du find grep mkdir mv nice readlink rm rmdir sh sleep sort tail tr xargs; do
-  ln -s "$(command -v "$tool")" "$TOOLS/$tool"
-done
+REAL_PLATFORM=$(uname -s)
+case $REAL_PLATFORM in
+  # ln -s copies there, and a copied bash.exe does not find its DLL.
+  MINGW* | MSYS* | CYGWIN*) TOOLS=/usr/bin ;;
+  *)
+    TOOLS=$ROOT/tools
+    mkdir "$TOOLS"
+    for tool in awk bash cat chmod date du find grep mkdir mv nice ps readlink rm rmdir sh sleep sort tail tr xargs; do
+      ln -s "$(command -v "$tool")" "$TOOLS/$tool"
+    done
+    ;;
+esac
 
 OWN=111111111111
 OTHER=222222222222
@@ -37,7 +44,24 @@ fake() {
 # given_free <GB> of 1000 GB, in units of 10^6 KB
 given_free() { echo "$1" >"$D/free"; }
 
-given_platform() { fake uname "echo $1"; }
+skip() {
+  echo "    $1"
+  # shellcheck disable=SC2086
+  [ -z "$LIVE_PIDS" ] || kill $LIVE_PIDS 2>/dev/null
+  exit $SKIPPED
+}
+
+given_platform() {
+  fake uname "echo $1"
+  case $1 in
+    MINGW* | MSYS* | CYGWIN*) SCRATCH=$CLAUDE_CODE_TMPDIR/claude/s ;;
+    *) SCRATCH=$CLAUDE_CODE_TMPDIR/claude-$UID/s ;;
+  esac
+  mkdir -p "$SCRATCH"
+}
+
+# given_device <path> <name>: what df calls the device of exactly this path
+given_device() { echo "$1|$2" >>"$D/devices"; }
 
 given_docker() {
   fake docker 'echo call >>"$D/docker.calls"
@@ -77,26 +101,63 @@ given_state() {
   echo end >>"$CACHE/state"
 }
 
+# Starts a real process. Sets LIVE, LIVE_START and LIVE_DOMAIN as Claude Code writes them, and OTHER_START.
 live_process() {
+  local shell waited=0
   sleep 60 &
   LIVE=$!
   LIVE_PIDS="$LIVE_PIDS $LIVE"
-  LIVE_START=''
-  [ ! -r "/proc/$LIVE/stat" ] || LIVE_START=$(sed 's/.*) //' "/proc/$LIVE/stat" | cut -d ' ' -f 20)
+  case $REAL_PLATFORM in
+    Linux)
+      LIVE_START=$(sed 's/.*) //' "/proc/$LIVE/stat" | cut -d ' ' -f 20)
+      LIVE_DOMAIN="linux:$(cat /etc/machine-id 2>/dev/null):$(readlink /proc/self/ns/pid)"
+      OTHER_START=$((LIVE_START - 1))
+      ;;
+    Darwin)
+      LIVE_START=$(LC_ALL=C TZ=UTC ps -o lstart= -p "$LIVE")
+      LIVE_DOMAIN=darwin
+      OTHER_START='Tue Dec 29 09:39:59 2020'
+      ;;
+    MINGW* | MSYS* | CYGWIN*)
+      shell=$(command -v powershell.exe) || skip 'no PowerShell for the start time'
+      # The Windows PID changes when the forked bash becomes sleep.
+      until [[ $(cat "/proc/$LIVE/exename" 2>/dev/null) == *sleep* ]]; do
+        [ $waited -lt 50 ] || skip 'no Windows PID for the test process'
+        sleep 0.1
+        waited=$((waited + 1))
+      done
+      LIVE=$(cat "/proc/$LIVE/winpid")
+      LIVE_START=$("$shell" -NoProfile -NonInteractive -Command \
+        "(Get-Process -Id $LIVE).StartTime.ToFileTimeUtc()" </dev/null | tr -d '\r')
+      LIVE_DOMAIN=''
+      OTHER_START=$((LIVE_START - 100000000))
+      fake powershell.exe "exec \"$shell\" \"\$@\""
+      ;;
+    *) skip "no start time known for $REAL_PLATFORM" ;;
+  esac
+}
+
+# given_macos_ps <start in UTC> <start in local time>, for PID 4242
+given_macos_ps() {
+  given_platform Darwin
+  echo "$1" >"$D/utc"
+  echo "$2" >"$D/local-time"
+  fake ps 'for pid in "$@"; do :; done
+[ "$pid" = 4242 ] || kill -0 "$pid" 2>/dev/null || exit 1
+case "$*" in *lstart*) if [ "${TZ-}" = UTC ]; then cat "$D/utc"; else cat "$D/local-time"; fi ;; esac'
 }
 
 run() { OUT=$(PATH=$BIN:$TOOLS bash "$SCRIPT" "$@" 2>&1 </dev/null); }
 
 context_is_json() {
-  # The strict check needs a parser, which the machine may not have.
-  if [ -n "$PYTHON" ]; then
-    printf '%s' "$OUT" | "$PYTHON" -c 'import json, sys
+  if [ "$JSON_PARSER" = jq ]; then
+    printf '%s' "$OUT" | jq -e .hookSpecificOutput.additionalContext >/dev/null || fail "no valid JSON: $OUT"
+  elif [ -n "$JSON_PARSER" ]; then
+    printf '%s' "$OUT" | "$JSON_PARSER" -c 'import json, sys
 json.loads(sys.stdin.buffer.read().decode("utf-8"))["hookSpecificOutput"]["additionalContext"]' 2>/dev/null ||
       fail "no valid JSON: $OUT"
   fi
 }
-
-needs_proc() { [ -r /proc/self/stat ] || { echo '    skipped, no /proc'; exit 0; }; }
 
 USED='Scratchpads, von laufenden Sessions benutzt oder genannt'
 ENDED='Scratchpads beendeter Sessions'
@@ -105,9 +166,8 @@ UNCLEAR='Scratchpads, Session unklar'
 # --- Sessions ---------------------------------------------------------------
 
 test_running_session() {
-  needs_proc
   live_process
-  given_session "$LIVE" s1 "$LIVE_START" "linux:$(cat /etc/machine-id 2>/dev/null):$(readlink /proc/self/ns/pid)"
+  given_session "$LIVE" s1 "$LIVE_START" "$LIVE_DOMAIN"
   given_transcript s1 $OWN
   given_scratchpad $OWN
   run report --fresh
@@ -129,9 +189,8 @@ test_ended_session() {
 }
 
 test_reused_pid() {
-  needs_proc
   live_process
-  given_session "$LIVE" s1 "$((LIVE_START - 1))"
+  given_session "$LIVE" s1 "$OTHER_START"
   given_transcript s1 $OWN
   given_scratchpad $OWN
   run report --fresh
@@ -140,7 +199,6 @@ test_reused_pid() {
 }
 
 test_start_time_missing() {
-  needs_proc
   live_process
   given_session "$LIVE" s1 ''
   given_transcript s1 $OWN
@@ -151,7 +209,6 @@ test_start_time_missing() {
 }
 
 test_other_pid_namespace() {
-  needs_proc
   given_session 999999999 s1 5 'linux:acme:pid:[1]'
   given_transcript s1 $OWN
   given_scratchpad $OWN
@@ -170,7 +227,6 @@ test_no_owner() {
 }
 
 test_number_in_foreign_running_transcript() {
-  needs_proc
   live_process
   given_session "$LIVE" s1 "$LIVE_START"
   given_transcript s1 $OWN $OTHER
@@ -183,7 +239,6 @@ test_number_in_foreign_running_transcript() {
 }
 
 test_number_in_subagent_of_running_session() {
-  needs_proc
   live_process
   given_session "$LIVE" s1 "$LIVE_START"
   given_transcript s1 $OWN
@@ -207,7 +262,6 @@ test_unreadable_session_file() {
 }
 
 test_session_in_sibling_config_folder() {
-  needs_proc
   live_process
   mkdir -p "$HOME/.claude-acme/sessions"
   ln -s "$HOME/.claude/projects" "$HOME/.claude-acme/projects"
@@ -222,11 +276,10 @@ test_session_in_sibling_config_folder() {
 
 test_macos() {
   given_platform Darwin
-  fake ps 'kill -0 "$2"'
+  given_macos_ps 'Tue Dec 29 09:39:59 2026 ' 'Tue Dec 29 10:39:59 2026 '
   mkdir -p "$HOME/Library/Developer/CoreSimulator/Devices"
-  live_process
-  given_session "$LIVE" s1 'any format'
-  given_session 999999999 s2 'any format'
+  given_session 4242 s1 'Tue Dec 29 09:39:59 2026' darwin
+  given_session 999999999 s2 'any format' darwin
   given_transcript s1 $OWN
   given_transcript s2 $OTHER
   given_scratchpad $OWN
@@ -234,7 +287,31 @@ test_macos() {
   run report --fresh
   has "$USED: 2 MB, 1 Ordner"
   has "$ENDED: 2 MB, 1 Ordner"
-  has 'Devices: 0 MB'
+  has 'Simulatoren: 0 MB'
+}
+
+# macos_start_is <expected label> <procStart> [UTC start] [local start]
+macos_start_is() {
+  given_macos_ps "${3:-Tue Dec 29 09:39:59 2026}" "${4:-Tue Dec 29 10:39:59 2026}"
+  given_session 4242 s1 "$2" darwin
+  given_transcript s1 $OWN
+  given_scratchpad $OWN
+  run report --fresh
+  has "$1: 2 MB, 1 Ordner"
+}
+
+test_macos_start_in_utc() { macos_start_is "$USED" 'Tue Dec 29 09:39:59 2026 '; }
+
+test_macos_start_in_local_time() { macos_start_is "$USED" 'Tue Dec 29 10:39:59 2026'; }
+
+test_macos_start_differs() { macos_start_is "$ENDED" 'Tue Dec 29 09:39:58 2026'; }
+
+test_macos_start_in_unknown_format() { macos_start_is "$UNCLEAR" '2026-12-29T09:39:59Z'; }
+
+test_macos_ps_in_unknown_format() { macos_start_is "$UNCLEAR" 'Tue Dec 29 09:39:59 2026' '29 Dez 2026'; }
+
+test_macos_start_on_single_digit_day() {
+  macos_start_is "$USED" 'Tue Jan 5 09:39:59 2027' 'Tue Jan  5 09:39:59 2027 ' 'Tue Jan  5 10:39:59 2027 '
 }
 
 test_macos_without_working_ps() {
@@ -250,8 +327,9 @@ test_macos_without_working_ps() {
 
 given_windows() {
   given_platform MINGW64_NT-10.0
-  export LOCALAPPDATA=$D/local
-  SCRATCH=$LOCALAPPDATA/Temp/claude/s
+  export LOCALAPPDATA='C:\acme\local'
+  fake cygpath 'case $2 in "C:"*) printf "%s\n" "$D/local" ;; *) printf "%s\n" "$2" ;; esac'
+  SCRATCH=$D/local/Temp/claude/s
   unset CLAUDE_CODE_TMPDIR
   fake ps '[ "$1" = -W ] || exit 1
 echo "      PID    PPID    PGID     WINPID   TTY         UID    STIME COMMAND"
@@ -276,6 +354,26 @@ test_windows() {
   run report --fresh
   has "$USED: 2 MB, 1 Ordner"
   has "$ENDED: 4 MB, 2 Ordner"
+  has "Temp: 6 MB ($D/local/Temp)"
+  lacks 'C:'
+}
+
+test_windows_same_drive() {
+  given_windows
+  given_device "$HOME" C:
+  given_device "$SCRATCH" 'C:/Users/acme user/AppData/Local/Temp'
+  given_device "$D/local/Temp" D:
+  run report --fresh
+  has "$ENDED: 2 MB, 1 Ordner ($SCRATCH)"
+  has 'Temp: 6 MB, liegt auf einem anderen Dateisystem'
+}
+
+test_windows_network_path() {
+  given_windows
+  given_device "$HOME" C:
+  given_device "$SCRATCH" //C/share
+  run report --fresh
+  has "$ENDED: 2 MB, 1 Ordner, liegt auf einem anderen Dateisystem"
 }
 
 test_windows_without_powershell() {
@@ -318,7 +416,7 @@ test_hanging_docker_hits_limit() {
 }
 
 test_hook_returns_while_docker_hangs() {
-  export RUNNER_CHECK_TIMEOUT_SECONDS=4
+  export RUNNER_CHECK_TIMEOUT_SECONDS=3
   given_slow_docker 50
   local start=$SECONDS waited=0
   run hook
@@ -329,7 +427,7 @@ test_hook_returns_while_docker_hangs() {
     waited=$((waited + 1))
   done
   run report
-  has 'Docker: nicht gemessen, Zeitgrenze 4 s'
+  has 'Docker: nicht gemessen, Zeitgrenze 3 s'
 }
 
 test_extra_folder_with_spaces_and_exclusion() {
@@ -347,7 +445,7 @@ test_extra_folder_with_spaces_and_exclusion() {
 test_other_file_system() {
   given_transcript s1 $OWN
   given_scratchpad $OWN
-  echo "$SCRATCH" >"$D/other"
+  given_device "$SCRATCH" tmpfs
   run report --fresh
   has "$ENDED: 2 MB, 1 Ordner, liegt auf einem anderen Dateisystem"
 }
@@ -359,6 +457,35 @@ test_growth() {
   run hook
   has 'groesster Posten Cache: 9,2 GB'
   has 'Am staerksten gewachsen: Docker-Images: 6,1 GB, +5,1 GB in 2 h'
+}
+
+test_unassigned_rest() {
+  given_free 200
+  given_state 60 "item\t300000000\tdisk\tCache\t/acme\t-" "item\t400000000\tother\tCache\t/other\t-" \
+    "item\t500000000\tdisk\tDocker-VM, enthaelt die Docker-Posten\t/vm\t-"
+  run report
+  has 'Nicht zugeordnet: etwa 512 GB der belegten 819 GB (Schaetzung'
+  has 'andere Benutzerkonten fehlen'
+  has RUNNER_CHECK_EXTRA_DIRS
+  run hook
+  has 'Nicht zugeordnet: etwa 512 GB'
+  context_is_json
+}
+
+test_unassigned_rest_with_unmeasured_item() {
+  given_state 60 "item\t?\tdisk\tDocker\t-\tZeitgrenze 1 s"
+  run report
+  has 'der belegten 512 GB, samt den nicht gemessenen Posten'
+}
+
+test_no_rest_when_small_or_negative() {
+  given_free 200
+  given_state 60 "item\t790000000\tdisk\tCache\t/acme\t-"
+  run report
+  lacks 'Nicht zugeordnet'
+  given_state 60 "item\t900000000\tdisk\tCache\t/acme\t-"
+  run report
+  lacks 'Nicht zugeordnet'
 }
 
 # --- Free space -------------------------------------------------------------
@@ -475,12 +602,17 @@ test_cache_not_writable() {
 }
 
 test_special_characters() {
-  export HOME="$D/a \"b\" \\c ü"
+  local name='a "b" \c ü' shown='/a \"b\" \\c ü/.claude/projects'
+  case $REAL_PLATFORM in
+    # A backslash separates folders there.
+    MINGW* | MSYS* | CYGWIN*) name='a "b" ü' shown='/a \"b\" ü/.claude/projects' ;;
+  esac
+  export HOME="$D/$name"
   mkdir -p "$HOME/.claude/sessions" "$HOME/.claude/projects"
   given_free 100
   run report --fresh
   run hook
-  has '/a \"b\" \\c ü/.claude/projects'
+  has "$shown"
   context_is_json
 }
 
@@ -538,7 +670,11 @@ test_fresh_state_starts_nothing() {
   lacks fresh
   given_state 3700
   run hook
-  sleep 1
+  local waited=0
+  while [ ! -e "$D/docker.calls" ] && [ $waited -lt 100 ]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
   [ -e "$D/docker.calls" ] || fail 'did not measure'
 }
 
@@ -550,17 +686,16 @@ run_case() {
   export D
   BIN=$D/bin HOME=$D/home CLAUDE_CODE_TMPDIR=$D/tmp
   CACHE=$HOME/.cache/runner-check
-  SCRATCH=$CLAUDE_CODE_TMPDIR/claude-$UID/s
-  mkdir -p "$BIN" "$HOME/.claude/sessions" "$HOME/.claude/projects/acme-shop" "$CACHE" "$SCRATCH"
+  mkdir -p "$BIN" "$HOME/.claude/sessions" "$HOME/.claude/projects/acme-shop" "$CACHE"
   export HOME CLAUDE_CODE_TMPDIR
   unset XDG_CACHE_HOME CLAUDE_CONFIG_DIR LOCALAPPDATA "${!RUNNER_CHECK_@}"
   given_free 500
   given_platform "$REAL_PLATFORM"
   fake df 'read -r free <"$D/free"
 device="/dev/acme disk"
-other=
-[ ! -e "$D/other" ] || read -r other <"$D/other"
-[ "$2" != "$other" ] || device=tmpfs
+[ ! -e "$D/devices" ] || while IFS="|" read -r path name; do
+  [ "$2" != "$path" ] || device=$name
+done <"$D/devices"
 echo "Filesystem 1024-blocks Used Available Capacity Mounted on"
 echo "$device 1000000000 1 ${free}000000 1% /acme disk"'
   "$1"
@@ -569,23 +704,41 @@ echo "$device 1000000000 1 ${free}000000 1% /acme disk"'
   exit $FAILED
 }
 
-REAL_PLATFORM=$(uname -s)
-PYTHON=$(command -v python3 || true)
-cases=$(declare -F | sed -n 's/^declare -f \(test_.*\)/\1/p')
+# Under Windows python3 may be a placeholder that only opens the store.
+JSON_PARSER=''
+if python3 -c '' 2>/dev/null; then JSON_PARSER=python3; elif command -v jq >/dev/null; then JSON_PARSER=jq; fi
+
+SKIPPED=77
+ALONE='test_fresh_state_starts_nothing test_hanging_docker_hits_limit test_hook_returns_while_docker_hangs'
+cpus=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo "${NUMBER_OF_PROCESSORS:-4}")
+passed=0 failures=0 skips=0
 started=$SECONDS
-pids=()
-for case in $cases; do
+
+report_case() {
+  case $2 in
+    0) echo "ok   $1" && passed=$((passed + 1)) ;;
+    "$SKIPPED") echo "skip $1" && skips=$((skips + 1)) ;;
+    *) echo "FAIL $1" && failures=$((failures + 1)) ;;
+  esac
+  cat "$ROOT/$1.log"
+}
+
+cases=() pids=()
+for case in $(declare -F | sed -n 's/^declare -f \(test_.*\)/\1/p'); do
+  case " $ALONE " in *" $case "*) continue ;; esac
+  while [ "$(jobs -pr | wc -l)" -ge "$cpus" ]; do sleep 0.05; done
   (run_case "$case") >"$ROOT/$case.log" 2>&1 &
+  cases[${#cases[@]}]=$case
   pids[${#pids[@]}]=$!
 done
-failures=0 index=0
-for case in $cases; do
-  if wait "${pids[$index]}"; then echo "ok   $case"; else
-    echo "FAIL $case"
-    failures=$((failures + 1))
-  fi
-  cat "$ROOT/$case.log"
-  index=$((index + 1))
+for index in "${!cases[@]}"; do
+  wait "${pids[$index]}"
+  report_case "${cases[$index]}" $?
 done
-echo "$index cases, $failures failed, $((SECONDS - started)) s"
+for case in $ALONE; do
+  (run_case "$case") >"$ROOT/$case.log" 2>&1
+  report_case "$case" $?
+done
+[ -n "$JSON_PARSER" ] || echo 'skip JSON syntax check in all cases: neither python3 nor jq'
+echo "$passed ok, $failures failed, $skips skipped, $((SECONDS - started)) s"
 [ $failures = 0 ]

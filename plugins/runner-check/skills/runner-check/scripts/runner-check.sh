@@ -19,10 +19,12 @@ LOCK_MAX_SECONDS=7200
 FRESH_WAIT_SECONDS=900
 MIN_CHANGE_KB=97657  # 0,1 GB
 MIN_GROWTH_KB=976562 # 1 GB
+MIN_REST_PERCENT=10
 TOP_ITEMS=5
 TOP_FOLDERS=10
 HISTORY_LINES=500
 
+DOCKER_VM='Docker-VM, enthaelt die Docker-Posten'
 TAB=$'\t'
 NL=$'\n'
 SELF=${BASH_SOURCE[0]}
@@ -292,11 +294,21 @@ item() {
   printf 'item\t%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$name" "$path" "$CLEAN" >>"$NEW"
 }
 
+# disk_of <path>: sets DISK_ID
+disk_of() {
+  df_of "$1" || return 1
+  DISK_ID=$DF_DEVICE
+  # Git Bash names each mounted folder, such as "C:/acme/Temp" for /tmp. Network paths have no drive letter.
+  if [ $PLATFORM = windows ] && [[ $DISK_ID =~ ^([A-Za-z]): ]]; then DISK_ID=${BASH_REMATCH[1]}; fi
+}
+
 # Deleting on another file system frees nothing on the disk that is reported.
 where() {
   WHERE=disk
-  if df_of "$1" && [ "$DF_DEVICE" != "$HOME_DEVICE" ]; then WHERE=other; fi
+  if disk_of "$1" && [ "$DISK_ID" != "$HOME_DISK" ]; then WHERE=other; fi
 }
+
+unix_path() { cygpath -u "$1" 2>/dev/null || printf '%s\n' "$1"; }
 
 measure_folder() {
   local name=$1 path=$2 status kb
@@ -386,6 +398,14 @@ windows_starts() {
   tr -d '\r' <"$WORK"
 }
 
+# start_text <text>: sets START to the text with single spaces, fails for anything but "Tue Dec 29 09:39:59 2026"
+start_text() {
+  local words pattern='^[A-Z][a-z]{2} [A-Z][a-z]{2} [0-9]{1,2} [0-9]{2}:[0-9]{2}:[0-9]{2} [0-9]{4}$'
+  read -r -a words <<<"$1"
+  START=${words[*]-}
+  [[ $START =~ $pattern ]]
+}
+
 # session_state <pid> <procStart> <pidDomain>: sets SESSION to running, ended or unclear
 session_state() {
   local pid=$1 start=$2 domain=$3 stat actual difference
@@ -423,6 +443,20 @@ session_state() {
       # Two seconds of tolerance, because rounding must not end a running session.
       difference=$((actual - start))
       if [ ${difference#-} -le 20000000 ]; then SESSION=running; else SESSION=ended; fi
+      ;;
+    macos)
+      ps -p $$ >/dev/null 2>&1 || return 0
+      if ! ps -p "$pid" >/dev/null 2>&1; then
+        SESSION=ended
+        return 0
+      fi
+      start_text "$start" || return 0
+      start=$START
+      start_text "$(TZ=UTC ps -o lstart= -p "$pid" 2>/dev/null)" || return 0
+      actual=$START
+      # Claude Code writes UTC. Local time is accepted too, so that a version that writes it ends no running session.
+      start_text "$(ps -o lstart= -p "$pid" 2>/dev/null)" || return 0
+      if [ "$start" = "$actual" ] || [ "$start" = "$START" ]; then SESSION=running; else SESSION=ended; fi
       ;;
     *)
       ps -p $$ >/dev/null 2>&1 || return 0
@@ -495,8 +529,9 @@ measure_scratchpads() {
   local root file config sessions='' numbers='' result kind kb count path name folders blind=0 files=()
   local pattern='("scratchpadDirectory":"[^"]*)?[/\\]s[/\\]+[0-9]{12}'
   if [ $PLATFORM = windows ]; then
-    root=${CLAUDE_CODE_TMPDIR:-${LOCALAPPDATA-}/Temp}/claude/s
-    ! command -v cygpath >/dev/null 2>&1 || root=$(cygpath -u "$root")
+    root=$LOCAL_DATA/Temp
+    [ -z "${CLAUDE_CODE_TMPDIR-}" ] || root=$(unix_path "$CLAUDE_CODE_TMPDIR")
+    root=$root/claude/s
   else
     root=${CLAUDE_CODE_TMPDIR:-/tmp}/claude-$UID/s
   fi
@@ -592,14 +627,16 @@ measure_places() {
     [ ! -d "$HOME/$folder" ] || measure_folder Cache "$HOME/$folder"
   done
   if [ $PLATFORM = macos ]; then
-    for folder in Caches Developer/CoreSimulator/Devices Developer/Xcode/DerivedData; do
+    for folder in Caches Developer/Xcode/DerivedData; do
       [ ! -d "$HOME/Library/$folder" ] || measure_folder "${folder##*/}" "$HOME/Library/$folder"
     done
+    folder=$HOME/Library/Developer/CoreSimulator/Devices
+    [ ! -d "$folder" ] || measure_folder Simulatoren "$folder"
     folder=$HOME/Library/Containers/com.docker.docker/Data/vms
-    [ ! -d "$folder" ] || measure_folder 'Docker-VM, enthaelt die Docker-Posten' "$folder"
-  elif [ $PLATFORM = windows ] && [ -n "${LOCALAPPDATA-}" ]; then
+    [ ! -d "$folder" ] || measure_folder "$DOCKER_VM" "$folder"
+  elif [ $PLATFORM = windows ] && [ -n "$LOCAL_DATA" ]; then
     for folder in Temp npm-cache; do
-      [ ! -d "$LOCALAPPDATA/$folder" ] || measure_folder "$folder" "$LOCALAPPDATA/$folder"
+      [ ! -d "$LOCAL_DATA/$folder" ] || measure_folder "$folder" "$LOCAL_DATA/$folder"
     done
   fi
   split_list "${RUNNER_CHECK_EXTRA_DIRS-}"
@@ -656,7 +693,10 @@ measure() {
   trap cleanup EXIT
   trap 'exit 1' HUP INT TERM
   rm -f "$CACHE"/new.* "$CACHE"/work.*
-  df_of "$HOME" && HOME_DEVICE=$DF_DEVICE || HOME_DEVICE=''
+  HOME_DISK=''
+  ! disk_of "$HOME" || HOME_DISK=$DISK_ID
+  LOCAL_DATA=${LOCALAPPDATA-}
+  if [ $PLATFORM = windows ] && [ -n "$LOCAL_DATA" ]; then LOCAL_DATA=$(unix_path "$LOCAL_DATA"); fi
   : >"$NEW" || return 1
   [ $ABORTED = 0 ] || printf 'note\tDie vorige Hintergrundmessung brach ab, das hier ist die naechste.\n' >>"$NEW"
   find_configs
@@ -680,6 +720,23 @@ disk_text() {
   local total=$SIZE
   size "$FREE"
   DISK="$SIZE frei von $total ($PERCENT % belegt), $CHANGE"
+}
+
+# Sets REST to the used space that no item explains, empty for a small share.
+rest_text() {
+  local kb growth where name path remark used=$((TOTAL - FREE)) known=0 unknown='' amount
+  REST=''
+  while IFS=$TAB read -r kb growth where name path remark; do
+    [ "$where" = disk ] && [ "$name" != "$DOCKER_VM" ] || continue
+    if [ "$kb" = '?' ]; then unknown=', samt den nicht gemessenen Posten'; else known=$((known + kb)); fi
+  done <<<"$ROWS"
+  [ $((used - known)) -ge $MIN_CHANGE_KB ] || return 0
+  [ $(((used - known) * 100)) -ge $((used * MIN_REST_PERCENT)) ] || return 0
+  size $((used - known))
+  amount=$SIZE
+  size $used
+  REST="Nicht zugeordnet: etwa $amount der belegten $SIZE$unknown (Schaetzung, Posten ueberschneiden sich)."
+  REST="$REST Gemessen werden nur bekannte Orte, andere Benutzerkonten fehlen. Weitere Ordner: RUNNER_CHECK_EXTRA_DIRS."
 }
 
 hook_text() {
@@ -715,7 +772,8 @@ hook_text() {
       if [ "$growth" != - ] && [ "$growth" -ge "$most" ]; then most=$growth grown=$ROW; fi
     done <<<"$ROWS"
     if [ -n "$ALARM" ]; then
-      text="$text${grown:+${NL}Am staerksten gewachsen: $grown}${ended:+${NL}Reste: $ended}"
+      rest_text
+      text="$text${REST:+$NL$REST}${grown:+${NL}Am staerksten gewachsen: $grown}${ended:+${NL}Reste: $ended}"
     else
       span "$STATE_AGE"
       text="$text Stand vor $SPAN${biggest:+, groesster Posten $biggest}.${grown:+ Am staerksten gewachsen: $grown.}${ended:+ Reste: $ended.}"
@@ -785,6 +843,11 @@ run_report() {
       row_text "$kb" "$growth" "$where" "$name" "$path" "$remark"
       echo "- $ROW"
     done <<<"$ROWS"
+    # Without free space there is no total to compare with.
+    if [ -n "${FREE-}" ]; then
+      rest_text
+      [ -z "$REST" ] || printf '\n%s\n' "$REST"
+    fi
     if grep -q '^folder' "$STATE"; then
       echo
       # Only the number: a full path in the transcript of this session would count as "in use" from then on.

@@ -35,6 +35,9 @@ vollen Bericht. **Er berichtet nur:** Das Skript schreibt allein in seinen Cache
 - **„laut Docker unbenutzt"** heisst nur: kein Container benutzt es. In einem Volume koennen trotzdem Daten liegen, die
   es sonst nirgends gibt.
 - Posten ueberschneiden sich, zaehle sie nicht zusammen. Beispiel: Docker-Images teilen sich Schichten.
+- **„Nicht zugeordnet"** ist belegter Platz, den kein Posten erklaert, ab 10 % der belegten Menge. Es ist eine
+  Schaetzung. Gemessen werden nur bekannte Orte, andere Benutzerkonten fehlen. Ist der Rest gross, frag den User nach
+  weiteren Ordnern und trag sie in `RUNNER_CHECK_EXTRA_DIRS` ein.
 - Einheiten sind dezimal wie bei Docker (1 GB = 1000 MB). `df -h` zeigt kleinere Zahlen.
 - Belegt ist alles, was nicht frei ist, auch die Reserve des Systems. `df` zeigt deshalb bis zu 5 Punkte weniger.
 
