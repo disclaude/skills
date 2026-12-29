@@ -81,6 +81,11 @@
       "description": "Review visible changes before the merge: states, screenshots, design, approval"
     },
     {
+      "name": "runner-check",
+      "source": "./plugins/runner-check",
+      "description": "Show at session start how full the disk is, what grows and what ended sessions left behind"
+    },
+    {
       "name": "software-engineering",
       "source": "./plugins/software-engineering",
       "description": "Common rules for design, code, operations and delivery, in any language"

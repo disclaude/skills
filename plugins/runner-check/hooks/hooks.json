@@ -1,0 +1,17 @@
+{
+  "description": "Reports disk space and leftovers of ended sessions at session start, changes nothing",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/runner-check/scripts/runner-check.sh\" hook; exit 0",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
