@@ -642,7 +642,8 @@ test_full_disk_keeps_last_state() {
   (ulimit -f 8 && ! head -c 100000 /dev/zero >"$D/probe") 2>/dev/null ||
     skip 'no limit on the file size on this system'
   local number
-  for number in $(seq 100000000001 100000000200); do mkdir "$SCRATCH/$number"; done
+  # seq of macOS prints such numbers as 1e+11.
+  for ((number = 100000000001; number <= 100000000200; number++)); do mkdir "$SCRATCH/$number"; done
   given_state 7200 "item\t9000000\tdisk\tCache\t/acme\t-"
   (
     ulimit -f 8
