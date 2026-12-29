@@ -23,6 +23,7 @@ written in German.
 | `react` | What React does differently, on top of software-engineering and typescript | `software-engineering`, `typescript` |
 | `review-code` | Review code before the merge: correctness, rules of the repository, shared rules | – |
 | `review-ui` | Review visible changes before the merge: states, screenshots, design, approval | `review-code` |
+| `runner-check` | Show at session start how full the disk is, what grows and what ended sessions left behind | – |
 | `software-engineering` | Common rules for design, code, operations and delivery, in any language | – |
 | `solid` | What Solid does differently, on top of software-engineering and typescript | `software-engineering`, `typescript` |
 | `spec` | What gets built: changes, requirements and scenarios in OpenSpec format, without its CLI | `traceability` |
@@ -35,7 +36,7 @@ written in German.
   one, it says what to do without it.
 - Each plugin holds one skill of the same name. The one in `instructions-review` is called `claude-md-review`, because
   plugin names that start with `claude-` are reserved.
-- `artifacts` and `instructions-review` also bring a hook. It runs only where the plugin is turned on.
+- `artifacts`, `instructions-review` and `runner-check` also bring a hook. It runs only where the plugin is turned on.
 
 ## Once per machine
 
@@ -48,8 +49,8 @@ marketplace=disclaude
 claude plugin marketplace add https://github.com/disclaude/skills.git
 for plugin in \
   artifacts astro background-supervision build ci docker docs git golang \
-  hardening instructions-review java react review-code review-ui software-engineering \
-  solid spec swift traceability typescript wayfinder
+  hardening instructions-review java react review-code review-ui runner-check \
+  software-engineering solid spec swift traceability typescript wayfinder
 do
   claude plugin install "$plugin@$marketplace" --scope user
 done
@@ -81,6 +82,7 @@ Commit this as `.claude/settings.json`, here for a Go backend:
     "hardening@disclaude": true,
     "instructions-review@disclaude": true,
     "review-code@disclaude": true,
+    "runner-check@disclaude": true,
     "software-engineering@disclaude": true,
     "spec@disclaude": true,
     "traceability@disclaude": true,
@@ -105,6 +107,7 @@ For a React frontend, only the list differs:
     "react@disclaude": true,
     "review-code@disclaude": true,
     "review-ui@disclaude": true,
+    "runner-check@disclaude": true,
     "software-engineering@disclaude": true,
     "spec@disclaude": true,
     "traceability@disclaude": true,
